@@ -486,7 +486,7 @@ select results_eq(
        'replaces_prescription_id', pg_temp.id('old'),
        'previous_stopped_by', null, 'previous_stop_reason', null,
        'previous_stopped_at', null, 'old_stop_effective_on', null,
-       'new_stop_effective_on', pg_temp.d(7)) $$,
+       'new_stop_effective_on', pg_temp.d(7), 'events_cancelled', 0) $$,
   'one audit row, with the old and new stop dates');
 set local role authenticated;
 
@@ -640,7 +640,7 @@ select results_eq(
   $$ select 'prescription.stopped'::text, jsonb_build_object(
        'previous_stopped_by', null, 'previous_stop_reason', null,
        'previous_stopped_at', null, 'old_stop_effective_on', null,
-       'new_stop_effective_on', pg_temp.d(5)) $$,
+       'new_stop_effective_on', pg_temp.d(5), 'events_cancelled', 0) $$,
   'a first stop has nothing before it');
 set local role authenticated;
 select throws_ok($$ select pg_temp.stop('s', 5, 'zzreason again') $$,

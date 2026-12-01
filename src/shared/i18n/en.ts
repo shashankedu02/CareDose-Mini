@@ -69,9 +69,9 @@ export const en = {
     deactivate: "Deactivate",
     reactivate: "Reactivate",
     confirmDeactivate:
-      "Deactivate this resident? They will leave the active list. Their details are kept.",
+      "Deactivate this resident? Unrecorded doses from today that are not yet Overdue will be cancelled. One whose time has passed will not come back, even if you reactivate. Overdue and Missed doses stay. The resident leaves the active list; their details are kept.",
     confirmReactivate:
-      "Reactivate this resident? They will be in the active list again.",
+      "Reactivate this resident? Doses start again at once, with no further check, for every prescription still active, also one with a later stop date, until that date. Cancelled doses whose time has passed do not come back. The resident returns to the active list.",
     yesDeactivate: "Yes, deactivate",
     yesReactivate: "Yes, reactivate",
     loadFailed: "The residents could not be loaded.",

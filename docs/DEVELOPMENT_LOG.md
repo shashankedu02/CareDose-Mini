@@ -12,6 +12,28 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-021, T-022: written, awaiting CI)
+
+- Changed (branch `feat/t-021-engine`): `advance_dose_states` and the `tick_minute` job (state part); `m05_cancel_events` and `m05_recompute_event` as in D-059; the hooks in `update_resident`, `stop_prescription` and `create_prescription` (the three functions copied by script and compared line by line); `events_cancelled` added to the exact audit checks in `m03_01` and `m04_01`; the missing `NOT_AUTHENTICATED` test of `record_dose`; the two confirmation questions on the residents screens.
+- Expected CI, `database` job:
+
+  | At | Result |
+  |---|---|
+  | decision records (`50365a3`) | `Files=13, Tests=688` |
+  | after the `record_dose` test (`bd3eeec`) | `Files=13, Tests=689` |
+  | after T-021 (`88ccfda`) | `Files=14, Tests=706` |
+  | tip of the branch | **`Files=15, Tests=732`, `Result: PASS`** |
+
+- Checks: planned counts compared with the checks in each file by script (731, plus 1 in the smoke test). On this branch: lint, typecheck, unit tests 157/157, build, browser tests 29/29 with a mocked network, Prettier. **No SQL has run.** No Supabase command was run.
+- My mistake, repaired with the owner's approval: after T-015 I did not switch back, so the three engine commits went onto `feat/t-015-prescription-screens`. That branch was renamed to `backup/t-015-mixed`, recreated at its last T-015 commit `ad05397`, and the three commits were cherry-picked onto this branch (`bd3eeec`, `88ccfda`, `8a25f24`). Nothing had been pushed. The database files here are identical to those in the backup branch. The owner may delete the backup.
+- Decisions: D-062 (accepted by owner), D-063 (accepted by default).
+- Review: no defect found in the two migrations on re-reading. That is not proof that they run.
+- **The cancellation warning stays** in PROJECT_STATUS and ENVIRONMENT_SETUP. It may be rewritten only after CI has passed for T-022.
+- Open, for a later two-session integration test: TC-E-06 (the generator running while a stop or a deactivation runs; a record committed during a stop), TC-E-09 (the job running while a record is committed), and a record racing a cancellation. The one-session parts are in pgTAP.
+- Open: TC-P-09's "round time still counts as in use" (T-031). `m05_recompute_event` and the `slot_changed` cause have no test (T-027, T-031).
+- Open question: `record_dose` judges a dose's state by the time its transaction began. If it waits for the row lock while the dose turns Missed, it still treats it as Overdue: a caregiver could record it, with no reason and no Missed stamp. The wait is normally far below a second. Should it read the clock after the lock, as D-059 answer 4 does for cancelling?
+- For the medical reviewer: deactivating cancels due doses, and one whose time has passed does not come back on reactivation, so a mistaken deactivation removes it. A voided dose is never cancelled, so after a stop, replacement or deactivation it stays, and in a replacement the new prescription gets none for that round (T-027 makes voids possible). D-060, D-061 and D-059 questions 1 and 2 are still provisional.
+
 ## 2026-12-01 (T-015: in_progress, mocked backend only)
 
 - Changed (branch `feat/t-015-prescription-screens`, from `main` at `69ebf6c`): prescription list in the resident screen (active first, then stopped with date and reason); add form with a review step; stop screen with a confirmation. New feature folder `src/features/prescriptions/`; the database text helpers moved to `src/shared/lib/`. No SQL, no packages.
@@ -20,6 +42,13 @@ Entry format:
 - Choices for the owner to check: the stop is its own screen; the quantity box is a text box and the value is sent as typed, so nothing is rounded; the resident's name is shown on the add, review and stop screens; "Stop earlier" is offered while a stop is still ahead (judged by the phone's date; the database decides). The list, form and stop screens say nothing about doses yet.
 - Not done: never run against a real project or a phone; nobody has looked at the screens. The replacement screen is T-038. The round-time list is empty on a hosted project until round times are added (D-048, Q3).
 - Open: these screens put "Stop prescription" on screen while nothing cancels doses yet (see the warning in PROJECT_STATUS). Do not release them before T-022.
+
+## 2026-12-01 (delegated decisions)
+
+- Seen in git: pull request #4 is merged into `main` (`69ebf6c`). Its CI run was not checked here.
+- Changed (docs only, branch `feat/t-021-engine`): D-060 and D-061 (accepted by owner, delegated, provisional); D-052 and D-053 superseded; D-059 accepted with answers 3 and 4 applied, its questions 1 and 2 provisional; T-019, T-020, T-022 and T-038 unblocked.
+- Checks: documents only.
+- Open: medical reviewer on D-060, D-061 and D-059 questions 1 and 2.
 
 ## 2026-12-01 (T-016, T-017: hardening)
 

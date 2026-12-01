@@ -9,7 +9,7 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(43);
+select plan(44);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com'),
@@ -393,7 +393,7 @@ select throws_ok(
   'P0001', 'LATE_ENTRY_NOT_ALLOWED', 'just after the limit it is refused');
 
 -- ---------------------------------------------------------------------------
--- Refusals of record_dose (API_DOCUMENTATION 1.2, 3 and 3.1). (12)
+-- Refusals of record_dose (API_DOCUMENTATION 1.2, 3 and 3.1). (13)
 -- ---------------------------------------------------------------------------
 set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}';
@@ -416,6 +416,10 @@ set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-0000000000d1","role":"authenticated"}';
 select throws_ok($$ select pg_temp.rec('limits') $$,
   'P0001', 'FORBIDDEN', 'deactivated staff may not record');
+
+set local request.jwt.claims = '{"role":"authenticated"}';
+select throws_ok($$ select pg_temp.rec('limits') $$,
+  'P0001', 'NOT_AUTHENTICATED', 'a token without a user may not record');
 
 -- A reason is given, so only the limit can be what refuses these.
 set local request.jwt.claims =
