@@ -1,0 +1,165 @@
+import { Link } from "react-router";
+import { en } from "../../../shared/i18n/en";
+import { formatDate, todayInIndia } from "../../../shared/lib/time";
+import { linkButton, textLink } from "../../../shared/ui/classes";
+import { usePrescriptions } from "../hooks/usePrescriptions";
+import { useRoundSlots } from "../hooks/useRoundSlots";
+import { canStop, type Prescription, type RoundSlot } from "../prescription";
+import { slotNames } from "../slot-names";
+import { Detail, LoadProblem } from "./parts";
+
+interface Props {
+  residentId: string;
+  residentActive: boolean;
+  /** Supervisors add and stop; caregivers read (D-048). */
+  manages: boolean;
+}
+
+function Item({
+  prescription,
+  slots,
+  manages,
+}: {
+  prescription: Prescription;
+  slots: RoundSlot[];
+  manages: boolean;
+}) {
+  const words = en.prescriptions;
+  const stopped = prescription.status === "stopped";
+  const action = stopped ? words.stopEarlier : words.stop;
+
+  return (
+    <li className="py-3">
+      <h4 className="text-lg font-semibold wrap-anywhere">
+        {prescription.medicine_name}
+      </h4>
+      <dl className="mt-1 flex flex-col gap-2">
+        {stopped && prescription.stop_effective_on && (
+          <>
+            <Detail
+              label={words.stopFrom}
+              value={formatDate(prescription.stop_effective_on)}
+            />
+            <Detail
+              label={words.stopReason}
+              value={prescription.stop_reason ?? words.notEntered}
+            />
+          </>
+        )}
+        <Detail
+          label={words.strength}
+          value={prescription.strength_text ?? words.notEntered}
+        />
+        <Detail
+          label={words.quantity}
+          value={String(prescription.dose_quantity)}
+        />
+        <Detail
+          label={words.unit}
+          value={words.units[prescription.dose_unit]}
+        />
+        <Detail
+          label={words.times}
+          value={slotNames(
+            prescription.prescription_slots.map((link) => link.round_slot_id),
+            slots,
+          )}
+        />
+        <Detail
+          label={words.note}
+          value={prescription.instruction_note ?? words.notEntered}
+        />
+        <Detail label={words.doctor} value={prescription.doctor_name} />
+        <Detail
+          label={words.notedOn}
+          value={formatDate(prescription.prescribed_on)}
+        />
+        <Detail
+          label={words.startDate}
+          value={formatDate(prescription.start_date)}
+        />
+        <Detail
+          label={words.endDate}
+          value={
+            prescription.end_date
+              ? formatDate(prescription.end_date)
+              : words.notEntered
+          }
+        />
+      </dl>
+      {manages && canStop(prescription, todayInIndia()) && (
+        <Link
+          to={`/residents/${prescription.resident_id}/prescriptions/${prescription.id}/stop`}
+          className={`${textLink} mt-1`}
+          aria-label={`${action}: ${prescription.medicine_name}`}
+        >
+          {action}
+        </Link>
+      )}
+    </li>
+  );
+}
+
+/** The prescriptions part of SC-05: active ones first, then stopped ones. */
+export function PrescriptionSection({
+  residentId,
+  residentActive,
+  manages,
+}: Props) {
+  const prescriptions = usePrescriptions(residentId);
+  const slots = useRoundSlots();
+  const words = en.prescriptions;
+
+  const group = (title: string, status: Prescription["status"]) => {
+    const items =
+      prescriptions.data?.filter((item) => item.status === status) ?? [];
+    if (items.length === 0) return null;
+    return (
+      <>
+        <h3 className="mt-3 font-bold">{title}</h3>
+        <ul className="divide-y divide-line border-y border-line">
+          {items.map((item) => (
+            <Item
+              key={item.id}
+              prescription={item}
+              slots={slots.data ?? []}
+              manages={manages}
+            />
+          ))}
+        </ul>
+      </>
+    );
+  };
+
+  return (
+    <section aria-labelledby="prescriptions-heading" className="mt-6">
+      <h2 id="prescriptions-heading" className="text-xl font-semibold">
+        {words.title}
+      </h2>
+      {manages && residentActive && (
+        <Link
+          to={`/residents/${residentId}/prescriptions/new`}
+          className={`${linkButton} mt-2`}
+        >
+          {words.add}
+        </Link>
+      )}
+      {!prescriptions.data || !slots.data ? (
+        <LoadProblem
+          loading={prescriptions.isFetching || slots.isFetching}
+          onRetry={() => {
+            void prescriptions.refetch();
+            void slots.refetch();
+          }}
+        />
+      ) : prescriptions.data.length === 0 ? (
+        <p className="py-3">{words.empty}</p>
+      ) : (
+        <>
+          {group(words.activeGroup, "active")}
+          {group(words.stoppedGroup, "stopped")}
+        </>
+      )}
+    </section>
+  );
+}

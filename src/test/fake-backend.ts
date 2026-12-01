@@ -2,6 +2,15 @@ import { vi } from "vitest";
 import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
 import {
+  createFakePrescription,
+  demoSlots,
+  selectPrescriptions,
+  stopFakePrescription,
+  type KeyStore,
+  type PrescriptionRow,
+  type SlotRow,
+} from "./fake-prescriptions";
+import {
   demoResidents,
   selectResidents,
   writeResident,
@@ -35,13 +44,19 @@ export interface FakeBackendOptions {
   /** The sign-out request never reaches the server. */
   signOutUnreachable?: boolean;
   residents?: ResidentRow[];
+  prescriptions?: PrescriptionRow[];
+  roundSlots?: SlotRow[];
+  /** Reading prescriptions is refused with a server error. */
+  prescriptionsDown?: boolean;
+  /** A prescription function does its work, then the reply is lost. */
+  replyLost?: boolean;
   /** Reading residents is refused with a server error. */
   residentsDown?: boolean;
-  /** The resident functions refuse with this error code. */
+  /** The write functions refuse with this error code. */
   writeError?: string;
-  /** The resident functions get no answer. */
+  /** The write functions get no answer. */
   writeUnreachable?: boolean;
-  /** The resident functions are not answered until this settles. */
+  /** The write functions are not answered until this settles. */
   holdWrite?: Promise<void>;
   /** Sign-in is not answered until this settles. */
   holdSignIn?: Promise<void>;
@@ -97,11 +112,18 @@ let nextClient = 0;
 
 export function fakeBackend(options: FakeBackendOptions = {}) {
   // Each test changes this object to change the server's answers.
-  const server: FakeBackendOptions & { residents: ResidentRow[] } = {
+  const server: FakeBackendOptions & {
+    residents: ResidentRow[];
+    prescriptions: PrescriptionRow[];
+    roundSlots: SlotRow[];
+  } = {
     role: "caregiver",
     residents: demoResidents(),
+    prescriptions: [],
+    roundSlots: demoSlots(),
     ...options,
   };
+  const keys: KeyStore = new Map();
   const requests: FakeRequest[] = [];
 
   const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
@@ -152,6 +174,33 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
         return server.residentsDown
           ? reply(500, { message: "internal database text" })
           : reply(200, selectResidents(server.residents, url.searchParams));
+      case "/rest/v1/round_slots":
+        return reply(200, server.roundSlots);
+      case "/rest/v1/prescriptions":
+        return server.prescriptionsDown
+          ? reply(500, { message: "internal database text" })
+          : reply(
+              200,
+              selectPrescriptions(server.prescriptions, url.searchParams),
+            );
+      case "/rest/v1/rpc/create_prescription":
+      case "/rest/v1/rpc/stop_prescription": {
+        await server.holdWrite;
+        if (server.writeUnreachable) throw new TypeError("offline");
+        if (server.writeError) {
+          return reply(400, {
+            code: "P0001",
+            message: server.writeError,
+            details: "internal detail text",
+          });
+        }
+        const args = JSON.parse(sent) as Record<string, unknown>;
+        const id = url.pathname.endsWith("create_prescription")
+          ? createFakePrescription(server.prescriptions, keys, args)
+          : stopFakePrescription(server.prescriptions, args);
+        if (server.replyLost) throw new TypeError("connection lost");
+        return reply(200, { ok: true, prescription_id: id });
+      }
       case "/rest/v1/rpc/create_resident":
       case "/rest/v1/rpc/update_resident": {
         await server.holdWrite;

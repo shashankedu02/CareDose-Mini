@@ -1,5 +1,13 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import {
+  createFakePrescription,
+  demoSlots,
+  selectPrescriptions,
+  stopFakePrescription,
+  type KeyStore,
+  type PrescriptionRow,
+} from "../src/test/fake-prescriptions";
+import {
   demoResidents,
   selectResidents,
   writeResident,
@@ -25,6 +33,9 @@ export interface Backend {
   /** Set together with `context.setOffline`: routes answer even offline. */
   offline: boolean;
   residents: ResidentRow[];
+  prescriptions: PrescriptionRow[];
+  /** Ids already made, by idempotency key. */
+  keys: KeyStore;
   /** Paths asked for, in order. */
   paths: string[];
 }
@@ -96,6 +107,33 @@ async function answer(route: Route, backend: Backend) {
         200,
         selectResidents(backend.residents, new URL(request.url()).searchParams),
       );
+    case "/rest/v1/round_slots":
+      return reply(200, demoSlots());
+    case "/rest/v1/prescriptions":
+      return reply(
+        200,
+        selectPrescriptions(
+          backend.prescriptions,
+          new URL(request.url()).searchParams,
+        ),
+      );
+    case "/rest/v1/rpc/create_prescription":
+      return reply(200, {
+        ok: true,
+        prescription_id: createFakePrescription(
+          backend.prescriptions,
+          backend.keys,
+          request.postDataJSON() as Record<string, unknown>,
+        ),
+      });
+    case "/rest/v1/rpc/stop_prescription":
+      return reply(200, {
+        ok: true,
+        prescription_id: stopFakePrescription(
+          backend.prescriptions,
+          request.postDataJSON() as Record<string, unknown>,
+        ),
+      });
     case "/rest/v1/rpc/create_resident":
     case "/rest/v1/rpc/update_resident":
       return reply(200, {
@@ -121,6 +159,8 @@ export async function mockBackend(
     offline: false,
     paths: [],
     residents: demoResidents(),
+    prescriptions: [],
+    keys: new Map(),
     ...options,
   };
   await context.route(`${BACKEND_URL}/**`, (route) => answer(route, backend));
