@@ -8,10 +8,8 @@ Versions are not pinned in this file. Install the current stable release at setu
 |---|---|---|
 | Node.js (current LTS) and npm | Build and scripts | |
 | Git | Version control | |
-| Docker Desktop | Local Supabase stack | On Windows it needs WSL2 |
-| WSL2 (Windows) | Linux environment for Docker and the project | Keep the repo in WSL2 or a path without spaces |
-| Supabase CLI | Local stack, migrations, tests, types | Installed as a dev dependency or via the official installer |
-| Supabase account (free) | Hosted database, Auth, Edge Functions | Free project |
+| Supabase CLI 3.x | Migrations, database tests, types | Dev dependency; run with `npx supabase`, nothing installed globally |
+| Supabase account (free) | Hosted database, Auth, Edge Functions | Two free projects: one for development, one for demo and production (D-032). No local Docker stack |
 | Cloudflare account (free) | Pages hosting | |
 | GitHub account | Remote repository | |
 | Android phone with Chrome | Push and install testing | |
@@ -41,7 +39,7 @@ Versions are not pinned in this file. Install the current stable release at setu
 | `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `prettier` | Lint and format |
 | `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom` | Unit and component tests |
 | `@playwright/test`, `@axe-core/playwright` | End to end and accessibility |
-| `supabase` | CLI (local stack, `db reset`, `test db`, `gen types`) |
+| `supabase` | CLI (`db push`, `test db`, `gen types`) |
 | `@eslint/js`, `@types/react`, `@types/react-dom`, `@types/node` | ESLint base rules and type definitions (D-029) |
 
 ## 4. Edge Function dependencies (Deno)

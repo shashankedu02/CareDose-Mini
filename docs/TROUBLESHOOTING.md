@@ -6,8 +6,8 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `supabase start` fails or hangs | Docker not running, port already in use, or path contains spaces | Start Docker Desktop; stop other services on the ports in `supabase/config.toml`; run from a path without spaces (WSL2 home) |
-| Docker works in Windows but not in WSL | WSL integration off | Docker Desktop settings, Resources, WSL integration, enable your distro |
+| `db:push`, `db:test` or `db:types` says it cannot find the project ref | The repository is not linked | Run `npx supabase login`, then link the dev project (ENVIRONMENT_SETUP section 3) |
+| `db:test` mentions Docker | `supabase test db` runs `pg_prove` in a container | A known risk on this PC (D-033). Record the exact message; do not mark database tests as passed |
 | `npm install` fails on peer dependencies | A plugin does not yet support the installed Vite major | Install a Vite version listed in the plugin's peer range and record it in DECISIONS |
 | Types out of date | Schema changed | `npm run db:types`; commit the result |
 | Playwright cannot find a browser | Browsers not installed | `npx playwright install --with-deps chromium` |
@@ -18,7 +18,7 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 |---|---|---|
 | A select returns no rows | RLS: user is inactive, wrong role, or not signed in | Check `staff_profiles.active` and role; test as the real user, not the service role |
 | `permission denied for table` on insert or update | Expected: clients cannot write tables | Use the RPC function from API_DOCUMENTATION |
-| `function ... does not exist` | Migration not applied or wrong parameter names or order | `npm run db:reset`; check named parameters (`p_...`) |
+| `function ... does not exist` | Migration not applied or wrong parameter names or order | `npm run db:push`; check named parameters (`p_...`) |
 | `APPEND_ONLY` error | Update or delete on `dose_records` or `audit_log` | Correct through `correct_dose_record` or `void_dose_record` |
 | `IDEMPOTENCY_CONFLICT` | Same key reused with different data | Create a new key when the user opens a new action |
 | `DOSE_NOT_YET_DUE` unexpectedly | Phone or server clock; early window is 60 minutes | Compare with `get_server_time`; check `app_settings` |
@@ -65,7 +65,7 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Everything fails at the demo | Free project paused | Open the Supabase dashboard and restore; follow the pre-demo checklist the day before |
-| Works locally, fails hosted | Missing migration, secrets or Cloudflare variables | Compare `supabase db push` state, `supabase secrets list`, Pages environment variables |
+| Works locally, fails hosted | Missing migration, secrets or Cloudflare variables | Compare the applied migrations and the secrets list for that project, Pages environment variables |
 
 ## Reporting a problem
 

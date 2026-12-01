@@ -14,7 +14,7 @@ Order of work, with target dates against the fixed deadlines. Dates are a propos
 
 | Milestone | Target | Modules | Demo at the end |
 |---|---|---|---|
-| 0 Foundation and push spike | 1 to 2 Dec | M01 | App builds and installs; test push arrives on Android (and iPhone if available); `supabase test db` runs |
+| 0 Foundation and push spike | 1 to 2 Dec | M01 | App builds and installs; test push arrives on Android (and iPhone if available); `npm run db:test` runs on the dev project |
 | 1 Access | 2 Dec | M02 (sign-in, roles, RLS, audit); M09 shell basics | Three seeded users sign in and see different menus |
 | 2 Residents and prescriptions | 3 to 4 Dec | M03, M04 | Supervisor adds a resident and a prescription with slots |
 | 3 Events and recording | 5 to 6 Dec | M05 (generation, effective state), M06 | Caregiver records Given, Skipped, Refused on the Today list; duplicate refused |
@@ -30,9 +30,9 @@ MedCypher expects a progress update about every three days (proposed: 4, 7, 10, 
 ### Milestone 0: foundation (M01)
 
 1. Create the project skeleton per DIRECTORY_STRUCTURE and DEPENDENCIES; define the npm scripts in CONFIGURATION.
-2. Start the local Supabase stack; commit `supabase/config.toml`.
+2. Commit `supabase/config.toml`; the owner creates and links the hosted dev project (D-032). There is no local stack.
 3. Spike Web Push in an Edge Function (TECH_STACK open spike). Record the winner in DECISIONS D-008.
-4. Set up HTTPS reach for real phones (T-036): a Cloudflare Pages preview plus a hosted free Supabase dev project, or a tunnel to the local stack for both app and backend.
+4. Set up HTTPS reach for real phones (T-036): a Cloudflare Pages preview plus the hosted free Supabase dev project.
 5. Prove the PWA installs and a test notification shows with the app closed.
 6. Run all test tools once on a trivial test each.
 
@@ -96,7 +96,7 @@ Never cut: duplicate-proof recording, system-set Missed, notifications without n
 
 ## 5. Definition of done (every task)
 
-Code and tests written together; `npm run lint`, `typecheck`, `test`, `supabase test db` pass (and `test:e2e` if a screen changed); acceptance criteria for the task met; documents updated (TASK_TRACKER, DEVELOPMENT_LOG, contract files if changed); no secrets, no real data.
+Code and tests written together; `npm run lint`, `typecheck`, `test`, `db:test` pass (and `test:e2e` if a screen changed); acceptance criteria for the task met; documents updated (TASK_TRACKER, DEVELOPMENT_LOG, contract files if changed); no secrets, no real data.
 
 ## 6. Risks
 

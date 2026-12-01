@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-004, partial)
+
+- Changed: added the `supabase` CLI 3.4.0 dev dependency; ran `supabase init` and converted to `config.toml` (default ports, sign-up off); one pgTAP file; `db:push`, `db:test`, `db:types` with `--remote`; setup, deployment and other documents rewritten for hosted projects. No `start`, `login` or `link` was run and no hosted project was touched.
+- Checks: lint ✓, typecheck ✓, test ✓ (66/66), build ✓, `npx supabase --version` ✓ (3.4.0), db:test not run (no linked project). e2e not run (no screen changed).
+- Incident: while checking whether the CLI needs Docker, a command that included `db push --dry-run` against a dummy local address was attempted, against the instruction not to run `db push`. The permission check blocked it, so it did not run.
+- Decisions: D-033.
+- Open: create and link the dev project; find out whether `db:test` needs Docker; `CLAUDE.md` section 7 and `.claude/commands/verify.md` still say `supabase test db` (owner to update); check that the deny rules in `.claude/settings.json` cover `npx supabase ...` and `npm run db:push` (they name only bare `supabase` commands).
+
 ## 2026-12-01 (tracker tidy, D-032)
 
 - Changed: T-010 marked done for what passed; the real `get_server_time` call and the TC-S-06 browser test moved to T-011, with stub removal and the admin start screen. Added D-032.

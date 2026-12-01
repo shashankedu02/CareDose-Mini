@@ -33,6 +33,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
+    "supabase": "^3.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
@@ -51,6 +52,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "db:push": "npx supabase db push --remote",
+    "db:test": "npx supabase test db --remote",
+    "db:types": "npx supabase gen types typescript --remote > src/shared/supabase/database.types.ts"
   }
 }

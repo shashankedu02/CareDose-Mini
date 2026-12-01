@@ -7,7 +7,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-001 | M01 | Copy docs to a no-space path, `git init`, set Git identity, first commit by the owner | none | done | 2026-12-01 |
 | T-002 | M01 | Vite + React + TypeScript project, Tailwind, ESLint, Prettier, `.editorconfig` check | T-001 | done | 2026-12-01 |
 | T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | done | 2026-12-01 |
-| T-004 | M01 | `supabase init`, `config.toml`, local stack up, trivial pgTAP test passes | T-001 | todo | |
+| T-004 | M01 | `supabase init`, `config.toml`, `db:*` scripts, hosted dev project linked, trivial pgTAP test passes | T-001 | in_progress | |
 | T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | in_progress | |
 | T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus the hosted free Supabase dev project (D-032) | T-004, T-005 | todo | |
 | T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
@@ -46,7 +46,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
 - T-005: plugin, manifest, icons and the `src/sw.ts` skeleton are built and checked locally. **Installs on Android: todo** (owner to test on a phone over HTTPS; TC-F-02). The task stays `in_progress` until then.
-- T-003: the `db:start`, `db:stop`, `db:reset`, `db:test` and `db:types` scripts are pending; add them with T-004 (`db:types` once there is a schema to generate from).
+- T-004: `config.toml`, the trivial pgTAP file and `db:push`, `db:test`, `db:types` are in place. **Pending:** the owner creates and links the dev project (ENVIRONMENT_SETUP section 3), then the pgTAP test must pass. It may need Docker (D-033). `db:types` is useful once there is a schema.
 - T-036 comes before T-006 because the push spike and the real-phone test need a phone to reach both the app and the backend over HTTPS.
 - T-022 follows T-016 because it needs events to exist; T-012 and T-014 deliberately contain no event logic.
 - If time runs short, use the cut list in IMPLEMENTATION_PLAN section 4.

@@ -28,10 +28,11 @@ Only `VITE_` variables may reach the browser. A check script (`npm run check:sec
 | `test:watch` | Vitest watch |
 | `test:e2e` | Playwright (mobile viewport) |
 | `check` | `lint`, `typecheck`, `test` |
-| `db:start`, `db:stop` | `supabase start`, `supabase stop` |
-| `db:reset` | `supabase db reset` (migrations plus seed) |
-| `db:test` | `supabase test db` (pgTAP) |
-| `db:types` | Generate `src/shared/supabase/database.types.ts` |
+| `db:push` | `npx supabase db push --remote`: apply migrations to the linked dev project |
+| `db:test` | `npx supabase test db --remote`: pgTAP against the linked dev project (may need Docker, D-033) |
+| `db:types` | `npx supabase gen types typescript --remote`, written to `src/shared/supabase/database.types.ts` |
+
+The `db:*` scripts act on whichever project is **linked**; link only the dev project (D-032). There are no `db:start`, `db:stop` or `db:reset` scripts, because there is no local database. `db:push` changes a hosted project, and the CLI asks for confirmation first. `db:types` needs the folder `src/shared/supabase/` (created with its first file); if the command fails it can leave the file empty, so check `git diff` before committing.
 
 ## 3. Application settings (database, editable by admin)
 
@@ -41,7 +42,7 @@ Table `app_settings` (single row). Defaults: recording opens 60 minutes early; r
 
 | Setting | Value |
 |---|---|
-| Local ports and project id | `supabase/config.toml` (committed) |
+| Project id and local ports | `supabase/config.toml` (committed). Ports are the defaults and are unused without a local stack. The file does not change a hosted project's settings by itself |
 | Auth | Email and password only; email confirmation off for local and demo; no sign-ups from the app (admin creates staff); sign-up disabled in the hosted project |
 | Extensions | `pg_cron`, `pg_net`, `supabase_vault`, `pgcrypto` through migrations |
 | Cron | Jobs are created by migration (`cron.schedule`), UTC schedules, listed in DATABASE_SCHEMA 5.4 |

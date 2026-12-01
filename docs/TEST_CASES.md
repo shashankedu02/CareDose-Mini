@@ -1,6 +1,6 @@
 # Test cases
 
-Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT = integration (Vitest against local stack). Status column is updated as tests are written and pass (use: todo, written, passing).
+Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT = integration (Vitest against the hosted dev project). Status column is updated as tests are written and pass (use: todo, written, passing).
 
 ## 1. Foundation and access
 
@@ -100,7 +100,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-S-04 | NFR-04 | Check times near midnight and across the UTC day | Asia/Kolkata, 12-hour | UT | passing |
 | TC-S-05 | NFR-12 | Install on Android; follow iPhone steps | Installs; steps are clear | MAN | todo |
 | TC-S-06 | NFR-04 | Phone clock 10 minutes wrong; call `get_server_time` at session start | A clock warning is shown | UT, E2E | written |
-| TC-X-01 | AC-M10-1 | `supabase db reset` | Demo staff, residents, slots, prescriptions loaded and marked DEMO | DB | todo |
+| TC-X-01 | AC-M10-1 | Apply the migrations and seed to the dev project | Demo staff, residents, slots, prescriptions loaded and marked DEMO | DB | todo |
 | TC-X-02 | AC-M10-2 | Run the demo script (section 4) on a phone | Every step works | MAN, E2E | todo |
 | TC-X-03 | AC-M10-3 | Run the pre-demo checklist in DEPLOYMENT | All items pass | MAN | todo |
 | TC-X-04 | NFR-08 | Search the repository and build for secrets and real personal data | None | UT, MAN | todo |

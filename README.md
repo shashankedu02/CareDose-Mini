@@ -44,12 +44,10 @@ React + TypeScript + Vite (PWA), Supabase (Postgres, Auth, Row Level Security, d
 
 ```
 npm install
-supabase start
-npm run db:reset      # migrations + synthetic seed
 npm run dev
 ```
 
-Exact commands and prerequisites: [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md).
+The database is a free hosted Supabase project; no local database or Docker is used. Exact commands and prerequisites: [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md).
 
 ## Team CareBridge
 

@@ -346,7 +346,7 @@ Inactive staff see nothing. `anon` sees nothing. No role has insert, update or d
 
 ## 8. Retention
 
-Clinical tables (`dose_events`, `dose_records`, `prescriptions`, `audit_log`) are kept indefinitely in v1. `notification_log` rows are purged after 30 days. Demo data can be wiped with `supabase db reset`.
+Clinical tables (`dose_events`, `dose_records`, `prescriptions`, `audit_log`) are kept indefinitely in v1. `notification_log` rows are purged after 30 days. Only the dev project is ever reset, deliberately and by the owner, because a reset destroys its data. The demo project is never reset from this repository's linked setup (D-032).
 
 ## 9. Traceability
 

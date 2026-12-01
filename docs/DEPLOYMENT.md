@@ -1,23 +1,23 @@
 # Deployment
 
-Free plans only: Supabase (database, Auth, Edge Functions) and Cloudflare Pages (static app). One hosted environment is enough for v1; local is the other.
+Free plans only: Supabase (database, Auth, Edge Functions) and Cloudflare Pages (static app). There are two hosted Supabase projects, one for development and one for the demo (D-032).
 
 ## 1. Environments
 
 | Environment | App | Database | Purpose |
 |---|---|---|---|
-| Local | `npm run dev` | `supabase start` | Development and tests |
-| Hosted demo | Cloudflare Pages (production branch) | One Supabase project | MedCypher demo and the state round; synthetic data, `is_demo = true` |
+| Development | `npm run dev` | Hosted dev project (the only linked project) | Development and tests |
+| Hosted demo | Cloudflare Pages (production branch) | Separate hosted demo project, never linked | MedCypher demo and the state round; synthetic data, `is_demo = true` |
 
 ## 2. One-time hosted setup
 
-The commands that change the hosted project are run by the owner, not by an AI agent (they are denied in `.claude/settings.json`).
+The commands that change the hosted project are run by the owner, not by an AI agent (see `.claude/settings.json`). Name the demo project with `--remote=<demo-ref>` and **do not link it**, so that no `db:*` script can reach it. The `--remote=<demo-ref>` commands below follow the CLI 3 documentation and have not been tried.
 
-1. **Supabase project:** create a free project; choose the nearest region; note the project URL, anon key and project reference. In Auth settings disable public sign-ups and keep email and password.
-2. **Link and migrate:** `supabase link --project-ref <ref>`, then `supabase db push`. Verify tables, RLS, functions and cron jobs exist (`select * from cron.job`).
+1. **Demo Supabase project:** the second free project (ENVIRONMENT_SETUP section 3). In Auth settings disable public sign-ups and keep email and password.
+2. **Migrate:** `npx supabase db push --remote=<demo-ref>`. At the confirmation prompt, check which project it names before agreeing. Verify tables, RLS, functions and cron jobs exist (`select * from cron.job`).
 3. **Seed:** run the synthetic seed through the SQL editor or a one-off command; never seed real data.
-4. **Secrets:** `supabase secrets set VAPID_PRIVATE_KEY=... VAPID_SUBJECT=... SEND_PUSH_SECRET=...`; store the same push secret in Vault under `send_push_secret`; store the Edge Function URL where `dispatch_notifications()` reads it.
-5. **Edge Functions:** `supabase functions deploy send-push --no-verify-jwt` (it verifies the shared secret itself) and `supabase functions deploy admin-create-staff` (verifies the JWT).
+4. **Secrets:** `npx supabase secrets set VAPID_PRIVATE_KEY=... VAPID_SUBJECT=... SEND_PUSH_SECRET=... --remote=<demo-ref>`; store the same push secret in Vault under `send_push_secret`; store the Edge Function URL where `dispatch_notifications()` reads it.
+5. **Edge Functions:** `npx supabase functions deploy send-push --no-verify-jwt --remote=<demo-ref>` (it verifies the shared secret itself) and `npx supabase functions deploy admin-create-staff --remote=<demo-ref>` (verifies the JWT).
 6. **Create the first admin:** through the Supabase dashboard create an auth user, then insert its `staff_profiles` row with role `admin` using the SQL editor (one-time bootstrap, documented in DEVELOPMENT_LOG).
 7. **Cloudflare Pages:** connect the GitHub repository; build command `npm run build`; output `dist`; set the `VITE_` environment variables for the hosted project; add `public/_redirects` (`/* /index.html 200`) and headers per CONFIGURATION section 6.
 8. **Check:** open the Pages URL on a phone, sign in, install, enable notifications, send a test round.
@@ -26,7 +26,7 @@ The commands that change the hosted project are run by the owner, not by an AI a
 
 1. All checks green locally (`npm run check`, `npm run db:test`, `npm run test:e2e`).
 2. Merge to the production branch; Cloudflare builds and publishes.
-3. If migrations changed: owner runs `supabase db push` first, then merges. Migrations are forward-only; never edit an applied one.
+3. If migrations changed: apply and test them on the dev project first; then the owner runs `npx supabase db push --remote=<demo-ref>`, then merges. Migrations are forward-only; never edit an applied one.
 4. If Edge Functions changed: redeploy them.
 5. Open the live app, sign in, run the smoke test in section 4.
 6. Add an entry to CHANGELOG and DEVELOPMENT_LOG.
