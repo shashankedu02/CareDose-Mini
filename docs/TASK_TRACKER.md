@@ -11,8 +11,8 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | in_progress | |
 | T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus the hosted free Supabase dev project (D-032) | T-004, T-005 | todo | |
 | T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
-| T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | in_progress | |
-| T-008 | M02 | pgTAP: RLS per role including reads of every table and view that exists so far, executable-function lists per role, anon and inactive denied, client writes denied, append-only (TC-A-03, TC-A-06, TC-A-07). Every later migration task re-runs TC-A-06 and TC-A-07 for the tables, views and functions it adds | T-007 | in_progress | |
+| T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | done | 2026-12-01 |
+| T-008 | M02 | pgTAP: RLS per role including reads of every table and view that exists so far, executable-function lists per role, anon and inactive denied, client writes denied, append-only (TC-A-03, TC-A-06, TC-A-07). Every later migration task re-runs TC-A-06 and TC-A-07 for the tables, views and functions it adds | T-007 | done | 2026-12-01 |
 | T-009 | M02 | Seed: three demo staff (one per role), default settings, three slots | T-007 | todo | |
 | T-010 | M09 | Shell: router, providers, layout, role-aware navigation, "Not allowed", offline banner, DEMO banner, `mapRpcError`, `en.ts`, time formatter, clock-warning component with an injectable server time (TC-S-06 unit part) | T-003 | done | 2026-12-01 |
 | T-011 | M02 | Sign-in, session, sign-out, role guard (TC-A-01, TC-A-02); the real `get_server_time` call passed to `Providers`, adding the database function if no earlier migration has (TC-S-06 browser test); delete the `caredose.stubRole` stub (`stub-auth.ts`, `StubAuthProvider`) before any real data is connected; admins start on the Staff screen, not "Not allowed" | T-009, T-010 | todo | |
@@ -44,12 +44,11 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
-- **T-007 and T-008 are verified by the first CI run** (`.github/workflows/ci.yml`, D-035). Until the `database` job is green they stay `in_progress`: nothing in them has been run.
-- T-008: **written, not yet run.** Five files in `supabase/tests/database/`, 246 planned checks with today's objects (two files take their lists, and so their plan, from the catalogue). **The first CI run is what verifies them** (D-035). Do not mark it done before the `database` job passes.
-- T-007: **written, not yet run.** Review findings are applied; reviewed as text only. It was written before its dependency T-004 is done, at the owner's request. **The first CI run is what verifies it** (the `database` job applies the migration to a fresh local stack and runs the tests). Do not mark it done before that job passes.
+- **T-007 and T-008 done:** CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46651293535 (commit `2baf697`, 2026-12-01) passed both jobs. In the `database` job, `supabase start` (fresh local stack with the migration) and `supabase test db` succeeded. This was confirmed from step results; the test output was not read. The migration has not been applied to any hosted project. T-007 was finished while its dependency T-004 is still open.
+- T-008: five files in `supabase/tests/database/`, 246 planned checks with today's objects (two files take their lists, and so their plan, from the catalogue). Every later migration task must keep them passing in CI.
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
 - T-005: plugin, manifest, icons and the `src/sw.ts` skeleton are built and checked locally. **Installs on Android: todo** (owner to test on a phone over HTTPS; TC-F-02). The task stays `in_progress` until then.
-- T-004: `config.toml`, the trivial pgTAP file and the `db:*` scripts are in place. **Pending:** a green CI `database` job (D-035), and the owner creating and linking the dev project for the app (ENVIRONMENT_SETUP section 3).
+- T-004: `config.toml`, the trivial pgTAP file and the `db:*` scripts are in place. **Proven by CI** (https://github.com/shashankedu02/CareDose-Mini/actions/runs/46651293535, 2026-12-01): the local stack starts and `supabase test db`, which includes the trivial pgTAP test, succeeds (from the step result). **Pending:** the owner creating and linking the dev project for the app (ENVIRONMENT_SETUP section 3). `db:push` and `db:types` have not been run.
 - T-036 comes before T-006 because the push spike and the real-phone test need a phone to reach both the app and the backend over HTTPS.
 - T-022 follows T-016 because it needs events to exist; T-012 and T-014 deliberately contain no event logic.
 - If time runs short, use the cut list in IMPLEMENTATION_PLAN section 4.

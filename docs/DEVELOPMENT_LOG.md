@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-007, T-008: first CI run green)
+
+- Changed: marked T-007 and T-008 done; recorded the proven part of T-004; TC-A-03 and TC-A-06 marked passing. TC-A-07 stays `written`, because functions it names do not exist yet. Documents only.
+- Checks: CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46651293535 on commit `2baf697`: `checks` ✓ (`npm ci`, lint, typecheck, test, build) and `database` ✓ (`supabase start`, `supabase test db`, `supabase stop`). Read from the public API as step results; logs, test counts and warnings were not read. e2e not run (not in CI). Local checks not rerun (no code changed).
+- Decisions: none.
+- Open: confirm in the `database` log that all test files ran (6 files and 247 tests expected: 246 plus the trivial one). Nothing has been applied to or tested on a hosted project.
+
 ## 2026-12-01 (review fixes, D-035 to D-037, CI: written, not yet run)
 
 - Changed: recorded D-035 to D-037. Migration, edited in place because it has not been applied anywhere: `slot_time` and name checks, and every privilege on its objects revoked from `service_role`. Tests: relations, sequences and write attempts now come from the catalogue; `MAINTAIN` and exact refusal messages checked; saved values checked after updates; new rule tests (246 planned checks). Added `.github/workflows/ci.yml` (`checks` and `database` jobs); `db:test` no longer uses `--remote`.
