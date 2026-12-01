@@ -71,21 +71,23 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry just before and just after `missed_at` + the limit, including a dose whose stored `missed_at` is later than the limit counted from `scheduled_at` | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed` up to `missed_at` + the limit; after that refused | DB | written |
 | TC-D-09 | FR-20 | Correct then void a record | New rows appended; original unchanged; head moves; event state recomputed after void | DB | todo |
 | TC-D-10 | NFR-06 | Update or delete a `dose_records` row as superuser through SQL | `APPEND_ONLY` | DB | written |
-| TC-D-11 | FR-21 | Open the record sheet | Required sentence visible | E2E | todo |
+| TC-D-11 | FR-21 | Open the record sheet | Required sentence visible | E2E | written |
 | TC-D-12 | FR-20 | Record, void, then try to record again as caregiver and as supervisor | Caregiver gets `RECORD_VOIDED`; supervisor re-enters with `correct_dose_record` superseding the void; chain shows all rows | DB | todo |
 | TC-D-13 | FR-20 | Two supervisors open the same record; one corrects; the other voids using the old head id | Second gets `STALE_RECORD`; nothing is changed | DB, INT | todo |
 | TC-D-14 | NFR-06 | Insert a `given` record with a null quantity directly in SQL | Rejected by `dr_given_chk` | DB | written |
 | TC-D-15 | FR-14 | Supervisor late entry after the Missed time but before the next tick | `missed_marked_at` stamped, `dose.missed` audited, `recorded_after_missed` true (task T-017); `was_missed` true in history (task T-028) | DB | written |
 | TC-D-16 | NFR-07 | `correct_dose_record` and `void_dose_record` succeed, the response is lost, the same call is retried | The retry returns the first result with `replayed: true`, never `STALE_RECORD` or `NOT_RECORDED`; a different payload with the same key gives `IDEMPOTENCY_CONFLICT` | DB | todo |
-| TC-V-01 | FR-22 | Open Today with mixed states; record a dose | Grouped by slot; action-needed first; list refreshes | E2E | todo |
+| TC-D-17 | FR-14, FR-19 | A dose turns Missed after the call began but before it is judged | A caregiver is refused; a supervisor needs a reason and the dose is stamped Missed; the late-entry limit is judged the same way | DB | written |
+| TC-V-01 | FR-22 | Open Today with mixed states; record a dose | Grouped by slot; action-needed first; list refreshes | E2E | written |
 | TC-V-02 | FR-23 | Open Handover with due, overdue, missed and recorded-after-missed doses, including a due dose before its scheduled time | All with recording open and `scheduled_at` in the last 24 h are listed; older items absent; a supervisor can open the record sheet from a row | DB, E2E | todo |
 | TC-V-03 | FR-24 | Open a resident's history with a correction and a missed dose | Chain, who, when and "was missed" shown; date filter works | E2E | todo |
 | TC-V-04 | NFR-05 | axe on Today, Handover, History; check states without colour | No violations; text plus icon on every state | E2E | todo |
 | TC-V-05 | NFR-02 | Inspect the build for the doses feature chunk | No animation or chart library; size within budget | UT | todo |
-| TC-V-06 | FR-22, FR-24 | A caregiver views a record made by another person; open the record sheet of a resident with allergy and instruction notes | Recorder's name is shown; both notes are shown as text | E2E, DB | todo |
-| TC-V-07 | FR-22 | Open Today at 00:30 with an unrecorded 8 PM dose from the previous day | The dose appears in the "Earlier" group | E2E | todo |
-| TC-V-08 | FR-22 | At 00:05 with an unrecorded 23:45 dose due; at 23:30 with a 00:15 dose whose recording is open | Both appear in Today (open for recording, whatever the date) | DB, E2E | todo |
-| TC-V-09 | FR-22 | Open Today and the record sheet for a kept event of a stopped prescription | The "Prescription stopped on <date>. Confirm with the supervisor before giving" notice shows on the row and the sheet | E2E | todo |
+| TC-V-06 | FR-22, FR-24 | A caregiver views a record made by another person; open the record sheet of a resident with allergy and instruction notes | Recorder's name is shown; both notes are shown as text | E2E, DB | written |
+| TC-V-07 | FR-22 | Open Today at 00:30 with an unrecorded 8 PM dose from the previous day | The dose appears in the "Earlier" group | E2E | written |
+| TC-V-08 | FR-22 | At 00:05 with an unrecorded 23:45 dose due; at 23:30 with a 00:15 dose whose recording is open | Both appear in Today (open for recording, whatever the date) | DB, E2E | written |
+| TC-V-09 | FR-22 | Open Today and the record sheet for a kept event of a stopped prescription | The "Prescription stopped on <date>. Confirm with the supervisor before giving" notice shows on the row and the sheet | E2E | written |
+| TC-V-10 | FR-22, NFR-06 | Read `v_dose_board` as each role with doses in every state, one voided, one cancelled and one of a stopped prescription | Active staff read all but cancelled; others read nothing; each row has the state by time, the notes, the stop date and the valid record only | DB | written |
 | TC-N-01 | FR-26 | Enable and disable push on a device | Subscription saved and removed | MAN, DB | todo |
 | TC-N-02 | FR-27 | A round with unrecorded doses reaches T minus 10 minutes | One reminder row per active caregiver; push arrives | DB, MAN | todo |
 | TC-N-03 | FR-28 | Leave the round unrecorded to +30 min and +2 h | One overdue alert and one missed alert per supervisor | DB, MAN | todo |

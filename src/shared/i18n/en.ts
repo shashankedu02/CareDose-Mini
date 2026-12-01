@@ -191,6 +191,124 @@ export const en = {
   },
   goHome: "Go to the start screen",
   // One message per code in API_DOCUMENTATION 1.2.
+  doses: {
+    loadFailed: "The doses could not be loaded.",
+    retry: "Try again",
+    refreshFailed:
+      "The list could not be updated. What it shows may be out of date.",
+    tooMany:
+      "There are too many doses to show here, so some are missing. Tell your supervisor.",
+    updatedAt: "Updated",
+    empty: "No doses to show.",
+    earlierTitle: "Earlier",
+    earlierHelp:
+      "Overdue and Missed doses from the last 24 hours that nobody has recorded.",
+    todayTitle: "Rounds",
+    recordedBy: "by",
+    differentQuantity: "Different quantity given",
+    afterMissed: "Recorded after it was Missed",
+    voided: "A record was removed. A supervisor must enter this dose again.",
+    // One constant for the owner-approved wording (D-060, D-068).
+    stoppedNotice:
+      "Prescription stopped on <date>. Confirm with the supervisor before giving",
+    willStop: "Will stop on <date>",
+    status: {
+      scheduled: "Not yet due",
+      due: "Due",
+      overdue: "Overdue",
+      missed: "Missed",
+      given: "Given",
+      skipped: "Skipped",
+      refused: "Refused",
+      recorded: "Recorded",
+      cancelled: "Cancelled",
+    },
+    sheet: {
+      title: "Record dose",
+      back: "Back to Today",
+      resident: "Resident",
+      room: "Room",
+      medicine: "Medicine",
+      quantity: "Planned quantity",
+      time: "Time",
+      date: "Date",
+      status: "Status",
+      allergy: "Allergy note",
+      instruction: "Instruction note",
+      noInstruction: "No instruction note has been entered.",
+      sentence:
+        "You are confirming what you did. CareDose cannot check that the medicine was taken.",
+      given: "Given",
+      skipped: "Skipped",
+      refused: "Refused",
+      differentQuantity: "Different quantity",
+      saveAs: {
+        given: "Save as Given",
+        skipped: "Save as Skipped",
+        refused: "Save as Refused",
+      },
+      change: "Choose again",
+      quantityLabel: "Quantity given",
+      reasonLabel: "Reason",
+      why: {
+        skipped: "Say why it was skipped.",
+        refused: "Say why it was refused.",
+        quantity: "Say why the quantity is different.",
+        late: "This dose is Missed. Say why it is being entered late.",
+        asked: "A reason is needed. Say why.",
+      },
+      happenedLabel: "When did this happen?",
+      happenedHelp:
+        "Enter the time it really happened. Nothing is filled in for you.",
+      invalid: {
+        quantity:
+          "Enter a number above 0, at most 999, with at most 2 decimals.",
+        reasonMissing: "Write a reason.",
+        reasonLength: "Write 3 to 500 characters.",
+        happenedMissing: "Enter the date and time.",
+        happenedFuture: "This time has not happened yet.",
+        happenedBefore: "This is before recording opened for this dose.",
+      },
+      saving: "Saving...",
+      saved: "Saved. This dose is now recorded.",
+      offline: "You are offline. Nothing can be recorded.",
+      lateEntry:
+        "This dose is Missed. You can still enter it. A reason and the real time are needed.",
+      recordedTitle: "Already recorded",
+      recordedLine: "Recorded by <name> at <time>.",
+      notOpen: "Recording opens at <time>. Come back then.",
+      missedCaregiver:
+        "This dose is Missed. You cannot record it. Tell your supervisor.",
+      voided: "A record was removed. A supervisor must enter this dose again.",
+      cancelled:
+        "This dose was cancelled. It was not recorded. If you already gave the medicine, tell your supervisor.",
+      gone: "This dose is no longer on the list. It may have been cancelled. Nothing was recorded here.",
+      checking: "Checking the latest state of this dose...",
+      loadFailed: "This dose could not be loaded.",
+      problem: {
+        alreadyRecorded:
+          "This dose was already recorded, so nothing new was saved. The saved record is shown.",
+        lateCaregiver:
+          "This dose is now Missed, so it was not recorded. Tell your supervisor.",
+        lateSupervisor:
+          "The time allowed for a late entry has passed, so it was not saved.",
+        notYetDue: "Recording has not opened for this dose. Nothing was saved.",
+        reasonNeeded:
+          "A reason is needed now. This dose may have just become Missed. Nothing was saved.",
+        savedAfterLoss:
+          "The connection dropped, but this dose was saved. Check the record below.",
+        unsure:
+          "We could not tell if this was saved. Check the dose above. If it still shows as not recorded, press the same button again. It cannot be recorded twice.",
+      },
+    },
+    awaiting: {
+      title: "Awaiting supervisor confirmation",
+      help: "No new doses are created for these until a supervisor confirms each one. Open the resident to see the prescription.",
+      open: "Open",
+      checkFailed:
+        "Could not check which prescriptions are waiting for confirmation.",
+    },
+  },
   errors: {
     NOT_AUTHENTICATED: "Please sign in again.",
     FORBIDDEN: "Your account is not allowed to do this.",

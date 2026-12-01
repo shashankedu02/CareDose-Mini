@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
+import { recordFakeDose, type RecordStore } from "./fake-doses";
 import {
   confirmFakePrescription,
   createFakePrescription,
@@ -12,6 +13,7 @@ import {
   type PrescriptionRow,
   type SlotRow,
 } from "./fake-prescriptions";
+import type { BoardRow } from "../features/doses/dose";
 import {
   demoResidents,
   selectResidents,
@@ -48,6 +50,14 @@ export interface FakeBackendOptions {
   residents?: ResidentRow[];
   prescriptions?: PrescriptionRow[];
   roundSlots?: SlotRow[];
+  /** The rows of `v_dose_board`. */
+  doses?: BoardRow[];
+  /** Reading the board is refused with a server error. */
+  dosesDown?: boolean;
+  /** The server says it holds more rows than it sent (a cut-short list). */
+  dosesTotal?: number;
+  /** `record_dose` refuses with this error code. */
+  recordError?: string;
   /** Reading prescriptions is refused with a server error. */
   prescriptionsDown?: boolean;
   /** A prescription function does its work, then the reply is lost. */
@@ -118,14 +128,17 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
     residents: ResidentRow[];
     prescriptions: PrescriptionRow[];
     roundSlots: SlotRow[];
+    doses: BoardRow[];
   } = {
     role: "caregiver",
     residents: demoResidents(),
     prescriptions: [],
     roundSlots: demoSlots(),
+    doses: [],
     ...options,
   };
   const keys: KeyStore = new Map();
+  const recordKeys: RecordStore = new Map();
   const requests: FakeRequest[] = [];
 
   const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
@@ -183,8 +196,57 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
           ? reply(500, { message: "internal database text" })
           : reply(
               200,
-              selectPrescriptions(server.prescriptions, url.searchParams),
+              selectPrescriptions(
+                server.prescriptions,
+                url.searchParams,
+                server.residents,
+              ),
             );
+      case "/rest/v1/v_dose_board": {
+        if (server.dosesDown) {
+          return reply(500, { message: "internal database text" });
+        }
+        const id = url.searchParams.get("dose_event_id")?.replace(/^eq\./, "");
+        const rows = server.doses.filter(
+          (row) => !id || row.dose_event_id === id,
+        );
+        return new Response(JSON.stringify(rows), {
+          status: 200,
+          headers: {
+            "content-type": "application/json",
+            "content-range": `0-${Math.max(rows.length - 1, 0)}/${server.dosesTotal ?? rows.length}`,
+          },
+        });
+      }
+      case "/rest/v1/rpc/record_dose": {
+        await server.holdWrite;
+        if (server.writeUnreachable) throw new TypeError("offline");
+        const code = server.recordError;
+        if (code) {
+          return reply(400, {
+            code: "P0001",
+            message: code,
+            details: "internal detail text",
+            hint: "{}",
+          });
+        }
+        const result = recordFakeDose(
+          server.doses,
+          recordKeys,
+          JSON.parse(sent) as Record<string, unknown>,
+          "DEMO Staff",
+        );
+        if ("code" in result) {
+          return reply(400, {
+            code: "P0001",
+            message: result.code,
+            details: "internal detail text",
+            hint: "{}",
+          });
+        }
+        if (server.replyLost) throw new TypeError("connection lost");
+        return reply(200, { ...result, state: "recorded" });
+      }
       case "/rest/v1/rpc/create_prescription":
       case "/rest/v1/rpc/stop_prescription":
       case "/rest/v1/rpc/confirm_prescription": {

@@ -58,7 +58,14 @@ export const canStop = (prescription: Prescription, today: string) =>
  * (D-065). An old mark means nothing once the prescription has stopped or ended.
  */
 export const isAwaitingConfirmation = (
-  { awaiting_confirmation_since, stop_effective_on, end_date }: Prescription,
+  {
+    awaiting_confirmation_since,
+    stop_effective_on,
+    end_date,
+  }: Pick<
+    Prescription,
+    "awaiting_confirmation_since" | "stop_effective_on" | "end_date"
+  >,
   today: string,
 ) =>
   awaiting_confirmation_since !== null &&

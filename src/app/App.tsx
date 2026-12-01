@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import type { Role } from "../features/auth";
+import { RecordSheetScreen, TodayScreen } from "../features/doses";
 import {
   AddPrescriptionScreen,
   StopPrescriptionScreen,
@@ -21,6 +22,7 @@ import { screens } from "./screens";
 
 // Screens that are built. The others show a heading until their task.
 const built: Record<string, ReactNode> = {
+  "/today": <TodayScreen />,
   "/residents": <ResidentListScreen />,
 };
 
@@ -29,6 +31,12 @@ const supervisors: readonly Role[] = ["supervisor"];
 const careStaff: readonly Role[] = ["caregiver", "supervisor"];
 
 const residentScreens = [
+  // The record sheet opens from a row of Today (D-068).
+  {
+    path: "/today/:doseEventId",
+    roles: careStaff,
+    page: <RecordSheetScreen />,
+  },
   { path: "/residents/new", roles: supervisors, page: <AddResidentScreen /> },
   {
     path: "/residents/:residentId",

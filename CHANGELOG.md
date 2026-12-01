@@ -11,5 +11,7 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 - Residents: a list, details with the allergy note as plain text, and for supervisors adding, editing, deactivating and reactivating (tested against a mocked server only).
 - Prescriptions: a list on each resident's screen, and for supervisors adding one (with a check of every entry before saving) and stopping one; the stop screen says which doses will be cancelled (tested against a mocked server only).
 - The questions asked before deactivating or reactivating a resident now say what happens to their doses (tested against a mocked server only).
+- Today: the round list with each dose's status, "Earlier" and the prescriptions awaiting confirmation; a record sheet to record Given, Skipped or Refused, once (tested against a mocked server only).
+- Recording judges a dose by the clock at the moment of the call, so a dose that turned Missed while waiting needs a supervisor and a reason.
 - Doses no longer restart on their own when a resident is reactivated. Their prescriptions show "Awaiting supervisor confirmation", and a supervisor confirms each one (tested against a mocked server only).
 - Sign-in with email and password, sign-out, and screens for a deactivated account or one that cannot be loaded (tested against a mocked server only).

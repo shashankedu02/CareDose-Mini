@@ -16,8 +16,8 @@ Update at the end of every working session. Last updated: 2026-12-02.
 | Item | State |
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
-| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (PR #4). The dose engine (T-021, T-022; PR #5), the prescription screens (T-015, PR #6; against mocks only) and the confirmation after reactivation (D-065, PR #7) are on `main`; the engine and the confirmation are verified in CI, as reported by the owner. The hosted Supabase projects are not created yet, so no migration is applied to one |
-| Next task | Build: T-019, then T-020. Owner: create the two Supabase projects, link the dev one and run `npm run db:push` themselves ([ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) section 3). Also the medical reviewer's points below, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (PR #4). The dose engine (T-021, T-022; PR #5), the prescription screens (T-015, PR #6; against mocks only) and the confirmation after reactivation (D-065, PR #7) are on `main`; the engine and the confirmation are verified in CI, as reported by the owner. The hosted Supabase projects are not created yet, so no migration is applied to one. The Today screen and the record sheet (T-019, T-020) are written against mocks, awaiting CI for their two migrations |
+| Next task | Owner: push `feat/t-019-today-screen`, open its pull request and check CI (`Files=18, Tests=798`); create the two Supabase projects, link the dev one and run `npm run db:push` themselves ([ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) section 3). Next build task by the tracker's rule: T-018. Also the medical reviewer's points below, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines
@@ -50,6 +50,7 @@ Update at the end of every working session. Last updated: 2026-12-02.
 | D-014 Licence | Owner | |
 | D-060 Stopped-prescription notice and recording kept doses (answers D-052) | Medical reviewer | **Provisional, pending review.** T-019, T-020, T-022 and T-038 (due before 10 Dec) are unblocked |
 | D-065 and D-067 Confirmation after reactivation (replaces D-061) | Medical reviewer | **Provisional, pending real clinical review.** A waiting prescription has no new dose, so nothing new becomes Overdue or Missed for it; only the resident page shows it until the handover list exists |
+| D-068, D-070 and D-071 Today screen, record sheet and the clock for `record_dose` | Medical reviewer | **Provisional, pending real clinical review.** See the questions in D-071 |
 | D-059 question 1 (confirmed by D-064) and D-066 round time change while a dose is open | Medical reviewer | Provisional, to confirm. The code differs from D-066 for a dose dated tomorrow that is already open; settle before T-031 |
 | Round slot times (assumed 08:00, 13:00, 20:00) | Medical reviewer | Confirm with Vishwas KR |
 | Wording of Vishwas KR's college in submissions | Owner | "BMC College" vs BMCRI |
@@ -59,10 +60,11 @@ Update at the end of every working session. Last updated: 2026-12-02.
 
 | Item | When | Notes |
 |---|---|---|
-| Show prescriptions awaiting confirmation on the Today screen | T-019 (should) | A waiting prescription gets no new dose, so no round list would show it |
+| Waiting prescriptions on the Today screen | T-019 | **Done**, against mocks: a section with a count, first on the screen |
 | Show prescriptions awaiting confirmation on the handover list | T-028 (must) | D-067. The list does not exist yet |
 | Round time change against an open dose (D-066) | Settle before T-031 | `m05_cancel_events` cancels a dose dated tomorrow that is already open; D-066 says an open dose keeps its old times. Doses of today are not changed |
-| Apply both D-065 migrations before releasing the app | Every deploy | The app reads the new column; without it the prescription lists cannot load |
+| Apply the D-065 migrations and the two of T-019 before releasing the app | Every deploy | The app reads the new column and `v_dose_board`; without them the prescription lists and Today cannot load |
+| Today and the record sheet have never met a real database or a phone | Owner, after T-004 | The board query, the date filter and the quoted times are only tested against a mock |
 | **A forgotten confirmation is silent** | Medical reviewer; T-019, T-028 | No new dose, so nothing new becomes Overdue or Missed and no one is alerted. Today only the resident page shows it. The warning also **disappears** if the end date passes, or a stop date arrives, without any confirmation |
 
 ## Risks

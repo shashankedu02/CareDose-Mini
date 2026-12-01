@@ -1,6 +1,7 @@
 // Just enough of `prescriptions`, `round_slots` and their two functions for the
 // screens. It is not the database: the real rules are tested by pgTAP. Every
 // name, medicine and value is made up.
+import type { ResidentRow } from "./fake-residents";
 
 export interface SlotRow {
   id: string;
@@ -58,15 +59,36 @@ export const demoPrescription = (
   ...change,
 });
 
-/** `GET /rest/v1/prescriptions` for one resident, by medicine name. */
+/**
+ * `GET /rest/v1/prescriptions`: one resident's, by medicine name, or the ones
+ * waiting for confirmation of every active resident, each with its resident.
+ */
 export function selectPrescriptions(
   rows: PrescriptionRow[],
   query: URLSearchParams,
+  residents: ResidentRow[] = [],
 ) {
+  const sorted = [...rows].sort((a, b) =>
+    a.medicine_name.localeCompare(b.medicine_name),
+  );
+  if (query.get("awaiting_confirmation_since") === "not.is.null") {
+    return sorted.flatMap((row) => {
+      const resident = residents.find((item) => item.id === row.resident_id);
+      return row.awaiting_confirmation_since && resident?.active
+        ? [
+            {
+              ...row,
+              residents: {
+                display_name: resident.display_name,
+                active: resident.active,
+              },
+            },
+          ]
+        : [];
+    });
+  }
   const resident = query.get("resident_id")?.replace(/^eq\./, "");
-  return rows
-    .filter((row) => row.resident_id === resident)
-    .sort((a, b) => a.medicine_name.localeCompare(b.medicine_name));
+  return sorted.filter((row) => row.resident_id === resident);
 }
 
 type Args = Record<string, unknown>;
