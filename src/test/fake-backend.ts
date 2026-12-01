@@ -15,7 +15,13 @@ export interface FakeBackendOptions {
   /** `null`: row level security returns no profile row. */
   role?: Role | null;
   /** What the profile request does instead of answering with the role. */
-  profile?: "no-answer" | "server-error";
+  profile?: "no-answer" | "server-error" | "cut-off";
+  /** The profile request is refused with this HTTP status. */
+  profileStatus?: number;
+  /** What the profile row says about `active`. */
+  profileActive?: boolean;
+  /** The profile reply is decided at once but not sent until this settles. */
+  holdProfile?: Promise<void>;
   /** The code Supabase Auth refuses the sign-in with. */
   signInError?: string;
   /** The server clock minus the phone clock, in milliseconds. */
@@ -61,6 +67,17 @@ function reply(status: number, body: unknown): Response {
   });
 }
 
+/** The server starts to answer and the connection drops before the end. */
+function cutOff(): Response {
+  const body = new ReadableStream({
+    start: (stream) => stream.error(new TypeError("connection lost")),
+  });
+  return new Response(body, {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
 let nextClient = 0;
 
 export function fakeBackend(options: FakeBackendOptions = {}) {
@@ -91,15 +108,21 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
       case "/auth/v1/logout":
         if (server.signOutUnreachable) throw new TypeError("offline");
         return reply(204, null);
-      case "/rest/v1/staff_profiles":
+      case "/rest/v1/staff_profiles": {
         if (server.profile === "no-answer") throw new TypeError("offline");
+        if (server.profile === "cut-off") return cutOff();
         if (server.profile === "server-error") {
           return reply(500, { message: "internal database text" });
         }
-        return reply(
-          200,
-          server.role ? [{ role: server.role, active: true }] : [],
-        );
+        if (server.profileStatus) {
+          return reply(server.profileStatus, { message: "refused" });
+        }
+        const rows = server.role
+          ? [{ role: server.role, active: server.profileActive ?? true }]
+          : [];
+        await server.holdProfile;
+        return reply(200, rows);
+      }
       case "/rest/v1/rpc/get_server_time":
         return reply(200, {
           now: new Date(Date.now() + (server.clockOffsetMs ?? 0)).toISOString(),

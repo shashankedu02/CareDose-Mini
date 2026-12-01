@@ -1,7 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/react-query";
 import { isRole, type Role } from "../auth-context";
-import { forgetRole, readKnownRole, rememberRole } from "../known-role";
+import {
+  forgetRole,
+  readKnownRole,
+  rememberRole,
+  removalCount,
+} from "../known-role";
 
 export type StaffAccess =
   { status: "active"; role: Role } | { status: "inactive" };
@@ -10,6 +15,7 @@ async function readStaffAccess(
   client: SupabaseClient,
   userId: string,
 ): Promise<StaffAccess> {
+  const askedAt = removalCount();
   const { data, error, status } = await client
     .from("staff_profiles")
     .select("role, active")
@@ -34,7 +40,7 @@ async function readStaffAccess(
   }
   if (!isRole(data.role)) throw new Error("Unknown role");
 
-  rememberRole(userId, data.role);
+  rememberRole(userId, data.role, askedAt);
   return { status: "active", role: data.role };
 }
 

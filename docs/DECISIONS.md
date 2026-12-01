@@ -233,3 +233,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: T-011. The installed app opens at `/today`, which admins cannot use.
 - Decision: a signed-in admin who arrives at `/today` is sent to Staff. Every other screen outside the person's role still shows "Not allowed" (TC-A-02). The manifest's start address stays `/today`.
 - Consequences: an admin who types `/today` also lands on Staff.
+
+## D-044 Two gaps in the offline-start role cache closed (Accepted by default, 2026-12-01)
+- Context: check of the cache in D-042 before T-013. A profile reply that arrived after sign-out wrote the id and role back. The query library also reported a reply that broke off part way like no reply at all, so the cache was used although the server had answered. Both were shown by failing tests.
+- Decision: a reply is stored only if the cache was not cleared since its request was sent. The Supabase client reads every reply to the end and turns a broken one into a 502.
+- Consequences: D-042 now holds: sign-out leaves no id or role, and the cache is used only when nothing at all came back.

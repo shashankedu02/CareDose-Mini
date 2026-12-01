@@ -7,6 +7,30 @@ import {
 /** Where the session is kept on this device, so it survives a reload (FR-01). */
 export const AUTH_STORAGE_KEY = "caredose.auth";
 
+// A reply with one of these statuses may not have a body.
+const bodiless = [101, 103, 204, 205, 304];
+
+/**
+ * The query library reports status 0 both when nothing came back and when a
+ * reply broke off part way. Only the first is "offline" (D-042), so each reply is
+ * read to the end here, and a broken one becomes a 502 Bad Gateway.
+ */
+function wholeReplies(send: typeof fetch): typeof fetch {
+  return async (input, init) => {
+    const response = await send(input, init);
+    try {
+      const body = await response.arrayBuffer();
+      return new Response(bodiless.includes(response.status) ? null : body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      });
+    } catch {
+      return new Response(null, { status: 502 });
+    }
+  };
+}
+
 export function createSupabaseClient(
   url: string,
   anonKey: string,
@@ -24,7 +48,11 @@ export function createSupabaseClient(
       detectSessionInUrl: false,
       ...options.auth,
     },
-    global: options.fetch ? { fetch: options.fetch } : {},
+    global: {
+      fetch: wholeReplies(
+        options.fetch ?? ((input, init) => fetch(input, init)),
+      ),
+    },
   });
 }
 
