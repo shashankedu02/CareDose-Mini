@@ -113,11 +113,11 @@ export async function storeSession(context: BrowserContext) {
   );
 }
 
-/** A signed-in person with this role. */
+/** A signed-in person with this role; `null` has no visible profile. */
 export async function signedInAs(
   context: BrowserContext,
-  role: Role,
-  options: Partial<Backend> = {},
+  role: Role | null,
+  options: Partial<Omit<Backend, "role">> = {},
 ) {
   await storeSession(context);
   return mockBackend(context, { ...options, role });

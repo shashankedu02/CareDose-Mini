@@ -20,6 +20,10 @@ export interface FakeBackendOptions {
   signInError?: string;
   /** The server clock minus the phone clock, in milliseconds. */
   clockOffsetMs?: number;
+  /** The sign-out request never reaches the server. */
+  signOutUnreachable?: boolean;
+  /** Sign-in is not answered until this settles. */
+  holdSignIn?: Promise<void>;
 }
 
 export interface FakeRequest {
@@ -76,6 +80,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
 
     switch (url.pathname) {
       case "/auth/v1/token":
+        await server.holdSignIn;
         return server.signInError
           ? reply(400, {
               code: server.signInError,
@@ -84,6 +89,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
             })
           : reply(200, session());
       case "/auth/v1/logout":
+        if (server.signOutUnreachable) throw new TypeError("offline");
         return reply(204, null);
       case "/rest/v1/staff_profiles":
         if (server.profile === "no-answer") throw new TypeError("offline");
