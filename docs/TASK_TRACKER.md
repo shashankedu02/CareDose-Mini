@@ -19,14 +19,14 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-012 | M03 | Migration and functions: `residents`, `create_resident`, `update_resident` (no event logic yet) + pgTAP (TC-R-01 to TC-R-03) | T-008 | done | 2026-12-01 |
 | T-013 | M03 | Residents screens SC-04 and detail shell of SC-05 with allergy note text (TC-R-05) | T-011, T-012 | in_progress | |
 | T-014 | M04 | Migration and functions: `prescriptions` (with idempotency key and request hash), `prescription_slots`, `create_prescription` (replace with first dose date), `stop_prescription` with effective date (no event logic yet) + pgTAP (TC-P-01 to TC-P-03, TC-P-07, TC-P-11) | T-012 | todo | |
-| T-015 | M04 | Prescription form SC-06 (replace flow with first dose date and the old prescription's recorded and open doses) and prescription list in SC-05; wording check (TC-P-05) | T-013, T-014 | todo | |
+| T-015 | M04 | Prescription form SC-06 for adding, and the prescription list with stop in SC-05; wording check (TC-P-05). The replacement screen is T-038 (D-051) | T-013, T-014 | todo | |
 | T-016 | M05 | Migration: `dose_events` with `local_date` and stored times, `dose_effective_state`, `m05_*` functions, advisory lock, generation, cron `generate_events`; hook generation into `create_prescription` + pgTAP (TC-E-01 to TC-E-03) | T-014 | todo | |
 | T-017 | M06 | Migration: `dose_records`, `record_dose` with lock, idempotency and request hash, chain rules, Missed stamping through `m05_attach_record` + pgTAP (TC-D-01 to TC-D-04, TC-D-05 database part, TC-D-07, TC-D-10, TC-D-14, TC-D-15 except `was_missed`) | T-016 | todo | |
 | T-018 | M06 | Concurrency integration test (TC-D-06) | T-017 | todo | |
-| T-019 | M07 | View `v_dose_board`; Today screen SC-02 with the "Earlier" group, rows open for recording whatever their date, stopped-prescription notice; names via `v_staff_names` (TC-V-07, TC-V-08, TC-V-09 list part) | T-007, T-011, T-016, T-017 | todo | |
-| T-020 | M06 | Record sheet SC-03 with required sentence, allergy and instruction notes, stopped notice, idempotency key, disabled while pending, "already recorded" display (TC-D-11, TC-D-05 screen part, TC-V-01, TC-V-06, TC-V-09 sheet part) | T-017, T-019 | todo | |
+| T-019 | M07 | View `v_dose_board`; Today screen SC-02 with the "Earlier" group, rows open for recording whatever their date, stopped-prescription notice; names via `v_staff_names` (TC-V-07, TC-V-08, TC-V-09 list part) | T-007, T-011, T-016, T-017 | blocked | |
+| T-020 | M06 | Record sheet SC-03 with required sentence, allergy and instruction notes, stopped notice, idempotency key, disabled while pending, "already recorded" display (TC-D-11, TC-D-05 screen part, TC-V-01, TC-V-06, TC-V-09 sheet part) | T-017, T-019 | blocked | |
 | T-021 | M05 | `advance_dose_states` with row locks, cron `tick_minute` (state part), audit rows (TC-E-04, TC-E-05, TC-E-09) | T-017 | todo | |
-| T-022 | M05 | Integration: event hooks for resident deactivation and reactivation, prescription stop and replace (cancel rules, chain no-double-prompt, pending stop) and the generator-versus-stop and deactivate race tests (TC-R-04, TC-P-04, TC-P-06, TC-P-08 to TC-P-10, TC-E-06 stop and deactivate part, TC-E-11) | T-012, T-014, T-016, T-017 | todo | |
+| T-022 | M05 | Integration: event hooks for resident deactivation and reactivation, prescription stop and replace (cancel rules, chain no-double-prompt, pending stop) and the generator-versus-stop and deactivate race tests (TC-R-04, TC-P-04, TC-P-06, TC-P-08 to TC-P-10, TC-E-06 stop and deactivate part, TC-E-11) | T-012, T-014, T-016, T-017 | blocked | |
 | T-023 | M08 | Migration: `push_subscriptions`, `notification_log`, `save/remove_push_subscription`, `plan_notifications` with bounded windows, `claim_notifications`, `complete_notification`, service-only `list_push_subscriptions` and `disable_push_subscription` (D-037) + pgTAP (TC-N-04, TC-N-05, TC-N-08 to TC-N-10, TC-N-12) | T-021 | todo | |
 | T-024 | M08 | Edge Function `send-push`, `dispatch_notifications`, cron `retry_push` and `retention`, dead-subscription handling (TC-N-06, TC-N-11) | T-006, T-023 | todo | |
 | T-025 | M08 | Service worker push handlers, SC-08 enable and disable, tap-through with date and slot (TC-N-01, TC-N-07) | T-005, T-024 | todo | |
@@ -41,9 +41,13 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-034 | M10 | Hosted production setup and deploy per DEPLOYMENT; smoke test | T-033 | todo | |
 | T-035 | M10 | Rehearse demo script twice; recording and screenshots as backup (TC-X-02, TC-X-03, TC-X-04) | T-034 | todo | |
 | T-037 | M02 | Audit sweep: call every write function once and check one audit row each, ids only (TC-A-11) | T-023, T-027, T-030, T-031 | todo | |
+| T-038 | M04 | Replacement screen in SC-06: first dose date typed by the supervisor, with the old prescription's recorded and open doses for that date and its start and end dates (D-051). Scheduled before 10 Dec | T-015, T-019 | todo | |
 
 ## Notes
 
+- T-019, T-020 and T-022 are **blocked: do not start** until the medical reviewer answers D-052 (stopped-prescription notice, recording the kept doses). T-022 also needs the reviewer on D-053 (doses after reactivation).
+- T-038 is scheduled before 10 Dec. It depends on T-019, which is blocked.
+- Pull request #2 (`feat/t-013-residents`) is merged into `main` (`eea9434`), so the offline-cache fix (D-042, D-044) is now on `main`. The owner allows T-015 to start now that T-013 is merged (D-051). T-013 stays `in_progress`.
 - T-013 is **built on branch `feat/t-013-residents` (tip `e8ff394` before these record updates), not pushed.** The owner will push it and open the pull request. It stays `in_progress`. The owner asked for it while its dependency T-011 is still open. The branch also holds the offline-cache fix (D-042, D-044), which is **not on `main` yet**.
   - Passed on this PC (2026-12-01): lint, typecheck, unit tests (157/157), build, browser tests (29/29, 360 px Chromium), Prettier check. Axe found no violations on the list, detail, add form (also with its error), edit form, deactivation confirmation and offline form, and every target there is at least 48 px. **Every network response was mocked.** No SQL changed.
   - Not done: never run against a real Supabase project or a phone; the screens were checked by tests, not looked at by a person. TC-R-05's record-screen part is T-020. T-022 must update the deactivation question once deactivating cancels doses.

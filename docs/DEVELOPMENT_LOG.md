@@ -12,9 +12,17 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (prescriptions: the owner's answers)
+
+- Seen in git: pull request #2 is merged into `main` (`eea9434`), and the cache fix `25a09c5` is in its history. Its CI run was not checked here.
+- Changed: D-048 to D-051 (accepted by owner), D-052 and D-053 (open); T-015 narrowed, T-038 added; T-019, T-020 and T-022 marked blocked; the provisional stopped notice put into DATABASE_SCHEMA, DATA_FLOW and TEST_CASES.
+- Checks: documents only; see the commit.
+- Decisions: D-048 to D-053.
+- Open: medical reviewer on D-052 and D-053. The audit exception of D-050 means a stop reason, free text, is kept in the audit log.
+
 ## 2026-12-01 Plan: prescriptions entry (T-014, T-015)
 
-**Status: plan only, waiting for the owner's answers. No code, SQL or tests are written, and neither task is started. "Rec" marks a proposal, not a decision.**
+**Status: answered on 2026-12-01 (D-048 to D-053). As first written: plan only, waiting for the owner's answers. No code, SQL or tests are written, and neither task is started. "Rec" marks a proposal, not a decision.**
 
 ### Tasks
 

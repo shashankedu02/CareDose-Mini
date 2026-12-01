@@ -285,7 +285,7 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 | Cause | What is cancelled |
 |---|---|
 | Stop (`stop_prescription`) | From `stop_effective_on`: events with no record whose effective state is `scheduled` or `due` |
-| Replace (`create_prescription` with `p_replaces_id`) | From the new `start_date`: only events with no record and `scheduled_at` later than now. Unrecorded events whose time has already passed are **kept** (they stay due, overdue or missed) so a dose cannot vanish between the old and new prescription. A kept event shows "Prescription stopped on <date>" (section 6) |
+| Replace (`create_prescription` with `p_replaces_id`) | From the new `start_date`: only events with no record and `scheduled_at` later than now. Unrecorded events whose time has already passed are **kept** (they stay due, overdue or missed) so a dose cannot vanish between the old and new prescription. A kept event shows "Prescription stopped on <date>. Confirm with the supervisor before giving" (section 6) |
 | Deactivate a resident | From today: events with no record whose effective state is `scheduled` or `due` |
 
 Overdue and missed events are never cancelled; a supervisor can record Skipped or Refused with a reason such as "prescription stopped". A void on an event of a stopped prescription reopens nothing by itself: the event shows by time like any unrecorded dose and a supervisor re-enters it. A slot counts as **in use** (`SLOT_IN_USE`) while any prescription is `active` or `stopped` with a future `stop_effective_on`. Reactivating a resident calls `m05_generate_events` at once.

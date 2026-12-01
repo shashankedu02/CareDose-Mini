@@ -262,3 +262,52 @@ Entry format: ID, date, status, context, decision, consequences.
   2. Two supervisors editing the same resident can overwrite each other.
   3. A lost save response can lead to a duplicate resident.
 - Consequences: all three stay possible until the owner reopens them.
+
+## D-048 Prescriptions: the plan's recommendations (Accepted by owner, 2026-12-01)
+- Context: the T-014 and T-015 plan in DEVELOPMENT_LOG, questions 1 to 24. The owner accepted every recommendation except where D-049 to D-053 say otherwise. Question numbers are those of the plan. The medical reviewer's view on the points marked for them is not recorded.
+- Decision:
+  - Q3: after the round times are confirmed, an owner-only step adds the three times to the dev project (it leaves no audit row).
+  - Q4: version 1 is daily only. The form says that the times repeat every day and that other schedules, including as-needed medicines, must not be entered. A different quantity at another time is a second prescription.
+  - Q5: the instruction note is required when the unit is `other`.
+  - Q6: an inactive resident gets no new or replacement prescription (`VALIDATION_FAILED`). Stopping stays allowed.
+  - Q7: no duplicate-medicine check or warning. After an unclear failure the screen says to check the list.
+  - Q8: for a prescription that replaces nothing, a past start date is allowed, an end date before today is refused, and there is no rule against the date on the note.
+  - Q9: the form says in one fixed sentence that times already past today are not prompted. It calculates nothing.
+  - Q10: medicine and doctor names are 2 to 100 characters. Strength (up to 100) and instruction note (up to 500) are optional and stored empty when blank. Only the ends are trimmed.
+  - Q11: no prefilled quantity, unit, times or dates, and a review step shows every entry to compare with the doctor's note before saving.
+  - Q12: at least one round time; each must exist and be active; a repeated id is refused.
+  - Q13: a replacement is for the same resident. The medicine may differ.
+  - Q14: the stop made by a replacement stores the reason "Replaced by a new prescription".
+  - Q16: the first dose date may be before the old prescription starts or after it ends; an ended prescription still marked active may be replaced or stopped; a stop date may be after the end date. The screens show the old dates.
+  - Q18: `PRESCRIPTION_INACTIVE` once the stop date has arrived or when a replacement made the stop. `VALIDATION_FAILED` for a past date, and for the same or a later date on a future stop. After an unclear failure the screen reloads the list.
+  - Q19: the idempotency key is looked up across all callers; another caller gets `IDEMPOTENCY_CONFLICT`. The documented unique index stays.
+  - Q20: `create_prescription` returns `ok`, `prescription_id`, `replayed`; `stop_prescription` returns `ok`, `prescription_id`. Both may raise `NOT_AUTHENTICATED`, `FORBIDDEN` and `NOT_FOUND`. Sign-in and role are checked before the replay check.
+  - Q21: supervisors manage prescriptions, caregivers read them, admins have no screen. Active ones are listed first, then stopped ones with their stop date; caregivers also see the stop reason.
+  - Q22: the date field is labelled "Date on the doctor's note"; the wording check gets no exception.
+- Consequences: D-049 to D-053 record Q15, Q17, Q1 and Q2, Q23 and Q24.
+
+## D-049 A prescription with a future stop may be replaced (Accepted by owner, 2026-12-01)
+- Context: plan Q15. This **changes the documented rule** that replacing a stopped prescription gives `PRESCRIPTION_INACTIVE`. A separate new prescription would have no replacement link, so overlapping days could be prompted twice.
+- Decision: a prescription whose stop date is still in the future may be replaced when the replacement's first dose date is on or before that stop date, so the stop only moves earlier or stays. The replacement's stop is then the latest one.
+- Consequences: D-019 and DATABASE_SCHEMA 3.5 are amended.
+
+## D-050 The audit row keeps the stop that was overwritten (Accepted by owner, 2026-12-01)
+- Context: plan Q17. Moving a stop overwrites who stopped the prescription, when and why.
+- Decision: the prescription row keeps the latest stop details. The audit entry also carries the previous stopped-by, stop reason and stop time, together with the old and new stop dates. No schema change: they go in `audit_log.details`.
+- Consequences: **this is an exception to "audit details hold ids and codes only"** (SECURITY section 4, TC-A-11, AC-M02-8). A stop reason is free text, so a person could type a resident or medicine name into it, and it would then stay in the append-only audit log. Only admins can read that log. The exception covers this one field and nothing else.
+
+## D-051 Replacement screen moves to T-038; order of work (Accepted by owner, 2026-12-01)
+- Context: plan Q1 and Q2. The replacement screen needs dose data that T-016, T-017 and T-019 bring.
+- Decision: T-014 supports replacement in the database. T-015 builds add, list and stop. A new task T-038 builds the replacement screen after T-019, scheduled before 10 Dec. T-014 starts on a new branch from `main` after T-013 is merged, and T-015 may start after T-013 is merged.
+- Consequences: until T-038, nothing on screen can replace a prescription.
+
+## D-052 Wording of the stopped-prescription notice (Open, 2026-12-01)
+- Context: plan Q23, not answered. D-025 asks the medical reviewer to confirm the notice and that staff may still record the kept doses.
+- Open question for the medical reviewer: is the wording right, and may staff still record the kept doses of a stopped prescription?
+- Provisional, set by the owner: "Prescription stopped on <date>. Confirm with the supervisor before giving".
+- Consequences: T-019, T-020 and T-022 are not to be started until this is answered. T-038 depends on T-019, so its date depends on the answer too.
+
+## D-053 Doses after a resident is reactivated (Open, 2026-12-01)
+- Context: plan Q24, not answered. Once T-016 and T-022 exist, reactivating a resident creates doses at once for every prescription still active.
+- Provisional, set by the owner: keep the plan's recommendation (T-022 changes both confirmation questions to say what happens to doses; no new review step).
+- Open: flagged for the medical reviewer before T-022.
