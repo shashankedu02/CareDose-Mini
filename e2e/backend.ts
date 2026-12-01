@@ -1,4 +1,6 @@
 import type { BrowserContext, Route } from "@playwright/test";
+import type { BoardRow } from "../src/features/doses/dose";
+import { recordFakeDose, type RecordStore } from "../src/test/fake-doses";
 import {
   confirmFakePrescription,
   createFakePrescription,
@@ -36,8 +38,11 @@ export interface Backend {
   offline: boolean;
   residents: ResidentRow[];
   prescriptions: PrescriptionRow[];
+  /** The rows of `v_dose_board`. */
+  doses: BoardRow[];
   /** Ids already made, by idempotency key. */
   keys: KeyStore;
+  recordKeys: RecordStore;
   /** Paths asked for, in order. */
   paths: string[];
 }
@@ -117,8 +122,41 @@ async function answer(route: Route, backend: Backend) {
         selectPrescriptions(
           backend.prescriptions,
           new URL(request.url()).searchParams,
+          backend.residents,
         ),
       );
+    case "/rest/v1/v_dose_board": {
+      const id = new URL(request.url()).searchParams
+        .get("dose_event_id")
+        ?.replace(/^eq\./, "");
+      const rows = backend.doses.filter(
+        (row) => !id || row.dose_event_id === id,
+      );
+      return route.fulfill({
+        status: 200,
+        headers: {
+          ...headers,
+          "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}`,
+        },
+        json: rows,
+      });
+    }
+    case "/rest/v1/rpc/record_dose": {
+      const result = recordFakeDose(
+        backend.doses,
+        backend.recordKeys,
+        request.postDataJSON() as Record<string, unknown>,
+        "DEMO Staff",
+      );
+      return "code" in result
+        ? reply(400, {
+            code: "P0001",
+            message: result.code,
+            details: "internal detail text",
+            hint: "{}",
+          })
+        : reply(200, { ...result, state: "recorded" });
+    }
     case "/rest/v1/rpc/create_prescription":
       return reply(200, {
         ok: true,
@@ -172,7 +210,9 @@ export async function mockBackend(
     paths: [],
     residents: demoResidents(),
     prescriptions: [],
+    doses: [],
     keys: new Map(),
+    recordKeys: new Map(),
     ...options,
   };
   await context.route(`${BACKEND_URL}/**`, (route) => answer(route, backend));

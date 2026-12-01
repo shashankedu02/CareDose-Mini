@@ -139,3 +139,39 @@ export async function updateResident(
   if (error) throw error;
   return residentId(data);
 }
+
+export interface RecordFields {
+  doseEventId: string;
+  outcome: "given" | "skipped" | "refused";
+  /** As typed, for Given; `null` for Skipped and Refused. */
+  quantity: string | null;
+  /** Empty when none was needed. */
+  reason: string;
+  /** When it happened, as an ISO time. */
+  reportedAt: string;
+  /** The phone's clock at the tap, for finding faults only. */
+  clientRecordedAt: string;
+  /** One for each attempt, reused when the same attempt is sent again. */
+  idempotencyKey: string;
+}
+
+/** Records one dose; the database decides who may and when (D-057, D-070). */
+export async function recordDose(
+  client: SupabaseClient,
+  fields: RecordFields,
+): Promise<string> {
+  const { data, error } = await client.rpc("record_dose", {
+    p_dose_event_id: fields.doseEventId,
+    p_outcome: fields.outcome,
+    // Sent as typed: the database refuses what it cannot store, never rounds.
+    p_quantity_given: fields.quantity,
+    p_reason: databaseTrim(fields.reason) || null,
+    p_reported_at: fields.reportedAt,
+    p_client_recorded_at: fields.clientRecordedAt,
+    p_idempotency_key: fields.idempotencyKey,
+  });
+  if (error) throw error;
+  const id = (data as { record_id?: unknown } | null)?.record_id;
+  if (typeof id !== "string") throw new Error("Unreadable result");
+  return id;
+}

@@ -193,8 +193,13 @@ describe("session and sign-out", () => {
   });
 
   test("the next person on the phone gets their own screens", async () => {
-    const backend = renderApp({ signedIn: true, role: "caregiver" });
-    await heading("Today");
+    // Starts on Residents: Today reads the server time itself, which would add
+    // calls to the count below.
+    const backend = renderApp(
+      { signedIn: true, role: "caregiver" },
+      "/residents",
+    );
+    await heading("Residents");
     await userEvent.click(signOutButton());
     backend.server.role = "admin";
 
@@ -366,7 +371,11 @@ describe("the role remembered for an offline start (D-042)", () => {
 
 describe("the real get_server_time call (TC-S-06)", () => {
   test("a server clock 10 minutes away shows the warning", async () => {
-    const backend = renderApp({ signedIn: true, clockOffsetMs: 10 * 60_000 });
+    // On Residents, so that the count is the session's own check.
+    const backend = renderApp(
+      { signedIn: true, clockOffsetMs: 10 * 60_000 },
+      "/residents",
+    );
 
     expect(await screen.findByText(en.clockWarning)).toBeInTheDocument();
     const calls = backend.calls("/rest/v1/rpc/get_server_time");
