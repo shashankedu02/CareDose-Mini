@@ -12,8 +12,10 @@ Entry format:
 - Open: ...
 ```
 
-## 2026-12-01 (T-001, T-010)
+## 2026-12-01 (T-001, T-010, offline fallback)
 
+- Offline fix: `sw.ts` now answers screen addresses with the cached `index.html` (`workbox-routing`; addresses ending in a file name are excluded). This closes the offline `/today` problem noted under T-005. The new tests were run first without the fix: 4 of 6 failed with `ERR_INTERNET_DISCONNECTED`.
+- Checks (after the fix): lint ✓, typecheck ✓, test ✓ (66/66), build ✓, check ✓, e2e ✓ (15/15; 45/45 over three repeats), Prettier check ✓, db:test not run (T-004). Offline behaviour was tested in headless Chromium only, not on a phone.
 - Changed: ticked T-001. App shell: router, providers, layout, role-aware navigation, "Not allowed", sign-in placeholder and "Page not found", offline and DEMO DATA banners, `mapRpcError` with all 18 codes, `formatTime`, clock warning, and a wording check on `en.ts`. Stub sign-in; no Supabase code. Added `react-router`, `@tanstack/react-query` and `lucide-react` (all listed in DEPENDENCIES).
 - Checks (shell commit): lint ✓, typecheck ✓, test ✓ (66/66), build ✓, e2e ✓ (9/9: axe, 360 px, link targets of 48 px, keyboard order, offline banner, no outside requests), Prettier check ✓, db:test not run (T-004). TC-S-03 and TC-S-04 passing; TC-S-06 unit part only; TC-S-02 banner only (no record buttons yet).
 - Decisions: D-031.
