@@ -27,9 +27,9 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 |---|---|---|---|---|---|
 | TC-R-01 | FR-05 | Supervisor creates and edits a resident | Saved; audit rows written | DB, E2E | written |
 | TC-R-02 | FR-05 | Caregiver calls `create_resident` | `FORBIDDEN` | DB | passing |
-| TC-R-03 | FR-05 | Name of 1 character; name of 101 characters | `VALIDATION_FAILED`; message shown | DB, UT | written |
+| TC-R-03 | FR-05 | Name of 1 character; name of 101 characters | `VALIDATION_FAILED`; message shown | DB, UT | passing |
 | TC-R-04 | FR-06 | Deactivate a resident with scheduled, due, overdue, missed and recorded events (after T-022) | Scheduled and due unrecorded events cancelled; overdue, missed, recorded and history stay | DB | todo |
-| TC-R-05 | FR-05 | Resident with an allergy note | Note shown as text on resident and record screens; no code reads it | E2E | todo |
+| TC-R-05 | FR-05 | Resident with an allergy note | Note shown as text on resident and record screens; no code reads it | E2E | written |
 | TC-P-01 | FR-07 | Create a valid prescription with two slots | Prescription and two slot links saved; idempotency key and request hash stored; events are generated once T-016 exists | DB | todo |
 | TC-P-02 | FR-07 | Quantity 0, end before start, no slot, prescribed-on after today's local date | Each gives `VALIDATION_FAILED` | DB, UT | todo |
 | TC-P-03 | FR-08 | Replace a prescription with a chosen first dose date | Old stopped from that date, new active, in one transaction; both visible | DB | todo |

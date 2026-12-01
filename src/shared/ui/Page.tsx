@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { en } from "../../shared/i18n/en";
+import { en } from "../i18n/en";
 
 interface Props {
   title: string;
@@ -13,7 +13,8 @@ export function Page({ title, children }: Props) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      {/* A heading can be a resident's name, which may have no spaces. */}
+      <h1 className="text-2xl font-semibold wrap-anywhere">{title}</h1>
       {children}
     </>
   );

@@ -1,6 +1,6 @@
 import { en } from "../../shared/i18n/en";
 import { HomeLink } from "./HomeLink";
-import { Page } from "./Page";
+import { Page } from "../../shared/ui/Page";
 
 export function NotAllowedPage() {
   return (

@@ -12,6 +12,132 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 Plan: prescriptions entry (T-014, T-015)
+
+**Status: plan only, waiting for the owner's answers. No code, SQL or tests are written, and neither task is started. "Rec" marks a proposal, not a decision.**
+
+### Tasks
+
+| Task | What | Depends on | Ready? |
+|---|---|---|---|
+| T-014 (M04) | Migration: `prescriptions`, `prescription_slots`, `create_prescription` (with replace), `stop_prescription`; pgTAP. No event logic | T-012 (done) | yes |
+| T-015 (M04) | SC-06 prescription form with replace flow; prescription list in SC-05; wording check | T-013 (`in_progress`), T-014 | no; see also question 1 |
+
+Requirements FR-07 to FR-10. Acceptance AC-M04-1 to AC-M04-3. T-036 stands earlier in the tracker but waits for T-004 and T-005.
+
+### What already exists
+
+- Tables: `staff_profiles`, `app_settings`, `round_slots` (seeded on local and CI stacks only), `audit_log`, `residents`.
+- Functions: the three staff helpers, `write_audit`, `create_resident`, `update_resident`, `get_server_time`.
+- Messages in `en.ts` for every error code, including `PRESCRIPTION_INACTIVE` and `IDEMPOTENCY_CONFLICT`.
+- Nothing for prescriptions: no types, tables or functions.
+
+### Database (T-014; all of it is new SQL in new migrations)
+
+- Types `dose_unit` and `prescription_status`.
+- Tables as DATABASE_SCHEMA 3.5 and 3.6: quantity above 0; end date not before start date; the stop fields all empty while active and all set when stopped; unique `(idempotency_key, created_by)`.
+- RLS on; revoke everything from `public`, `anon`, `authenticated`, `service_role`; grant `select` to `authenticated`; select policy for active staff (D-037).
+- `create_prescription` (13 parameters, API section 3), supervisor only: take the dose-events lock; check the idempotency key before looking at the old prescription (a retry returns the first result, never `PRESCRIPTION_INACTIVE`); validate; insert the prescription and its slot links; for a replacement, stop the old one in the same transaction with `stop_effective_on` = the new start date (today or later); audit ids only.
+- `stop_prescription(p_prescription_id, p_effective_on, p_reason)`, supervisor only: reason 3 to 500 characters; date today or later; a future stop may move earlier, never later; a stop made by a replacement cannot change.
+- "Today" is `(now() at time zone 'Asia/Kolkata')::date`, never `current_date` and never in a table check (D-027).
+- Quantity above 0, at most 999 and at most 2 decimals, checked before the insert, so `numeric(8,2)` cannot silently round a dose.
+- Code holding the dose-events lock never locks a resident row (D-039). Raw database errors never reach the client.
+- Comments mark where T-016 adds generation and T-022 adds the stop and replace hooks (D-021). Until then a stop or replacement touches no dose events.
+- D-025 (a replacement keeps past-due doses; a pending stop keeps generating; the whole replacement chain counts against double prompts) is mainly T-016 and T-022. T-014 must store `replaces_prescription_id` and `stop_effective_on` for them. D-026 (settings rewrite unstarted events in place) does not touch M04.
+
+### Screens (T-015)
+
+- SC-05: a resident's prescriptions with their round times. The residents screen gets the list through the prescriptions feature's `index.ts`.
+- SC-06: medicine name, strength, quantity, unit, instruction note, doctor, date on the note, start date, optional end date, round times. Zod mirrors API 3.1. Medicine text is shown as typed. Nothing is suggested, checked or calculated (FR-10).
+- The idempotency key is made when the form opens and reused on retry; the button is off while saving and offline; nothing is queued; errors only through `mapRpcError`; text only in `en.ts`.
+- Stop: effective date and reason, with a confirmation. Replace: a first dose date typed by the supervisor (question 1).
+- Tests against a mocked backend; axe at 360 px; targets of at least 48 px.
+
+### Test cases
+
+| When | Cases |
+|---|---|
+| T-014 (pgTAP) | TC-P-01 (without events), TC-P-02 database part, TC-P-03, TC-P-07, TC-P-11; every error code, role denial and audit row; TC-A-06 and TC-A-07 re-run with the new tables and functions (function lists and minimum counts grow) |
+| T-015 | TC-P-02 form part (Vitest), TC-P-05 wording check, browser tests with axe |
+| Later | TC-P-01 event part (T-016); TC-P-04, TC-P-06, TC-P-08 to TC-P-10 and the stop part of TC-E-06 (T-022); audit sweep TC-A-11 (T-037) |
+
+TC-P-09 also holds the "earlier yes, later no" stop rule, which T-014 should already test without events. The SQL is checked only by CI after the owner pushes (D-035).
+
+### Questions for the owner
+
+Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, [M] suggested for the medical reviewer.
+
+**Order and scope**
+
+1. [X][S] SC-06 must show the old prescription's recorded and open doses (T-015, D-019, DATA_FLOW 1.1), but `dose_events` arrive with T-016, records with T-017 and `v_dose_board` with T-019, and T-015 depends on none of them. Rec: build replace in the database in T-014; T-015 builds add, list and stop; the replace screen with its dose panel becomes a new task, T-038, after T-019. Other choice: build the replace screen now and say on it that doses cannot be shown.
+2. Branch and order. Rec: you merge the T-013 pull request, then T-014 starts on a new branch from `main`. May T-015 start while T-013 is still `in_progress`?
+3. A hosted project has no round times until T-031 (D-038), so the form cannot be used there. Rec: after the times are confirmed [M], write an owner-only step that adds the three times to the dev project (it leaves no audit row). Other choice: move `create_round_slot` and its screen earlier.
+
+**Entering a prescription**
+
+4. [S][M] The model can only say "this quantity, every day, at these times". Alternate-day, weekly and as-needed medicines cannot be said and would be prompted daily; a different quantity at another time needs a second prescription. Rec: confirm daily only for v1; the form says the times repeat every day and that other schedules must not be entered.
+5. [S][M] Unit `other` has no field naming the unit. Rec: require the instruction note when the unit is `other`. Other choice: leave `other` off the screen.
+6. [S] May an inactive resident get a new or replacement prescription? Rec: no (`VALIDATION_FAILED`); stopping stays allowed.
+7. [S] The same medicine twice for one resident, including a second save after a lost reply and a reopened form (which makes a new key). Rec: no check or warning (that would be a clinical check); after an unclear failure, say to check the list.
+8. [S] For a prescription that replaces nothing: is a past start date allowed? An end date already past? A start before the date on the note? Rec: past start allowed (no past doses are made); an end date before today refused, since it would never prompt; no rule against the note date.
+9. [S] Round times already past today are never prompted. Rec: the form says so in one fixed sentence, calculating nothing.
+10. Text rules. Does "names: 2 to 100 characters" cover medicine and doctor names? Are strength and instruction note optional, and with what limits? Trimmed or exactly as typed? Rec: medicine and doctor 2 to 100; strength (up to 100) and note (up to 500) optional, blank stored empty; trim only the ends.
+11. [S] Rec: no prefilled quantity, unit, times or dates; and, because a prescription cannot be edited, a review step showing every entry to compare with the doctor's note before saving. Do you agree?
+12. Round times sent. Rec: at least one; each must exist and be active; a repeated id is refused.
+
+**Replacing**
+
+13. [S] Must a replacement be for the same resident as the old prescription? The documents do not say. Rec: yes. The medicine may differ.
+14. [X] A stopped prescription must have all stop fields, including a reason, but `create_prescription` takes no reason. Rec: the database stores the fixed text "Replaced by a new prescription". Other choice: add a reason parameter (contract change).
+15. [S] A prescription with a future stop already has status `stopped`, so replacing it gives `PRESCRIPTION_INACTIVE`. A separate new prescription has no replacement link, so the no-double-prompt rule would not cover overlapping days. Rec: allow replacing it when the first dose date is on or before its stop date (the stop only moves earlier or stays). This changes a documented rule.
+16. [S] May the first dose date be before the old prescription starts or after it ends? May one that has ended but is still marked active be replaced or stopped? May a stop date be after the end date? Rec: allow all; the screen shows the old start and end dates.
+
+**Stopping**
+
+17. [X] Moving a stop earlier overwrites who stopped it, when and why. The first reason text is then lost, because audit rows hold ids and codes only. Rec: keep the latest on the row and put the old and new dates in the audit details. Is losing the first reason acceptable?
+18. [S] Which error for each refusal, and what about a repeated stop (it has no idempotency key)? Rec: `PRESCRIPTION_INACTIVE` once the stop date has arrived or when a replacement made the stop; `VALIDATION_FAILED` for a past date, or for the same or a later date on a future stop. After an unclear failure the screen reloads the list.
+
+**Contract details**
+
+19. [X] The key is unique only together with `created_by`, yet a different caller must get `IDEMPOTENCY_CONFLICT`. Rec: the function looks up the key alone and refuses another caller; the index stays as documented.
+20. [R] Results and some errors are not documented. Rec: create returns `ok`, `prescription_id`, `replayed`; stop returns `ok`, `prescription_id`; add `NOT_AUTHENTICATED`, `FORBIDDEN` and `NOT_FOUND` to both; sign-in and role are checked before the replay check.
+
+**Roles and wording**
+
+21. [R] Who sees a resident's prescriptions? RLS lets all three roles read. Rec, following D-045: supervisors manage, caregivers read only, admins have no screen. Active ones first, then stopped ones marked with the stop date. Should caregivers see the stop reason? (Rec: yes.)
+22. [X] The wording check and TESTING_STRATEGY forbid "prescribe", so a "Prescribed on" label would fail the test. Rec: label the field "Date on the doctor's note"; add no exception.
+
+**Needed later, worth asking now**
+
+23. [S][M] D-025 asks the medical reviewer to confirm the stopped notice and that staff may still record the kept doses. The wording differs: "Prescription stopped on <date>" (DATABASE_SCHEMA) and "Prescription stopped on <date>; confirm with the supervisor before giving" (DATA_FLOW). Has this been confirmed? Needed before T-019, T-020 and T-022.
+24. [S] Once T-016 and T-022 exist, reactivating a resident creates doses at once for every prescription still active. Rec: T-022 changes both confirmation questions to say what happens to doses. Or should prescriptions be reviewed before a reactivation brings doses back (a rule change)?
+
+## 2026-12-01 (records: pull request 1 merged)
+
+- Facts, checked on GitHub by the owner and recorded as given (not checked again here):
+  - Pull request #1 (`auto/while-away`: T-011 and the T-009 and T-012 marks) was merged into `main` as a normal merge commit, `2f5641c`.
+  - CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46662243573 on `main` at `2f5641c` passed both `checks` and `database`, so `get_server_time` and its pgTAP test are verified. The T-011 and T-013 screens are still verified only against mocked responses.
+  - `feat/t-013-residents` (4 commits, tip `e8ff394` before this record) is not pushed. The owner will push it and open the pull request. It holds the offline-cache fix (D-042, D-044), which is not on `main` yet.
+- Changed: tracker (T-011 note), project status, D-047.
+- Checks: lint and Prettier only (documents only).
+- Decisions: none. D-047 records open items.
+- Open:
+  - Deferred by owner, needs SQL: caregivers can still read inactive residents at database level (the screens hide them).
+  - Deferred by owner, needs SQL: two supervisors editing the same resident can overwrite each other.
+  - Deferred by owner, needs SQL: a lost save response can create a duplicate resident.
+  - Until the T-013 branch is merged, `main` has the two offline-cache gaps of D-044.
+
+## 2026-12-01 (T-011 cache check, T-013)
+
+- Changed (branch `feat/t-013-residents`, from `2f2520b`; nothing pushed; `main` and `auto/while-away` untouched):
+  - Offline role cache (D-042): two gaps found and fixed (D-044). A profile reply arriving after sign-out stored the id and role again; a reply that broke off part way counted as no reply. Both new tests failed before the fix. `25a09c5`.
+  - Residents screens: list, detail with the allergy note, add, edit, deactivate and reactivate. No SQL and no new package. `d3c85c6` (screens), `f88feeb` (tests); then the docs commit that adds this entry.
+- The cache fix is only on this branch. Pull request 1 (`auto/while-away`) does not have it.
+- Checks: lint ✓, typecheck ✓, test ✓ (157/157), build ✓, e2e ✓ (29/29), Prettier ✓, db:test not run (no SQL changed). One gate failed once: at 360 px a long unbroken name widened the detail page, because the page title did not wrap; fixed on the first attempt.
+- Decisions: D-044; D-045 (the owner's three answers: supervisors manage and caregivers read, confirm with reactivate, only supervisors show inactive); D-046.
+- Open: two supervisors can still overwrite each other when they change the same field (D-039, D-046). Hiding inactive residents from caregivers is done by the screens; row level security allows the read. The deactivation question must change with T-022. The build still warns about a file over 500 kB.
+- Unverified: the screens against a real Supabase project (queries, function calls, row level security from the app); phones and the installed app; the look of the screens by eye; the two cache fixes outside tests.
+
 ## 2026-12-01 (T-011, final report for the unattended session)
 
 - CI result: run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`) passed both jobs on the first check. No annotations. Read from step results; the test output was not read. T-009 and T-012 marked done.

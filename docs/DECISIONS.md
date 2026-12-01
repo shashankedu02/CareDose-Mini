@@ -233,3 +233,32 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: T-011. The installed app opens at `/today`, which admins cannot use.
 - Decision: a signed-in admin who arrives at `/today` is sent to Staff. Every other screen outside the person's role still shows "Not allowed" (TC-A-02). The manifest's start address stays `/today`.
 - Consequences: an admin who types `/today` also lands on Staff.
+
+## D-044 Two gaps in the offline-start role cache closed (Accepted by default, 2026-12-01)
+- Context: check of the cache in D-042 before T-013. A profile reply that arrived after sign-out wrote the id and role back. The query library also reported a reply that broke off part way like no reply at all, so the cache was used although the server had answered. Both were shown by failing tests.
+- Decision: a reply is stored only if the cache was not cleared since its request was sent. The Supabase client reads every reply to the end and turns a broken one into a 502.
+- Consequences: D-042 now holds: sign-out leaves no id or role, and the cache is used only when nothing at all came back.
+
+## D-045 Who sees residents, deactivation and the inactive list (Accepted, 2026-12-01)
+- Context: T-013. The request mentioned admins managing residents, but the documents and `create_resident` and `update_resident` allow supervisors only. The documents did not say how deactivation works on screen or what the "active filter" shows.
+- Decision (the owner chose): follow the documents. Supervisors manage; caregivers read; admins have no Residents screen. Deactivate and reactivate each ask for confirmation. Everyone starts with active residents; only supervisors can show inactive ones.
+- Consequences: no role or SQL change. A caregiver who opens an inactive resident's address sees "not found" (the screens hide it; row level security still allows the read).
+
+## D-046 Residents screens: details (Accepted by default, 2026-12-01)
+- Context: T-013.
+- Decision:
+  - `update_resident` replaces every field and has no stale-screen check (D-039). Just before each call the app reads the resident again. Whatever the person did not change on screen is sent as it is stored now: untouched fields and the active flag when editing; every field when deactivating or reactivating.
+  - A save is never retried or queued by itself. The button is off while saving and while offline. After a failure with no known error code the screen says the change may or may not have been saved and to check the list.
+  - The list is in name order and shows name and room. The detail screen shows the allergy note first, as plain text with its line breaks. Without a note it says none "has been entered", never that there is no allergy.
+  - Confirmation is a panel in the page, so no dialog package was added.
+  - Touch targets stay at 48 px (NFR-01), which also meets the 44 px in the request.
+  - The page-title component moved to `src/shared/ui/` so that feature screens can use it.
+- Consequences: two supervisors can still overwrite each other when both change the same field, or in the moment between the read and the write. T-022 must change the deactivation question, which does not yet mention doses.
+
+## D-047 Residents: three items deferred by the owner (Open, 2026-12-01)
+- Context: raised by T-012 and T-013 (D-039, D-045, D-046). Pull request #1 is now on `main` (`2f5641c`; CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46662243573 passed both jobs). The D-042 cache fix of D-044 is on `feat/t-013-residents` only, not yet on `main`.
+- Status of each: **deferred by owner, needs SQL.** None of these is an accepted decision or an accepted behaviour; no SQL is to be written for them for now.
+  1. Caregivers can still read inactive residents at database level. Only the screens hide them.
+  2. Two supervisors editing the same resident can overwrite each other.
+  3. A lost save response can lead to a duplicate resident.
+- Consequences: all three stay possible until the owner reopens them.

@@ -1,4 +1,5 @@
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -276,6 +277,88 @@ describe("a profile that cannot be read", () => {
   test("a damaged remembered value is ignored", async () => {
     window.localStorage.setItem(KNOWN_ROLE_KEY, "{not json");
     renderApp({ signedIn: true, profile: "no-answer" });
+
+    expect(await heading(en.accountUnavailable.title)).toBeInTheDocument();
+  });
+});
+
+describe("the role remembered for an offline start (D-042)", () => {
+  const stored = () => window.localStorage.getItem(KNOWN_ROLE_KEY);
+  const comeToFront = () => fireEvent(window, new Event("visibilitychange"));
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+  test("it holds only the id and the role, and sign-out removes both", async () => {
+    renderApp({ signedIn: true, role: "supervisor" });
+    await heading("Today");
+    expect(JSON.parse(stored() ?? "null")).toEqual({
+      userId: FAKE_USER_ID,
+      role: "supervisor",
+    });
+
+    await userEvent.click(signOutButton());
+    await heading(en.signIn.title);
+
+    // Nothing at all is left in the browser's storage.
+    expect(Object.keys(window.localStorage)).toEqual([]);
+  });
+
+  test("a profile reply that arrives after sign-out is not stored", async () => {
+    const backend = renderApp({ signedIn: true });
+    await heading("Today");
+    let release = () => {};
+    backend.server.holdProfile = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    comeToFront();
+    await waitFor(() =>
+      expect(backend.calls("/rest/v1/staff_profiles")).toHaveLength(2),
+    );
+
+    await userEvent.click(signOutButton());
+    await heading(en.signIn.title);
+    release();
+    await settle();
+
+    expect(stored()).toBeNull();
+  });
+
+  test.each([
+    ["no profile row", { role: null }],
+    ["a row that says not active", { profileActive: false }],
+  ] as const)(
+    "%s removes it, also for a later offline start",
+    async (_why, answer) => {
+      remember(FAKE_USER_ID, "caregiver");
+      const first = renderApp({ signedIn: true, ...answer });
+      await heading(en.accountInactive.title);
+      expect(stored()).toBeNull();
+
+      // The connection is lost while that screen is open.
+      first.server.profile = "no-answer";
+      comeToFront();
+      await settle();
+      expect(await heading(en.accountInactive.title)).toBeInTheDocument();
+
+      // And on the next start, offline.
+      cleanup();
+      renderApp({ signedIn: true, profile: "no-answer" });
+      expect(await heading(en.accountUnavailable.title)).toBeInTheDocument();
+    },
+  );
+
+  test.each([401, 403, 404, 503])(
+    "it is not used when the server answers %i",
+    async (profileStatus) => {
+      remember(FAKE_USER_ID, "supervisor");
+      renderApp({ signedIn: true, profileStatus });
+
+      expect(await heading(en.accountUnavailable.title)).toBeInTheDocument();
+    },
+  );
+
+  test("it is not used when a reply is cut off part way", async () => {
+    remember(FAKE_USER_ID, "supervisor");
+    renderApp({ signedIn: true, profile: "cut-off" });
 
     expect(await heading(en.accountUnavailable.title)).toBeInTheDocument();
   });

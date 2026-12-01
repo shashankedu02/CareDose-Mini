@@ -6,7 +6,22 @@ import { isRole, type Role } from "./auth-context";
 
 export const KNOWN_ROLE_KEY = "caredose.knownRole";
 
-export function rememberRole(userId: string, role: Role): void {
+// Counts the removals, so that a reply to a request sent before one of them
+// cannot put the role back.
+let removals = 0;
+
+/** Take this before asking the server, and hand it to `rememberRole`. */
+export function removalCount(): number {
+  return removals;
+}
+
+export function rememberRole(
+  userId: string,
+  role: Role,
+  askedAt: number,
+): void {
+  // Signed out, or told "no profile", while this answer was on its way.
+  if (askedAt !== removals) return;
   try {
     window.localStorage.setItem(
       KNOWN_ROLE_KEY,
@@ -31,6 +46,7 @@ export function readKnownRole(userId: string): Role | null {
 }
 
 export function forgetRole(): void {
+  removals += 1;
   try {
     window.localStorage.removeItem(KNOWN_ROLE_KEY);
   } catch {
