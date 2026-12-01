@@ -60,6 +60,8 @@ function StopForm({ prescription }: { prescription: Prescription }) {
 
   return (
     <>
+      {/* Outside the form, so it is also there while the supervisor confirms. */}
+      <p className="mt-4 max-w-sm font-semibold">{words.stopEffect}</p>
       {/* Hidden, not removed, while asking: what was typed stays. */}
       <form
         noValidate

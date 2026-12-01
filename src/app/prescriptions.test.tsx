@@ -397,6 +397,11 @@ describe("stopping", () => {
     await open(ID(2));
 
     expect(box(words.stopDate).value).toBe("");
+    expect(
+      screen.getByText(
+        "Doses from the date you choose that are not yet due, or due but not recorded, will be cancelled. Doses already overdue or missed stay and can still be recorded.",
+      ),
+    ).toBeVisible();
     expect(screen.getByText(words.reasonHelp)).toBeVisible();
     expect(page()).toContain(bala.display_name);
     expect(page()).toContain("DEMO Beta");
@@ -409,6 +414,8 @@ describe("stopping", () => {
 
     expect(await screen.findByText(words.confirmStop)).toBeVisible();
     expect(button(words.cancel)).toHaveFocus();
+    // Still on screen while the supervisor confirms.
+    expect(screen.getByText(words.stopEffect)).toBeVisible();
     expect(backend.calls(STOP)).toEqual([]);
     await backend.user.click(button(words.yesStop));
     await heading("DEMO Beta", 4);
@@ -462,6 +469,7 @@ describe("stopping", () => {
       await screen.findByText(en.errors.PRESCRIPTION_INACTIVE),
     ).toBeVisible();
     expect(screen.queryByLabelText(words.stopDate)).toBeNull();
+    expect(screen.queryByText(words.stopEffect)).toBeNull();
   });
 });
 

@@ -137,6 +137,9 @@ export const en = {
     stopEarlier: "Stop earlier",
     stopFrom: "Stop takes effect from",
     stopReason: "Stop reason",
+    // What a stop does to doses (D-059, D-060).
+    stopEffect:
+      "Doses from the date you choose that are not yet due, or due but not recorded, will be cancelled. Doses already overdue or missed stay and can still be recorded.",
     stopDate: "Stop from",
     stopDateHelp: "Today or later.",
     stopDateEarlierHelp: "Today or later, and before the current stop date.",
