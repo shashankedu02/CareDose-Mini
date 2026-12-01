@@ -1,5 +1,5 @@
 -- Cancel hooks (T-022): TC-R-04, TC-P-04, TC-P-06, TC-P-08 to TC-P-10,
--- TC-E-11, the one-session part of TC-E-06 for stop and deactivation, and the
+-- TC-E-11 (as changed by D-065), the one-session part of TC-E-06 for stop and deactivation, and the
 -- rule of D-059 that the time is read again after the locks.
 -- Everything is rolled back. All people, medicines and values are made up.
 -- Round times are set relative to now(), so the results do not depend on the
@@ -123,9 +123,8 @@ grant execute on function
   pg_temp.set_active(integer, boolean)
   to authenticated;
 
--- Eight residents; number 7 starts inactive.
 insert into public.residents (id, display_name, active, created_by)
-select pg_temp.resident(n), 'DEMO pgTAP', n <> 7,
+select pg_temp.resident(n), 'DEMO pgTAP', true,
        '00000000-0000-4000-a000-000000000051'
   from generate_series(1, 8) as g (n);
 
@@ -278,7 +277,7 @@ select results_eq(
   $$ select details from public.audit_log
       where entity_id = pg_temp.resident(2) and action = 'resident.updated' $$,
   $$ values (
-       '{"active":false,"active_changed":true,"events_cancelled":2}'::jsonb) $$,
+       '{"active":false,"active_changed":true,"events_cancelled":2,"prescriptions_awaiting":1}'::jsonb) $$,
   'the resident''s audit row holds the count');
 
 -- ---------------------------------------------------------------------------
@@ -444,27 +443,32 @@ select results_eq(
   'the old one carries the stop date that the notice shows');
 
 -- ---------------------------------------------------------------------------
--- TC-E-11: reactivating a resident one minute before a round. (2)
+-- TC-E-11: reactivating a resident creates no dose (D-065). (2)
 -- ---------------------------------------------------------------------------
 select pg_temp.raw('e11', 7, array[55]);
 set local role authenticated;
+select pg_temp.set_active(7, false);
 select pg_temp.set_active(7, true);
 set local role postgres;
-select results_eq(
-  $$ select scheduled_at from public.dose_events
-      where prescription_id = pg_temp.id('e11') and state <> 'cancelled'
-      order by scheduled_at $$,
-  $$ values (pg_temp.t(1)), (pg_temp.t(1441)) $$,
-  'the doses exist at once');
+select public.m05_generate_events();
+select is_empty(
+  $$ select id from public.dose_events
+      where resident_id = pg_temp.resident(7) $$,
+  'no dose exists after reactivating, also after the generator runs');
 select results_eq(
   $$ select details from public.audit_log
-      where entity_id = pg_temp.resident(7) and action = 'resident.updated' $$,
+      where entity_id = pg_temp.resident(7) and action = 'resident.updated'
+        and details -> 'active' = 'true' $$,
   $$ values ('{"active":true,"active_changed":true}'::jsonb) $$,
-  'reactivating cancels nothing, so its audit row has no count');
+  'reactivating cancels and holds nothing, so its audit row has no count');
 
 -- ---------------------------------------------------------------------------
 -- TC-E-06, deactivation, one session. (1)
 -- ---------------------------------------------------------------------------
+-- As the owner, so that there are live doses to cancel.
+update public.prescriptions set awaiting_confirmation_since = null
+  where id = pg_temp.id('e11');
+select public.m05_generate_events();
 set local role authenticated;
 select pg_temp.set_active(7, false);
 set local role postgres;

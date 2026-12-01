@@ -69,7 +69,7 @@ Cross-module rule: a module changes another module's tables only through that mo
   - AC-M05-5: no function or client path can set Missed manually (TC-E-05).
   - AC-M05-6: a slot change applies from the next local day and leaves today's events alone, including the 07:30, 08:30 and early-recorded cases (TC-E-07).
   - AC-M05-7: a settings change rewrites the stored times of events not yet started in place, never cancelling or regenerating; started events keep their times; Missed stays Missed after thresholds are restored; a slot edit followed by a settings save keeps the slot change (TC-E-08, TC-E-10).
-  - AC-M05-8: a two-session test shows the generator cannot leave live events behind a concurrent stop, deactivation (task T-022) or slot edit (task T-031) (TC-E-06). Reactivating a resident generates events at once (TC-E-11).
+  - AC-M05-8: a two-session test shows the generator cannot leave live events behind a concurrent stop, deactivation (task T-022) or slot edit (task T-031) (TC-E-06). Reactivating a resident generates no events; each prescription waits for a supervisor's confirmation (TC-E-11, TC-E-12, D-065).
 
 ## M06 Recording
 

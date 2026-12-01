@@ -33,7 +33,7 @@ IDs are stable. Reference them in code comments, tests and the tracker. Priority
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-11 | The system generates dose events ahead (next 48 hours) for active prescriptions; running it twice never creates duplicates | M |
+| FR-11 | The system generates dose events ahead (next 48 hours) for active prescriptions; running it twice never creates duplicates. After a resident is reactivated, none is generated for a prescription until a supervisor confirms it (D-065) | M |
 | FR-12 | Dose state is derived from time: scheduled, due (from 60 min before), overdue (30 min after), missed (2 h after), unless recorded or cancelled | M |
 | FR-13 | The thresholds (60, 30, 120 minutes, 10-minute reminder, 12-hour late-entry limit) are values in `app_settings`, editable by admin; a change to the early, overdue or missed minutes applies to events generated afterwards and updates events not yet started in place, never started events; the late-entry limit is read when the entry is made | S |
 | FR-14 | Nobody can set Missed by hand; the system marks it and stores when; once Missed, a dose stays Missed even after a threshold change or a void | M |
