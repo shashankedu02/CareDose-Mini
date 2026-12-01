@@ -133,8 +133,11 @@ values
 -- ---------------------------------------------------------------------------
 -- Shape. (2)
 -- ---------------------------------------------------------------------------
+-- attname is a "name", which has the "C" collation even after ::text. The
+-- literals below have the database default, and results_eq cannot compare two
+-- collations, so the default is named here.
 select results_eq(
-  $$ select a.attname::text from pg_catalog.pg_attribute as a
+  $$ select a.attname::text collate "default" from pg_catalog.pg_attribute as a
       where a.attrelid = 'public.v_dose_board'::regclass and a.attnum > 0
       order by a.attnum $$,
   $$ values ('dose_event_id'::text), ('local_date'), ('scheduled_at'),
