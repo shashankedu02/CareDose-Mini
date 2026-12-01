@@ -205,3 +205,8 @@ Entry format: ID, date, status, context, decision, consequences.
   - `update_resident` locks the resident row `for no key update`, and takes the dose-events lock afterwards and only if the active flag changes. This differs from DATABASE_SCHEMA 5.3, which said to take the lock before reading resident rows: the function cannot know that the flag changes without reading it. It still holds the lock before it writes.
   - Rule for later tasks: code holding the dose-events lock must not lock a resident row `for update`, `for no key update` or `for share`, or the two could deadlock. Plain reads and foreign key checks are fine.
 - Consequences: two supervisors editing one resident are applied one after the other and the later one wins; there is no stale-screen check. `create_resident` takes no idempotency key, so a repeated request creates a second resident. T-013 must at least disable the button while saving; the owner may ask for a key instead.
+
+## D-040 Packages for sign-in (Accepted by default, 2026-12-01)
+- Context: T-011. All four are listed in DEPENDENCIES; recorded here as they are added.
+- Decision: add `@supabase/supabase-js` 2.120.0, `react-hook-form` 7.92.0, `zod` 4.6.7 and `@hookform/resolvers` 7.0.10 (versions as installed; the lockfile pins them).
+- Consequences: `npm install` also moved `ajv` 6 and 8 to different folders in the lockfile; both versions are still installed. `npm audit` still reports 4 moderate findings.
