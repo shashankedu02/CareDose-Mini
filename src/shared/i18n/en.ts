@@ -204,6 +204,18 @@ export const en = {
     earlierHelp:
       "Overdue and Missed doses from the last 24 hours that nobody has recorded.",
     todayTitle: "Rounds",
+    handover: {
+      window: "Doses from the last 24 hours.",
+      needsTitle: "Not recorded",
+      needsHelp:
+        "Due, Overdue and Missed doses that nobody has recorded. Overdue first.",
+      afterMissedTitle: "Recorded after it was Missed",
+      afterMissedHelp:
+        "Doses that were Missed and then entered by a supervisor.",
+      differsTitle: "Recorded with a different quantity",
+      differsHelp:
+        "Doses recorded with a quantity that is not the one on the prescription.",
+    },
     recordedBy: "by",
     differentQuantity: "Different quantity given",
     afterMissed: "Recorded after it was Missed",
