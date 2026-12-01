@@ -12,9 +12,24 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-014: written, awaiting CI)
+
+- Changed (branch `feat/t-014-prescriptions-db`, from `main` at `eea9434`): types `dose_unit` and `prescription_status`; tables `prescriptions` and `prescription_slots` with RLS and grants; `create_prescription` (with replace) and `stop_prescription`; new tests `m04_01`; catalogue minimum counts and function lists updated. No dose events, screens or packages. `ci.yml` holds no test counts, so it did not change.
+- Checks: lint, typecheck, unit tests and build before each commit (see the commits). SQL read twice as text; plan counts checked by script: 570 planned plus the smoke test, so `Files=11, Tests=571`. The first `plan()` of the new file was wrong (161 for 168 checks) and the script caught it; each section was counted against its header. Reading the test again, three constructs not yet proven in CI were replaced (a `psql` `\gset`, a grant on all functions of `pg_temp`, `set_eq` run as a signed-in role). Not run: any SQL. No Supabase command was run.
+- Decisions: D-054 (accepted by owner), D-055 (accepted by default).
+- Open: awaiting CI. The consequences named in D-054 are for T-022. D-050 puts a free-text stop reason into the audit log. D-052 and D-053 still wait for the medical reviewer.
+
+## 2026-12-01 (prescriptions: the owner's answers)
+
+- Seen in git: pull request #2 is merged into `main` (`eea9434`), and the cache fix `25a09c5` is in its history. Its CI run was not checked here.
+- Changed: D-048 to D-051 (accepted by owner), D-052 and D-053 (open); T-015 narrowed, T-038 added; T-019, T-020 and T-022 marked blocked; the provisional stopped notice put into DATABASE_SCHEMA, DATA_FLOW and TEST_CASES.
+- Checks: documents only; see the commit.
+- Decisions: D-048 to D-053.
+- Open: medical reviewer on D-052 and D-053. The audit exception of D-050 means a stop reason, free text, is kept in the audit log.
+
 ## 2026-12-01 Plan: prescriptions entry (T-014, T-015)
 
-**Status: plan only, waiting for the owner's answers. No code, SQL or tests are written, and neither task is started. "Rec" marks a proposal, not a decision.**
+**Status: answered on 2026-12-01 (D-048 to D-053). As first written: plan only, waiting for the owner's answers. No code, SQL or tests are written, and neither task is started. "Rec" marks a proposal, not a decision.**
 
 ### Tasks
 

@@ -19,7 +19,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-A-08 | FR-03 | Deactivate a staff member who is signed in | All reads return nothing, all writes give `FORBIDDEN`, no new notification rows are claimed for them | DB | todo |
 | TC-A-09 | FR-31 | Create a slot; deactivate a slot used by an active prescription; change a slot time | Created; `SLOT_IN_USE`; today's events untouched and later unrecorded events regenerated at the new time | DB | todo |
 | TC-A-10 | FR-03 | `admin-create-staff` with a taken email; with `create_staff_profile` forced to fail | `EMAIL_EXISTS`; no orphan auth user is left and a retry succeeds | INT | todo |
-| TC-A-11 | FR-32 | Call every write function once as an allowed role | One audit row per call with ids and codes only; no resident or medicine names in `details` | DB | todo |
+| TC-A-11 | FR-32 | Call every write function once as an allowed role | One audit row per call with ids and codes only; no resident or medicine names in `details` (one exception: the previous stop reason of a prescription, D-050) | DB | todo |
 
 ## 2. Residents and prescriptions
 
@@ -30,17 +30,17 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-R-03 | FR-05 | Name of 1 character; name of 101 characters | `VALIDATION_FAILED`; message shown | DB, UT | passing |
 | TC-R-04 | FR-06 | Deactivate a resident with scheduled, due, overdue, missed and recorded events (after T-022) | Scheduled and due unrecorded events cancelled; overdue, missed, recorded and history stay | DB | todo |
 | TC-R-05 | FR-05 | Resident with an allergy note | Note shown as text on resident and record screens; no code reads it | E2E | written |
-| TC-P-01 | FR-07 | Create a valid prescription with two slots | Prescription and two slot links saved; idempotency key and request hash stored; events are generated once T-016 exists | DB | todo |
-| TC-P-02 | FR-07 | Quantity 0, end before start, no slot, prescribed-on after today's local date | Each gives `VALIDATION_FAILED` | DB, UT | todo |
-| TC-P-03 | FR-08 | Replace a prescription with a chosen first dose date | Old stopped from that date, new active, in one transaction; both visible | DB | todo |
+| TC-P-01 | FR-07 | Create a valid prescription with two slots | Prescription and two slot links saved; idempotency key and request hash stored; events are generated once T-016 exists | DB | written |
+| TC-P-02 | FR-07 | Quantity 0, end before start, no slot, prescribed-on after today's local date | Each gives `VALIDATION_FAILED` | DB, UT | written |
+| TC-P-03 | FR-08 | Replace a prescription with a chosen first dose date | Old stopped from that date, new active, in one transaction; both visible | DB | written |
 | TC-P-04 | FR-09 | Stop from a date with scheduled, due, overdue, missed and recorded events (after T-022) | Only scheduled or due unrecorded events from that date are cancelled | DB | todo |
 | TC-P-05 | FR-10, FR-21 | Scan all UI strings and screens for dose suggestions or forbidden words | None found | UT | todo |
 | TC-P-06 | FR-08 | Old dose recorded early at 07:15 for the 08:00 slot; replacement entered at 07:30 starting today | No new event for that slot and date; no second prompt | DB | todo |
-| TC-P-07 | FR-08 | Retry `create_prescription` for a replacement with the same key | First result returned with `replayed: true`, not `PRESCRIPTION_INACTIVE`; a different payload gives `IDEMPOTENCY_CONFLICT` | DB | todo |
+| TC-P-07 | FR-08 | Retry `create_prescription` for a replacement with the same key | First result returned with `replayed: true`, not `PRESCRIPTION_INACTIVE`; a different payload gives `IDEMPOTENCY_CONFLICT` | DB | written |
 | TC-P-08 | FR-08 | A replaced by B, B replaced by C, with A's 08:00 dose recorded early | No second 08:00 event is created for B or C | DB | todo |
 | TC-P-09 | FR-09 | Stop effective seven days ahead; run generation | Events keep appearing before that date and stop from it; the slot still counts as in use; moving the date earlier works, later does not | DB | todo |
 | TC-P-10 | FR-08 | At 08:10 replace a prescription starting today while its 08:00 dose is unrecorded | The 08:00 event is kept with the stopped notice and goes Overdue and Missed by time; later events move to the new prescription | DB | todo |
-| TC-P-11 | FR-07 | Create a prescription dated today at 00:30 IST with the database session in UTC | Accepted | DB | todo |
+| TC-P-11 | FR-07 | Create a prescription dated today at 00:30 IST with the database session in UTC | Accepted | DB | written |
 
 ## 3. Events, recording, views, notifications, shell, demo
 
@@ -81,7 +81,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-V-06 | FR-22, FR-24 | A caregiver views a record made by another person; open the record sheet of a resident with allergy and instruction notes | Recorder's name is shown; both notes are shown as text | E2E, DB | todo |
 | TC-V-07 | FR-22 | Open Today at 00:30 with an unrecorded 8 PM dose from the previous day | The dose appears in the "Earlier" group | E2E | todo |
 | TC-V-08 | FR-22 | At 00:05 with an unrecorded 23:45 dose due; at 23:30 with a 00:15 dose whose recording is open | Both appear in Today (open for recording, whatever the date) | DB, E2E | todo |
-| TC-V-09 | FR-22 | Open Today and the record sheet for a kept event of a stopped prescription | The "Prescription stopped on <date>" notice shows on the row and the sheet | E2E | todo |
+| TC-V-09 | FR-22 | Open Today and the record sheet for a kept event of a stopped prescription | The "Prescription stopped on <date>. Confirm with the supervisor before giving" notice shows on the row and the sheet | E2E | todo |
 | TC-N-01 | FR-26 | Enable and disable push on a device | Subscription saved and removed | MAN, DB | todo |
 | TC-N-02 | FR-27 | A round with unrecorded doses reaches T minus 10 minutes | One reminder row per active caregiver; push arrives | DB, MAN | todo |
 | TC-N-03 | FR-28 | Leave the round unrecorded to +30 min and +2 h | One overdue alert and one missed alert per supervisor | DB, MAN | todo |

@@ -4,6 +4,8 @@ How data moves through the one loop. Names refer to DATABASE_SCHEMA and API_DOCU
 
 ## 1. From prescription to dose events
 
+The stopped-prescription notice quoted below is provisional until the medical reviewer confirms it (D-052).
+
 ```mermaid
 sequenceDiagram
   participant S as Supervisor PWA
@@ -21,7 +23,7 @@ Generation never creates an event in the past and stores each event's `opens_at`
 
 ### 1.1 Replacing a prescription
 
-The supervisor enters the first dose date (`p_start_date`, today or later) on the SC-06 screen, which shows the old prescription's recorded and open doses for that date. In one transaction the old prescription is stopped with `stop_effective_on` = that date, its unrecorded events from that date whose time is still in the future are cancelled, and the new prescription generates events from that date. Old unrecorded events whose time has already passed are **kept**, so a dose cannot disappear between the two prescriptions; they show a "Prescription stopped on <date>" notice. Any slot and date where an earlier prescription in the chain (A, then B, then C) already has a live event gets no new event, so nobody is prompted twice for the same round.
+The supervisor enters the first dose date (`p_start_date`, today or later) on the SC-06 screen, which shows the old prescription's recorded and open doses for that date. In one transaction the old prescription is stopped with `stop_effective_on` = that date, its unrecorded events from that date whose time is still in the future are cancelled, and the new prescription generates events from that date. Old unrecorded events whose time has already passed are **kept**, so a dose cannot disappear between the two prescriptions; they show a "Prescription stopped on <date>. Confirm with the supervisor before giving" notice. Any slot and date where an earlier prescription in the chain (A, then B, then C) already has a live event gets no new event, so nobody is prompted twice for the same round.
 
 A plain stop from a future date leaves the prescription generating events until that date; a stop from today also cancels due, not-yet-recorded events at or after the effective date (overdue and missed ones stay).
 
@@ -108,7 +110,7 @@ Planning windows and rules:
 
 ## 6. Handover, history and Today
 
-- **Today** shows the current local date and every dose that is open for recording right now whatever its date, plus an "Earlier" group of overdue or missed unrecorded doses from the last 24 hours, so a dose does not vanish at midnight in either direction. Rows of a stopped prescription show "Prescription stopped on <date>; confirm with the supervisor before giving".
+- **Today** shows the current local date and every dose that is open for recording right now whatever its date, plus an "Earlier" group of overdue or missed unrecorded doses from the last 24 hours, so a dose does not vanish at midnight in either direction. Rows of a stopped prescription show "Prescription stopped on <date>. Confirm with the supervisor before giving".
 - **Handover** (`v_handover`) lists events with recording open (`opens_at <= now`) and `scheduled_at` in the last 24 hours that are due, overdue or missed with no valid record, plus events recorded after being missed. Supervisors can open the record sheet from a Handover row.
 - **History** (`v_dose_history`) gives one row per event with the head outcome, who recorded it, correction count and `was_missed`; the chain comes from `v_dose_record_chain`.
 - Recorder names come from `v_staff_names`, so a caregiver sees who recorded someone else's dose.
