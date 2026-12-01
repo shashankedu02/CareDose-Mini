@@ -3,6 +3,7 @@ import { en } from "../../../shared/i18n/en";
 import { linkButton, textLink } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
+import { PrescriptionSection } from "../../prescriptions";
 import { useResidents } from "../hooks/useResidents";
 import { ActiveToggle } from "./ActiveToggle";
 import { LoadProblem } from "./LoadProblem";
@@ -17,7 +18,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** The shell of SC-05. Prescriptions and history arrive in later tasks. */
+/** SC-05. History arrives in a later task. */
 export function ResidentDetailScreen() {
   const { residentId } = useParams();
   const { auth } = useAuth();
@@ -59,6 +60,11 @@ export function ResidentDetailScreen() {
               <ActiveToggle key={resident.id} resident={resident} />
             </div>
           )}
+          <PrescriptionSection
+            residentId={resident.id}
+            residentActive={resident.active}
+            manages={manages}
+          />
         </>
       ) : !residents.data || residents.isFetching ? (
         <LoadProblem

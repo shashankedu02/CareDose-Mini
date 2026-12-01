@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { databaseTrim } from "../lib/database-text";
 import type { ServerTime } from "../lib/server-time";
 
 // Wrappers for database functions. Writes go through here too, never through
@@ -43,6 +44,70 @@ export async function createResident(
   });
   if (error) throw error;
   return residentId(data);
+}
+
+export interface PrescriptionFields {
+  medicineName: string;
+  strengthText: string;
+  /** As typed. It is sent as text so that no digit is changed on the way. */
+  quantity: string;
+  unit: string;
+  instructionNote: string;
+  doctorName: string;
+  prescribedOn: string;
+  startDate: string;
+  /** Empty when there is no end date. */
+  endDate: string;
+  slotIds: string[];
+}
+
+function prescriptionId(data: unknown): string {
+  const id = (data as { prescription_id?: unknown } | null)?.prescription_id;
+  if (typeof id !== "string") throw new Error("Unreadable result");
+  return id;
+}
+
+// The database trims the texts and turns blanks into null (D-048). The key is
+// made once per opened form, so a repeated send cannot add a second one.
+export async function createPrescription(
+  client: SupabaseClient,
+  residentId: string,
+  fields: PrescriptionFields,
+  idempotencyKey: string,
+): Promise<string> {
+  const { data, error } = await client.rpc("create_prescription", {
+    p_resident_id: residentId,
+    p_medicine_name: fields.medicineName,
+    p_strength_text: fields.strengthText,
+    p_dose_quantity: databaseTrim(fields.quantity),
+    p_dose_unit: fields.unit,
+    p_instruction_note: fields.instructionNote,
+    p_doctor_name: fields.doctorName,
+    p_prescribed_on: fields.prescribedOn,
+    p_start_date: fields.startDate,
+    p_end_date: fields.endDate || null,
+    p_slot_ids: fields.slotIds,
+    // Replacing is its own screen (T-038).
+    p_replaces_id: null,
+    p_idempotency_key: idempotencyKey,
+  });
+  if (error) throw error;
+  return prescriptionId(data);
+}
+
+export async function stopPrescription(
+  client: SupabaseClient,
+  id: string,
+  effectiveOn: string,
+  reason: string,
+): Promise<string> {
+  const { data, error } = await client.rpc("stop_prescription", {
+    p_prescription_id: id,
+    p_effective_on: effectiveOn,
+    p_reason: reason,
+  });
+  if (error) throw error;
+  return prescriptionId(data);
 }
 
 /** Replaces every field, so the caller must pass all of them as they should be. */

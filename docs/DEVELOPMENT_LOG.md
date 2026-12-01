@@ -12,6 +12,12 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-015: main merged in, stop screen sentence)
+
+- Seen in git after `git fetch`: pull request #5 (engine) is merged into `main` (`47e6eec`). Its CI run was not checked here.
+- Changed (branch `feat/t-015-prescription-screens`): `origin/main` merged in (`9ea2ade`). The conflicts in CHANGELOG, this log and TEST_CASES were resolved by keeping both sides; TC-P-05 stays `passing`. The stop screen now shows, on the form and on the confirmation, the owner's sentence on what a stop does to doses. This replaces the T-015 note below that the stop screen says nothing about doses; the list and add form still say nothing.
+- Checks: lint and typecheck on the merged tree; with the sentence: lint, typecheck, unit tests 230/230, build, browser tests 30/30 with a mocked network, Prettier. The new assertions failed before the sentence was added. By script, the pgTAP files plan 732 checks in 15 files, and `supabase/` is the same as on `main`. **pgTAP was not run here.**
+
 ## 2026-12-01 (T-021, T-022: written, awaiting CI)
 
 - Changed (branch `feat/t-021-engine`): `advance_dose_states` and the `tick_minute` job (state part); `m05_cancel_events` and `m05_recompute_event` as in D-059; the hooks in `update_resident`, `stop_prescription` and `create_prescription` (the three functions copied by script and compared line by line); `events_cancelled` added to the exact audit checks in `m03_01` and `m04_01`; the missing `NOT_AUTHENTICATED` test of `record_dose`; the two confirmation questions on the residents screens.
@@ -33,6 +39,15 @@ Entry format:
 - Open: TC-P-09's "round time still counts as in use" (T-031). `m05_recompute_event` and the `slot_changed` cause have no test (T-027, T-031).
 - Open question: `record_dose` judges a dose's state by the time its transaction began. If it waits for the row lock while the dose turns Missed, it still treats it as Overdue: a caregiver could record it, with no reason and no Missed stamp. The wait is normally far below a second. Should it read the clock after the lock, as D-059 answer 4 does for cancelling?
 - For the medical reviewer: deactivating cancels due doses, and one whose time has passed does not come back on reactivation, so a mistaken deactivation removes it. A voided dose is never cancelled, so after a stop, replacement or deactivation it stays, and in a replacement the new prescription gets none for that round (T-027 makes voids possible). D-060, D-061 and D-059 questions 1 and 2 are still provisional.
+
+## 2026-12-01 (T-015: in_progress, mocked backend only)
+
+- Changed (branch `feat/t-015-prescription-screens`, from `main` at `69ebf6c`): prescription list in the resident screen (active first, then stopped with date and reason); add form with a review step; stop screen with a confirmation. New feature folder `src/features/prescriptions/`; the database text helpers moved to `src/shared/lib/`. No SQL, no packages.
+- Checks: lint and typecheck before each commit; at the end unit tests 230/230, build, browser tests 30/30 at 360 px with a mocked network (one new test walks the list, form, review and stop with axe), Prettier check.
+- Defect found in review and fixed, with two tests that failed first: the router keeps a screen when only an id in the address changes, so the stop screen could have kept the earlier prescription, and the add form the earlier resident with its idempotency key.
+- Choices for the owner to check: the stop is its own screen; the quantity box is a text box and the value is sent as typed, so nothing is rounded; the resident's name is shown on the add, review and stop screens; "Stop earlier" is offered while a stop is still ahead (judged by the phone's date; the database decides). The list, form and stop screens say nothing about doses yet.
+- Not done: never run against a real project or a phone; nobody has looked at the screens. The replacement screen is T-038. The round-time list is empty on a hosted project until round times are added (D-048, Q3).
+- Open: these screens put "Stop prescription" on screen while nothing cancels doses yet (see the warning in PROJECT_STATUS). Do not release them before T-022.
 
 ## 2026-12-01 (delegated decisions)
 

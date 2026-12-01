@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import type { Role } from "../features/auth";
 import {
+  AddPrescriptionScreen,
+  StopPrescriptionScreen,
+} from "../features/prescriptions";
+import {
   AddResidentScreen,
   EditResidentScreen,
   ResidentDetailScreen,
@@ -35,6 +39,16 @@ const residentScreens = [
     path: "/residents/:residentId/edit",
     roles: supervisors,
     page: <EditResidentScreen />,
+  },
+  {
+    path: "/residents/:residentId/prescriptions/new",
+    roles: supervisors,
+    page: <AddPrescriptionScreen />,
+  },
+  {
+    path: "/residents/:residentId/prescriptions/:prescriptionId/stop",
+    roles: supervisors,
+    page: <StopPrescriptionScreen />,
   },
 ];
 
