@@ -264,6 +264,8 @@ A void returns the event to what time says (and Missed stays Missed once stamped
 | chain exists but head is a void | no | `correct_dose_record` supersedes the void (any time, reason required) | `RECORD_VOIDED` for `record_dose` |
 | cancelled | no | no | `STALE_EVENT` |
 
+`record_dose` judges the state, and the late-entry limit, by the server clock read after it has locked the dose, not by the time its transaction began (D-070).
+
 `record_dose` is only for events with **no record in the chain at all**. If the chain exists, it raises `DOSE_ALREADY_RECORDED` (valid head) or `RECORD_VOIDED` (void head). When an event is already Missed by time and `missed_marked_at` is null, `record_dose` stamps `missed_marked_at`, writes the `dose.missed` audit row and sets `recorded_after_missed` in the same transaction under the row lock (no alert is sent for it because it is recorded).
 
 ### 5.3 Event generation and maintenance (module M05 internal functions)

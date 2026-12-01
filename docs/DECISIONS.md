@@ -472,3 +472,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: T-019. The task requires a different quantity to need a reason and to be flagged in history and in the handover data. `dose_records.quantity_differs` is already stored, and `v_handover` is built from the rows of `v_dose_board`.
 - Decision: the view also has `quantity_given` and `quantity_differs`, from the valid record. Its other record columns come from the valid record too, so a voided dose shows no outcome and no recorder.
 - Consequences: the history and handover views (T-028) take the flag from here and from `dose_records`. FR-23 lists a recorded dose on the handover only when it was recorded after being Missed; this decision does not change that.
+
+## D-070 record_dose judges the time at the moment of the call (Approved by owner; provisional, pending real clinical review, 2026-12-02)
+- Context: `record_dose` judged a dose by `now()`, the time its transaction began. If it waited for the row lock while the dose turned Missed, it treated the dose as Overdue: a caregiver could record it with no reason and no Missed mark.
+- Decision: it reads the server clock after the row lock (`clock_timestamp()`, as D-059 answer 4) and judges the state and the late-entry limit by that reading.
+- Consequences: such a dose now needs a supervisor, a reason and the Missed mark. `recorded_at` and the stamp times are still the transaction's time, so in this rare case the stored Missed stamp can read a moment before `missed_at`.
