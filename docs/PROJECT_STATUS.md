@@ -16,7 +16,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
 | Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `feat/t-013-residents`, not pushed and not on `main`; screens against mocks only. Nothing applied to the hosted dev project |
-| Next task | Owner: check CI for `feat/t-014-prescriptions-db` and merge it, then push `feat/t-016-dose-events` and check CI (`Files=13, Tests=671`; T-016, T-017). Read the open questions in DEVELOPMENT_LOG before applying any of it to a hosted project: until T-022 nothing cancels a dose. Also D-052, D-053, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Next task | Owner: check CI for `feat/t-014-prescriptions-db` and merge it, then check CI for `feat/t-016-dose-events` (`Files=13, Tests=688`; T-016, T-017). Answer the questions under D-059. Until T-022, see the warning above. Also D-052, D-053, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines

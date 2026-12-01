@@ -12,6 +12,16 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-016, T-017: hardening)
+
+- Changed (branch `feat/t-016-dose-events`, from `9098b3a`): new migration `20261201233000_dose_records_no_truncate.sql` (D-058); `m06_01` gained a truncate check, TC-D-08 (4 checks) and the refusals of `record_dose` (12 checks), 26 to 43; in `m04_01` the before-and-after audit count now holds only rows tied to that test's prescriptions, so the half-hourly job cannot change it (this replaces the "run it again" note below); TC-D-08 moved from T-027 to T-017; D-059 proposed, nothing built; warnings in PROJECT_STATUS and ENVIRONMENT_SETUP.
+- Expected CI, `database` job, tip of this branch: **`Files=13, Tests=688`, `Result: PASS`** (replaces 671 below). `feat/t-014-prescriptions-db` has the same `m04_01` count check as before and still expects `Files=11, Tests=571`.
+- Checks: each file's planned count compared with its checks by script (687, plus 1 in the smoke test). No test removed or weakened. No TypeScript changed, so lint and typecheck were not run. **No SQL has run.** No Supabase command was run.
+- Review: no new defect found in the migrations or tests. Correction to the report below: it named T-015 as what would put a risky flow on screen, but the Residents screen already has Deactivate.
+- Note: the `m04_01` fix is on this branch only. `feat/t-014-prescriptions-db` does not need it, because the job arrives with T-016.
+- Decisions: D-058 (accepted by owner), D-059 (proposed).
+- Open: the five questions under D-059; D-052 and D-053; `record_dose` without a user in the token (`NOT_AUTHENTICATED`) has no test.
+
 ## 2026-12-01 (T-016, T-017: unattended session, final report)
 
 **Both tasks are written, awaiting CI. No SQL has run anywhere, so all of it is unverified.**
