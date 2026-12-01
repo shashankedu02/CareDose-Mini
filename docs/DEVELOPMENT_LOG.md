@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (delegated decisions)
+
+- Seen in git: pull request #4 is merged into `main` (`69ebf6c`). Its CI run was not checked here.
+- Changed (docs only, branch `feat/t-021-engine`): D-060 and D-061 (accepted by owner, delegated, provisional); D-052 and D-053 superseded; D-059 accepted with answers 3 and 4 applied, its questions 1 and 2 provisional; T-019, T-020, T-022 and T-038 unblocked.
+- Checks: documents only.
+- Open: medical reviewer on D-060, D-061 and D-059 questions 1 and 2.
+
 ## 2026-12-01 (T-016, T-017: hardening)
 
 - Changed (branch `feat/t-016-dose-events`, from `9098b3a`): new migration `20261201233000_dose_records_no_truncate.sql` (D-058); `m06_01` gained a truncate check, TC-D-08 (4 checks) and the refusals of `record_dose` (12 checks), 26 to 43; in `m04_01` the before-and-after audit count now holds only rows tied to that test's prescriptions, so the half-hourly job cannot change it (this replaces the "run it again" note below); TC-D-08 moved from T-027 to T-017; D-059 proposed, nothing built; warnings in PROJECT_STATUS and ENVIRONMENT_SETUP.
