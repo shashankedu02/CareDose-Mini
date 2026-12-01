@@ -3,6 +3,7 @@ import { en } from "../../../shared/i18n/en";
 import { linkButton, textLink } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
+import { ResidentHistory } from "../../doses";
 import { AwaitingNotice, PrescriptionSection } from "../../prescriptions";
 import { useResidents } from "../hooks/useResidents";
 import { ActiveToggle } from "./ActiveToggle";
@@ -18,7 +19,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** SC-05. History arrives in a later task. */
+/** SC-05: the resident, the prescriptions and the history. */
 export function ResidentDetailScreen() {
   const { residentId } = useParams();
   const { auth } = useAuth();
@@ -66,6 +67,7 @@ export function ResidentDetailScreen() {
             residentActive={resident.active}
             manages={manages}
           />
+          <ResidentHistory residentId={resident.id} />
         </>
       ) : !residents.data || residents.isFetching ? (
         <LoadProblem
