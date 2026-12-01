@@ -26,7 +26,7 @@ git push -u origin feat/t-028-handover
 
 ## What each branch did
 
-1. **T-028 Handover** (D-072): the screen at `/handover` with three parts (not recorded; recorded after it was Missed; recorded with a different quantity) and the waiting prescriptions. Read-only from `v_dose_board`; no migration.
+1. **T-028 Handover** (D-072): the screen at `/handover` with three parts (not recorded; recorded after it was Missed; recorded with a different quantity) and the waiting prescriptions. Read-only from `v_dose_board`; no migration. One existing browser test (`auth.spec.ts`, TC-S-06) counts `get_server_time` calls and clicked through to Handover, which now reads the server time itself; it now clicks to Notifications instead. Nothing asserted was weakened.
 
 ## Skipped or unverified
 

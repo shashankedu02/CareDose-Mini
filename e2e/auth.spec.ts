@@ -163,12 +163,13 @@ test("TC-S-06: a right clock shows no warning, asked once", async ({
   const answered = page.waitForResponse((response) =>
     response.url().endsWith(SERVER_TIME),
   );
-  // Starts on Residents: Today reads the server time itself.
+  // Starts on Residents and moves to Notifications: Today and Handover read the
+  // server time themselves.
   await page.goto("/residents");
   await answered;
 
-  await page.getByRole("link", { name: "Handover" }).click();
-  await expect(heading(page, "Handover")).toBeVisible();
+  await page.getByRole("link", { name: "Notifications" }).click();
+  await expect(heading(page, "Notifications")).toBeVisible();
 
   await expect(page.getByText(WARNING, { exact: false })).toHaveCount(0);
   expect(backend.paths.filter((path) => path === SERVER_TIME)).toHaveLength(1);
