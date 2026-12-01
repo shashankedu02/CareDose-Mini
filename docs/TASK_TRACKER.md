@@ -44,6 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
+- **T-007 and T-008 are verified by the first CI run** (`.github/workflows/ci.yml`, D-035). Until the `database` job is green they stay `in_progress`: nothing in them has been run.
 - T-008: **written, not yet run.** Five files in `supabase/tests/database/`, 246 planned checks with today's objects (two files take their lists, and so their plan, from the catalogue). **The first CI run is what verifies them** (D-035). Do not mark it done before the `database` job passes.
 - T-007: **written, not yet run.** Review findings are applied; reviewed as text only. It was written before its dependency T-004 is done, at the owner's request. **The first CI run is what verifies it** (the `database` job applies the migration to a fresh local stack and runs the tests). Do not mark it done before that job passes.
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.

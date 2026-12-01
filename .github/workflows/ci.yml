@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Read-only, and no secrets: the database job uses its own temporary stack and
+# never connects to a hosted project (D-035).
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          # No .nvmrc or engines field, so the current LTS release.
+          node-version: "lts/*"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          # Keep in step with the supabase version in package-lock.json.
+          version: "3.4.0"
+      # Starts a fresh local stack and applies supabase/migrations.
+      - run: supabase start
+      - run: supabase test db
+      - if: always()
+        run: supabase stop

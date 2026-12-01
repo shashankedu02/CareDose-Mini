@@ -54,7 +54,7 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
     "db:push": "npx supabase db push --remote",
-    "db:test": "npx supabase test db --remote",
+    "db:test": "npx supabase test db",
     "db:types": "npx supabase gen types typescript --remote > src/shared/supabase/database.types.ts"
   }
 }

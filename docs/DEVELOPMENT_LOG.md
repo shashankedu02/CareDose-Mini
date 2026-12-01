@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (review fixes, D-035 to D-037, CI: written, not yet run)
+
+- Changed: recorded D-035 to D-037. Migration, edited in place because it has not been applied anywhere: `slot_time` and name checks, and every privilege on its objects revoked from `service_role`. Tests: relations, sequences and write attempts now come from the catalogue; `MAINTAIN` and exact refusal messages checked; saved values checked after updates; new rule tests (246 planned checks). Added `.github/workflows/ci.yml` (`checks` and `database` jobs); `db:test` no longer uses `--remote`.
+- Checks: lint ✓, typecheck ✓, test ✓ (66/66), build ✓ on this PC. SQL reviewed as text twice, plan counts and wrappers checked by script. Not run: any SQL, `supabase start`, `supabase test db`, the workflow. No Supabase command was run.
+- Decisions: D-035, D-036, D-037; D-028, D-032, D-033 and D-034 amended.
+- Open: the first CI run verifies T-007 and T-008 (owner pushes). Names of the two new service-only functions are proposals. `push_subscriptions.last_success_at` has no writer under D-037 (decide in T-023). Playwright is not in CI.
+
 ## 2026-12-01 (T-008: written, not yet run)
 
 - Changed: five pgTAP files in `supabase/tests/database/`: access (31), client writes (108), functions (33), append-only (5), constraints (30). TC-A-03, TC-A-06 and TC-A-07 marked written; TC-A-07 covers only what exists now.
