@@ -2,13 +2,14 @@
 
 Goal: a working machine for CareDose (Mini) on Windows, **without Docker or WSL**. The app uses a free hosted Supabase project (D-032); database tests run in GitHub Actions (D-035).
 
-> ## ⚠️ WARNING: until T-022 is done, nothing cancels a dose
+> ## What stop, replace, deactivate and reactivate do to doses
 >
-> Stopping or replacing a prescription, or deactivating a resident, **does not cancel doses already created** (up to 48 hours ahead with the default settings). They stay, and can still be recorded, also as Given. After a replacement, the new prescription also gets no dose wherever the old one still has one, so the **old medicine and quantity** stay listed.
+> **Provisional, pending real clinical review.** Merged into `main` (pull requests #5 and #7) and verified in CI, as reported by the owner on 2026-12-02. Not yet tried on a hosted project.
 >
-> **Do not use stop, replace or deactivate on any hosted project or demo.** The Residents screen already has a Deactivate button.
->
-> Remove this warning only when T-022 is done.
+> - **Stop** (from the chosen date) and **deactivating a resident** (from today) cancel doses that are not yet due, or due but not recorded.
+> - **Replace** cancels less: only the old prescription's unrecorded doses from the new start date **whose time is still ahead**. A dose whose time has passed is **kept, even while it is still due**, and can still be recorded (D-025).
+> - Overdue and Missed doses stay. Recorded doses stay. **Voided doses are never cancelled.**
+> - **Reactivating a resident does not restart doses.** A supervisor must confirm each waiting prescription. Until then it gets no new doses. On confirmation, cancelled doses whose time is still ahead are created again; those whose time has passed stay cancelled.
 
 ## 1. Where to keep the project
 
@@ -48,7 +49,7 @@ Keep the working copy in a path without spaces: `D:\caredose-mini`. It is the on
    In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the **dev** project's API settings. Use the public browser key (anon, or publishable), never the `service_role` or secret key. Leave `VITE_DEMO_MODE=true`. The VAPID key stays a placeholder until T-006. Git ignores this file.
 8. Database tests need no step here. They run in GitHub Actions when you push to GitHub: open the run and check that the `database` job passes. `npm run db:test` needs Docker, so it does not work on this PC (D-035).
 
-Run `npm run db:push` only after the `database` job has passed for the migrations you are about to apply. The dose event migrations (T-016) bring in the gap in the warning at the top of this page.
+Run `npm run db:push` only after the `database` job has passed for the migrations you are about to apply. Apply all migrations, including both D-065 ones (`20261202100000_awaiting_confirmation.sql` and `20261202101000_confirm_prescription.sql`), **before** releasing the app: without them the prescription lists cannot load.
 
 ## 4. Edge Function secrets
 

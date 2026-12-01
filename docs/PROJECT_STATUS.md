@@ -1,22 +1,23 @@
 # Project status
 
-Update at the end of every working session. Last updated: 2026-12-01.
+Update at the end of every working session. Last updated: 2026-12-02.
 
-> ## ⚠️ WARNING: until T-022 is done, nothing cancels a dose
+> ## What stop, replace, deactivate and reactivate do to doses
 >
-> Stopping or replacing a prescription, or deactivating a resident, **does not cancel doses already created** (up to 48 hours ahead with the default settings). They stay, and can still be recorded, also as Given. After a replacement, the new prescription also gets no dose wherever the old one still has one, so the **old medicine and quantity** stay listed.
+> **Provisional, pending real clinical review.** Merged into `main` (pull requests #5 and #7) and verified in CI, as reported by the owner on 2026-12-02. Not yet tried on a hosted project.
 >
-> **Do not use stop, replace or deactivate on any hosted project or demo.** The Residents screen already has a Deactivate button.
->
-> Remove this warning only when T-022 is done.
+> - **Stop** (from the chosen date) and **deactivating a resident** (from today) cancel doses that are not yet due, or due but not recorded.
+> - **Replace** cancels less: only the old prescription's unrecorded doses from the new start date **whose time is still ahead**. A dose whose time has passed is **kept, even while it is still due**, and can still be recorded (D-025).
+> - Overdue and Missed doses stay. Recorded doses stay. **Voided doses are never cancelled.**
+> - **Reactivating a resident does not restart doses.** A supervisor must confirm each waiting prescription. Until then it gets no new doses. On confirmation, cancelled doses whose time is still ahead are created again; those whose time has passed stay cancelled.
 
 ## Summary
 
 | Item | State |
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
-| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (merge of PR #4, `69ebf6c`); their CI result was not checked in this session. Nothing applied to the hosted dev project |
-| Next task | Owner: push `fix/d-053-no-auto-restart`, open its pull request and check CI (`Files=16, Tests=764`). The confirmation after reactivation (D-065, D-067) is written, awaiting CI. Also the medical reviewer's points below, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (PR #4). The dose engine (T-021, T-022; PR #5), the prescription screens (T-015, PR #6; against mocks only) and the confirmation after reactivation (D-065, PR #7) are on `main`; the engine and the confirmation are verified in CI, as reported by the owner. The hosted Supabase projects are not created yet, so no migration is applied to one |
+| Next task | Build: T-019, then T-020. Owner: create the two Supabase projects, link the dev one and run `npm run db:push` themselves ([ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) section 3). Also the medical reviewer's points below, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines
@@ -53,6 +54,16 @@ Update at the end of every working session. Last updated: 2026-12-01.
 | Round slot times (assumed 08:00, 13:00, 20:00) | Medical reviewer | Confirm with Vishwas KR |
 | Wording of Vishwas KR's college in submissions | Owner | "BMC College" vs BMCRI |
 | State-round and VTU dates | Owner | Fill in above |
+
+## Open items
+
+| Item | When | Notes |
+|---|---|---|
+| Show prescriptions awaiting confirmation on the Today screen | T-019 (should) | A waiting prescription gets no new dose, so no round list would show it |
+| Show prescriptions awaiting confirmation on the handover list | T-028 (must) | D-067. The list does not exist yet |
+| Round time change against an open dose (D-066) | Settle before T-031 | `m05_cancel_events` cancels a dose dated tomorrow that is already open; D-066 says an open dose keeps its old times. Doses of today are not changed |
+| Apply both D-065 migrations before releasing the app | Every deploy | The app reads the new column; without it the prescription lists cannot load |
+| **A forgotten confirmation is silent** | Medical reviewer; T-019, T-028 | No new dose, so nothing new becomes Overdue or Missed and no one is alerted. Today only the resident page shows it. The warning also **disappears** if the end date passes, or a stop date arrives, without any confirmation |
 
 ## Risks
 
