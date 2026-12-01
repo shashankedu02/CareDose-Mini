@@ -214,7 +214,7 @@ Action codes: `staff.created`, `staff.updated`, `resident.created`, `resident.up
 
 ## 4. Append-only enforcement
 
-Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
+Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. `audit_log` also has a `before truncate` trigger, and `service_role` has no `insert`, `update`, `delete` or `truncate` on it (D-034). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
 
 ## 5. Behaviour in the database
 
@@ -342,7 +342,7 @@ The screens take the id they must send as `p_expected_head_id` from `head_record
 
 Inactive staff see nothing. `anon` sees nothing. No role has insert, update or delete on any table or view; views grant `select` only. Other people's names reach the screens only through `v_staff_names`.
 
-**Helpers and grants.** `current_staff_id()`, `current_staff_role()` and `is_active_staff()` are `security definer` with `set search_path = ''` (this also prevents RLS recursion on `staff_profiles`). They and `dose_effective_state` must have `EXECUTE` granted to `authenticated`, because RLS policies and invoker views run them as the caller; without that grant every read fails with "permission denied for function". Internal functions (`m05_*`, jobs, `plan_notifications`, `claim_notifications`, `complete_notification`, `create_staff_profile`, `write_audit`, `forbid_update_delete`) have `EXECUTE` revoked from `public`, `anon` and `authenticated`. The three that Edge Functions call (`claim_notifications`, `complete_notification`, `create_staff_profile`) are then granted `EXECUTE` to `service_role` only. A pgTAP test reads every table and view as each role and lists executable functions per role (TC-A-03, TC-A-07).
+**Helpers and grants.** `current_staff_id()`, `current_staff_role()` and `is_active_staff()` are `security definer` with `set search_path = ''` (this also prevents RLS recursion on `staff_profiles`). For anyone who is not active staff the first two return null and the third false; `v_staff_names` also has `security_barrier` (D-034). They and `dose_effective_state` must have `EXECUTE` granted to `authenticated`, because RLS policies and invoker views run them as the caller; without that grant every read fails with "permission denied for function". Internal functions (`m05_*`, jobs, `plan_notifications`, `claim_notifications`, `complete_notification`, `create_staff_profile`, `write_audit`, `forbid_update_delete`) have `EXECUTE` revoked from `public`, `anon` and `authenticated`. The three that Edge Functions call (`claim_notifications`, `complete_notification`, `create_staff_profile`) are then granted `EXECUTE` to `service_role` only. A pgTAP test reads every table and view as each role and lists executable functions per role (TC-A-03, TC-A-07).
 
 ## 8. Retention
 

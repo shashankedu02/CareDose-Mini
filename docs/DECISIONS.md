@@ -156,3 +156,17 @@ Entry format: ID, date, status, context, decision, consequences.
 - Decision: `db:push`, `db:test` and `db:types` use `--remote` (the linked project), not `--linked` or a bare `db push`. Keep `supabase/config.toml`, made with the official `supabase config convert --to toml`. Public sign-up is off through `enable_signup = false` under `[auth]`; the email provider stays on, because turning it off would also block email sign-in. Stay on CLI 3.x (`^3.4.0` in `package.json`).
 - Open risk: the `test db` reference says it runs `pg_prove` in a container and requires the local stack to be started, with no stated exception for `--remote`. Not tried against a hosted project. If it needs Docker, the owner must choose another way to run pgTAP before T-008 (for example a CI runner that has Docker), recorded as a new decision.
 - Consequences: the three scripts have not been run against a project.
+
+## D-034 Foundation migration: gaps and conflicts resolved the safer way (Accepted by default, 2026-12-01)
+- Context: T-007 and T-008. The documents were silent or disagreed on the points below.
+- Decision:
+  - `anon` gets no privilege on any table or view, so its reads fail with "permission denied" (TC-A-03 had said zero rows). Active-staff checks give zero rows to deactivated people and to signed-in non-staff.
+  - All privileges are revoked from `public`, `anon` and `authenticated` before `select` is granted, which covers more than the four named write privileges. The `audit_log` identity sequence is revoked from them too.
+  - `audit_log` also gets a `before truncate` trigger, because a row trigger does not fire for `TRUNCATE`. `service_role` loses `insert`, `update`, `delete` and `truncate` on `audit_log`.
+  - `write_audit` and `forbid_update_delete` are also revoked from `service_role`. `write_audit` parameters are `p_actor`, `p_action`, `p_entity`, `p_entity_id`, `p_details`, following the `p_` rule.
+  - `current_staff_id()` and `current_staff_role()` return null, and `is_active_staff()` false, for anyone who is not active staff.
+  - `v_staff_names` also has `security_barrier`.
+  - `staff_profiles.full_name` length is counted after trimming. The foreign key to `auth.users` has no cascade, so an account with a profile cannot be deleted. `audit_log.actor_id` has no foreign key. `app_settings.updated_at` is not null with a default; `updated_by` may be null.
+  - Only the `user_role` type is created now; other types come with their tables. No extension is created (`gen_random_uuid()` is built in). The migration inserts no settings row (T-009 seeds it).
+  - pgTAP files for the database go in `supabase/tests/database/`, with the module prefix in the name. Each starts by setting the role to `postgres`.
+- Left as documented, for the owner to consider: no check on `round_slots.label` or `app_settings.home_name`, no upper limit on the minute values, and no check on audit action codes.

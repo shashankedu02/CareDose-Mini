@@ -111,7 +111,7 @@ The "API" is: (a) read-only table and view queries through PostgREST, (b) databa
 | `complete_notification(p_id, p_status, p_error)` | Set `sent` (with `sent_at`), `failed` or `no_subscription` |
 | `dispatch_notifications()` | `pg_net` POST (no ids) to `send-push` with the shared secret from Vault |
 | `create_staff_profile(p_user_id, p_full_name, p_role, p_actor)` | Service-role only (`EXECUTE` granted to `service_role`): insert the profile row and audit `staff.created` in one transaction |
-| `write_audit(actor, action, entity, entity_id, details)` | Insert into `audit_log` |
+| `write_audit(p_actor, p_action, p_entity, p_entity_id, p_details)` | Insert into `audit_log` |
 | `forbid_update_delete()` | Trigger function for append-only tables |
 
 ## 5. Edge Functions

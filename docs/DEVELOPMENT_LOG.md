@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-007: written, not yet run)
+
+- Changed: `supabase/migrations/20261201123136_foundation.sql` (`user_role`, four tables, helpers, `write_audit`, append-only triggers, grants, RLS, `v_staff_names`).
+- Checks: reviewed as text twice, plus a text-only script (object order, references, RLS, search paths). No SQL parser or database was used. db:test not run. No Supabase command was run.
+- Decisions: D-034.
+- Open: apply to the dev project (owner) and run the tests.
+
 ## 2026-12-01 (agent rules)
 
 - Changed: `CLAUDE.md` and `/verify` now use `npm run db:test`; added the stop-and-ask and owner-only linking rules; `.claude/settings.json` gained deny rules (Bash and PowerShell) for `db push`, `link`, `login`, `db reset`, `db remote commit`, `functions deploy`, `secrets set` and `projects delete`, allows `npm run db:test`, and no longer allows the old local-stack commands.

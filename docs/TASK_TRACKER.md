@@ -11,7 +11,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | in_progress | |
 | T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus the hosted free Supabase dev project (D-032) | T-004, T-005 | todo | |
 | T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
-| T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | todo | |
+| T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | in_progress | |
 | T-008 | M02 | pgTAP: RLS per role including reads of every table and view that exists so far, executable-function lists per role, anon and inactive denied, client writes denied, append-only (TC-A-03, TC-A-06, TC-A-07). Every later migration task re-runs TC-A-06 and TC-A-07 for the tables, views and functions it adds | T-007 | todo | |
 | T-009 | M02 | Seed: three demo staff (one per role), default settings, three slots | T-007 | todo | |
 | T-010 | M09 | Shell: router, providers, layout, role-aware navigation, "Not allowed", offline banner, DEMO banner, `mapRpcError`, `en.ts`, time formatter, clock-warning component with an injectable server time (TC-S-06 unit part) | T-003 | done | 2026-12-01 |
@@ -44,6 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
+- T-007: **written, not yet run.** The migration has been reviewed as text only. It was written before its dependency T-004 is done, at the owner's request. It must not be marked done until it has been applied to the dev project and the tests pass.
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
 - T-005: plugin, manifest, icons and the `src/sw.ts` skeleton are built and checked locally. **Installs on Android: todo** (owner to test on a phone over HTTPS; TC-F-02). The task stays `in_progress` until then.
 - T-004: `config.toml`, the trivial pgTAP file and `db:push`, `db:test`, `db:types` are in place. **Pending:** the owner creates and links the dev project (ENVIRONMENT_SETUP section 3), then the pgTAP test must pass. It may need Docker (D-033). `db:types` is useful once there is a schema.
