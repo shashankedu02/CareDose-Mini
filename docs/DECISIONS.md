@@ -128,6 +128,7 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: second audit finding 22. `send-push` claims, sends, completes and updates subscription rows.
 - Decision: allowed, with `service_role` granted `EXECUTE` on `claim_notifications` and `complete_notification` only; `admin-create-staff` also needs `create_staff_profile`.
 - Consequences: grants tested with that role (TC-A-07).
+- Amended by D-037: `service_role` has no direct table privileges. `send-push` reads and disables subscriptions through two service-only functions, and has `EXECUTE` on those as well.
 
 ## D-029 Toolchain versions and supporting packages (Accepted, 2026-12-01)
 - Context: Milestone 0 setup. TypeScript 7.0.2 and ESLint 10 were current. `typescript-eslint` 8.74.0 supports TypeScript below 6.1.0 only. `eslint-plugin-jsx-a11y` 6.10.2 declares ESLint up to 9, and npm marks ESLint 9 as no longer supported. Neither conflict comes from Node 26.
@@ -150,12 +151,14 @@ Entry format: ID, date, status, context, decision, consequences.
 - Decision: development and tests use a free hosted Supabase project (the dev project). The demo and production use a separate second free project. The repository is linked only to the dev project, so a database reset during testing does not reach demo data. This amends D-010, which planned one hosted environment.
 - Downsides: pgTAP tests and migrations run against a hosted database, which needs a network connection and keeps whatever a bad migration or test leaves behind. Free projects pause after a week of inactivity. The separation protects the demo only while the repository stays linked to the dev project. Supabase's documentation says the CLI's `test db` command, which `npm run db:test` calls, runs `pg_prove` in a container and does not say that a hosted target avoids this, so database tests may not run on this PC at all (not yet tried).
 - Consequences: setup steps are in ENVIRONMENT_SETUP. A way to run pgTAP must be proven before T-008.
+- Amended by D-035: tests no longer run against any hosted database. The hosted dev project is for the app only.
 
 ## D-033 Supabase CLI 3: `--remote` scripts and a TOML config (Accepted by default, 2026-12-01)
 - Context: T-004. CLI 3.4.0 acts on a local database unless `--remote` is passed, deprecates `--linked` (removal planned in v4), and `supabase init` writes `config.jsonc`.
 - Decision: `db:push`, `db:test` and `db:types` use `--remote` (the linked project), not `--linked` or a bare `db push`. Keep `supabase/config.toml`, made with the official `supabase config convert --to toml`. Public sign-up is off through `enable_signup = false` under `[auth]`; the email provider stays on, because turning it off would also block email sign-in. Stay on CLI 3.x (`^3.4.0` in `package.json`).
 - Open risk: the `test db` reference says it runs `pg_prove` in a container and requires the local stack to be started, with no stated exception for `--remote`. Not tried against a hosted project. If it needs Docker, the owner must choose another way to run pgTAP before T-008 (for example a CI runner that has Docker), recorded as a new decision.
 - Consequences: the three scripts have not been run against a project.
+- Amended by D-035: `db:test` no longer uses `--remote`; the open risk above is answered by running the tests in GitHub Actions. `db:push` and `db:types` keep `--remote`.
 
 ## D-034 Foundation migration: gaps and conflicts resolved the safer way (Accepted by default, 2026-12-01)
 - Context: T-007 and T-008. The documents were silent or disagreed on the points below.
@@ -170,3 +173,19 @@ Entry format: ID, date, status, context, decision, consequences.
   - Only the `user_role` type is created now; other types come with their tables. No extension is created (`gen_random_uuid()` is built in). The migration inserts no settings row (T-009 seeds it).
   - pgTAP files for the database go in `supabase/tests/database/`, with the module prefix in the name. Each starts by setting the role to `postgres`.
 - Left as documented, for the owner to consider: no check on `round_slots.label` or `app_settings.home_name`, no upper limit on the minute values, and no check on audit action codes.
+
+## D-035 Database tests run in GitHub Actions on a temporary local stack (Accepted by default, 2026-12-01)
+- Context: this PC has no Docker, and `supabase test db` runs `pg_prove` in a container, also for a remote database (read from the CLI 3.4.0 code, not tried).
+- Decision: database tests run in GitHub Actions against a temporary local Supabase stack that is started, tested and removed in one job. No test runs against the hosted dev project, which is for the app only. This includes the two-session integration tests when they are written. `db:test` is `supabase test db` without `--remote`, so it works only where Docker exists, such as CI. The owner still links the dev project, now needed only for the app and for the owner's `db:push` and `db:types`.
+- Consequences: database tests run only after the owner pushes to GitHub, so a migration is verified by CI and not on this PC. Playwright does not run in CI yet. `.github/` is a new top-level folder.
+
+## D-036 The late-entry window starts at the dose's own `missed_at` (Accepted by default, 2026-12-01)
+- Context: migration review. Counted from `scheduled_at`, a short limit could close before a dose became Missed, so no late entry was ever possible.
+- Decision: a supervisor may record a Missed dose late until `late_entry_limit_hours` after that dose's stored `missed_at`. The limit is still read when the entry is made. No extra table check on the settings.
+- Consequences: every Missed dose has a late-entry window, whatever the settings were when it was generated.
+
+## D-037 `service_role` has no direct table privileges (Accepted by default, 2026-12-01)
+- Context: migration review. Default grants to `service_role` differ with a project's age.
+- Decision: `service_role` gets no table or sequence privileges. It gets `EXECUTE` only on `claim_notifications`, `complete_notification`, `create_staff_profile` and two service-only functions to be written in the notification migration: one lists a recipient's active push subscriptions, one disables a subscription by endpoint. `admin-create-staff` checks the caller by reading `staff_profiles` with the caller's own login. Each migration revokes everything from `service_role` on the objects it creates, so every project behaves the same.
+- Proposed names (the request did not name them; the owner may rename before T-023): `list_push_subscriptions(p_staff_id)` and `disable_push_subscription(p_endpoint)`.
+- Consequences: amends D-028 and the part of D-034 about `service_role`. Nothing yet lets `send-push` set `push_subscriptions.last_success_at`; T-023 must decide whether `complete_notification` sets it or the column goes.

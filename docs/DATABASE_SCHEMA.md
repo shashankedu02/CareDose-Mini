@@ -34,7 +34,7 @@ Conventions: `snake_case`; plural table names; `id uuid primary key default gen_
 | `notify_before_minutes` | int NN default 10 | caregiver reminder lead time |
 | `overdue_after_minutes` | int NN default 30 | |
 | `missed_after_minutes` | int NN default 120 | `check (missed_after_minutes > overdue_after_minutes)`; every minute value `check (>= 1)`, so a demo can use short thresholds |
-| `late_entry_limit_hours` | int NN default 12 | supervisor late entry window after the time; `check (between 1 and 72)`; read from the settings at the moment of the entry, not stored per event |
+| `late_entry_limit_hours` | int NN default 12 | supervisor late entry window, counted from the dose's own stored `missed_at` (D-036); `check (between 1 and 72)`; read from the settings at the moment of the entry, not stored per event |
 | `event_horizon_hours` | int NN default 48 | how far ahead events are generated; `check (between 24 and 96)` |
 | `updated_at`, `updated_by` | timestamptz, uuid | FK `staff_profiles` |
 
@@ -214,7 +214,7 @@ Action codes: `staff.created`, `staff.updated`, `resident.created`, `resident.up
 
 ## 4. Append-only enforcement
 
-Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. `audit_log` also has a `before truncate` trigger, and `service_role` has no `insert`, `update`, `delete` or `truncate` on it (D-034). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
+Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. `audit_log` also has a `before truncate` trigger (D-034), and `service_role` has no privilege on it, as on every table (D-037). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
 
 ## 5. Behaviour in the database
 
@@ -255,7 +255,7 @@ A void returns the event to what time says (and Missed stays Missed once stamped
 |---|---|---|---|
 | scheduled | no | no | `DOSE_NOT_YET_DUE` |
 | due, overdue | yes (`record_dose`) | yes (`record_dose`) | |
-| missed, within `late_entry_limit_hours` | no | yes (`record_dose`), reason required | `LATE_ENTRY_NOT_ALLOWED` |
+| missed, no later than the event's `missed_at` + `late_entry_limit_hours` | no | yes (`record_dose`), reason required | `LATE_ENTRY_NOT_ALLOWED` |
 | missed, after the limit | no | no | `LATE_ENTRY_NOT_ALLOWED` |
 | recorded | no | correction or void only | `DOSE_ALREADY_RECORDED` |
 | chain exists but head is a void | no | `correct_dose_record` supersedes the void (any time, reason required) | `RECORD_VOIDED` for `record_dose` |
@@ -342,7 +342,7 @@ The screens take the id they must send as `p_expected_head_id` from `head_record
 
 Inactive staff see nothing. `anon` sees nothing. No role has insert, update or delete on any table or view; views grant `select` only. Other people's names reach the screens only through `v_staff_names`.
 
-**Helpers and grants.** `current_staff_id()`, `current_staff_role()` and `is_active_staff()` are `security definer` with `set search_path = ''` (this also prevents RLS recursion on `staff_profiles`). For anyone who is not active staff the first two return null and the third false; `v_staff_names` also has `security_barrier` (D-034). They and `dose_effective_state` must have `EXECUTE` granted to `authenticated`, because RLS policies and invoker views run them as the caller; without that grant every read fails with "permission denied for function". Internal functions (`m05_*`, jobs, `plan_notifications`, `claim_notifications`, `complete_notification`, `create_staff_profile`, `write_audit`, `forbid_update_delete`) have `EXECUTE` revoked from `public`, `anon` and `authenticated`. The three that Edge Functions call (`claim_notifications`, `complete_notification`, `create_staff_profile`) are then granted `EXECUTE` to `service_role` only. A pgTAP test reads every table and view as each role and lists executable functions per role (TC-A-03, TC-A-07).
+**Helpers and grants.** `current_staff_id()`, `current_staff_role()` and `is_active_staff()` are `security definer` with `set search_path = ''` (this also prevents RLS recursion on `staff_profiles`). For anyone who is not active staff the first two return null and the third false; `v_staff_names` also has `security_barrier` (D-034). They and `dose_effective_state` must have `EXECUTE` granted to `authenticated`, because RLS policies and invoker views run them as the caller; without that grant every read fails with "permission denied for function". Internal functions (`m05_*`, jobs, `plan_notifications`, `claim_notifications`, `complete_notification`, `create_staff_profile`, `list_push_subscriptions`, `disable_push_subscription`, `write_audit`, `forbid_update_delete`) have `EXECUTE` revoked from `public`, `anon` and `authenticated`. The five that Edge Functions call (`claim_notifications`, `complete_notification`, `create_staff_profile`, `list_push_subscriptions`, `disable_push_subscription`) are then granted `EXECUTE` to `service_role` only. `service_role` has no privilege on any table, view or sequence and no other function: every migration revokes them on the objects it creates, so projects behave the same whatever their default grants (D-037). A pgTAP test reads every table and view as each role and lists executable functions per role (TC-A-03, TC-A-07).
 
 ## 8. Retention
 

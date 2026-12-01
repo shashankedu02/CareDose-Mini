@@ -6,12 +6,12 @@ Free plans only: Supabase (database, Auth, Edge Functions) and Cloudflare Pages 
 
 | Environment | App | Database | Purpose |
 |---|---|---|---|
-| Development | `npm run dev` | Hosted dev project (the only linked project) | Development and tests |
+| Development | `npm run dev` | Hosted dev project (the only linked project) | The app during development; no tests run against it (D-035) |
 | Hosted demo | Cloudflare Pages (production branch) | Separate hosted demo project, never linked | MedCypher demo and the state round; synthetic data, `is_demo = true` |
 
 ## 2. One-time hosted setup
 
-The commands that change the hosted project are run by the owner, not by an AI agent (see `.claude/settings.json`). Name the demo project with `--remote=<demo-ref>` and **do not link it**, so that no `db:*` script can reach it. The `--remote=<demo-ref>` commands below follow the CLI 3 documentation and have not been tried.
+The commands that change the hosted project are run by the owner, not by an AI agent (see `.claude/settings.json`). Database tests run in GitHub Actions on a temporary local stack. Name the demo project with `--remote=<demo-ref>` and **do not link it**, so that no `db:*` script can reach it. The `--remote=<demo-ref>` commands below follow the CLI 3 documentation and have not been tried.
 
 1. **Demo Supabase project:** the second free project (ENVIRONMENT_SETUP section 3). In Auth settings disable public sign-ups and keep email and password.
 2. **Migrate:** `npx supabase db push --remote=<demo-ref>`. At the confirmation prompt, check which project it names before agreeing. Verify tables, RLS, functions and cron jobs exist (`select * from cron.job`).
@@ -24,9 +24,9 @@ The commands that change the hosted project are run by the owner, not by an AI a
 
 ## 3. Release routine
 
-1. All checks green locally (`npm run check`, `npm run db:test`, `npm run test:e2e`).
+1. All checks green: `npm run check` and `npm run test:e2e` locally, and both CI jobs on GitHub (D-035).
 2. Merge to the production branch; Cloudflare builds and publishes.
-3. If migrations changed: apply and test them on the dev project first; then the owner runs `npx supabase db push --remote=<demo-ref>`, then merges. Migrations are forward-only; never edit an applied one.
+3. If migrations changed: the CI database job must pass first; then the owner applies them to the dev project (`npm run db:push`) for the app, and to the demo project with `npx supabase db push --remote=<demo-ref>`, then merges. Migrations are forward-only; never edit an applied one.
 4. If Edge Functions changed: redeploy them.
 5. Open the live app, sign in, run the smoke test in section 4.
 6. Add an entry to CHANGELOG and DEVELOPMENT_LOG.

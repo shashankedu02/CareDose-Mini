@@ -84,7 +84,9 @@ sequenceDiagram
   C->>DB: dispatch_notifications()
   DB->>EF: pg_net POST + secret (no ids)
   EF->>DB: claim_notifications(50): status sending, lease, attempts+1
+  EF->>DB: list_push_subscriptions(recipient)
   EF->>P: encrypted Web Push {title, body, url, tag}
+  EF->>DB: disable_push_subscription(endpoint) if the push service says it is gone
   P->>D: show notification (same tag replaces)
   EF->>DB: complete_notification: sent / failed / no_subscription
   D->>D: tap opens url /today?date=YYYY-MM-DD&slot=HH:MM

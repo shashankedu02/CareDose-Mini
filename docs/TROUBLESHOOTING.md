@@ -6,8 +6,9 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `db:push`, `db:test` or `db:types` says it cannot find the project ref | The repository is not linked | Run `npx supabase login`, then link the dev project (ENVIRONMENT_SETUP section 3) |
-| `db:test` mentions Docker | The CLI's `test db` command runs `pg_prove` in a container | A known risk on this PC (D-033). Record the exact message; do not mark database tests as passed |
+| `db:push` or `db:types` says it cannot find the project ref | The repository is not linked | Run `npx supabase login`, then link the dev project (ENVIRONMENT_SETUP section 3) |
+| `db:test` fails on your PC, mentioning Docker or a local database | It needs a local Supabase stack | Expected on a PC without Docker. Push and read the CI `database` job (D-035). Never point it at a hosted project |
+| The CI `database` job fails | A migration, a test or the stack itself | Open the job log: a failure in `supabase start` is usually a migration error; a failure in `supabase test db` names the test file and check. Do not mark database tasks done |
 | `npm install` fails on peer dependencies | A plugin does not yet support the installed Vite major | Install a Vite version listed in the plugin's peer range and record it in DECISIONS |
 | Types out of date | Schema changed | `npm run db:types`; commit the result |
 | Playwright cannot find a browser | Browsers not installed | `npx playwright install --with-deps chromium` |

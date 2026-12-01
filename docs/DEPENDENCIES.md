@@ -9,9 +9,9 @@ Versions are not pinned in this file. Install the current stable release at setu
 | Node.js (current LTS) and npm | Build and scripts | |
 | Git | Version control | |
 | Supabase CLI 3.x | Migrations, database tests, types | Dev dependency; run with `npx supabase`, nothing installed globally |
-| Supabase account (free) | Hosted database, Auth, Edge Functions | Two free projects: one for development, one for demo and production (D-032). No local Docker stack |
+| Supabase account (free) | Hosted database, Auth, Edge Functions | Two free projects: one for development of the app, one for demo and production (D-032). No Docker needed on this PC |
 | Cloudflare account (free) | Pages hosting | |
-| GitHub account | Remote repository | |
+| GitHub account | Remote repository and GitHub Actions | Database tests run there (D-035) |
 | Android phone with Chrome | Push and install testing | |
 | iPhone, iOS 16.4 or later | Push testing for Home Screen apps | Optional but recommended |
 | Claude Code, VS Code | AI-assisted development | |

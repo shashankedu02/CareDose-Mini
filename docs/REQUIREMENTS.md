@@ -46,7 +46,7 @@ IDs are stable. Reference them in code comments, tests and the tracker. Priority
 | FR-16 | A dose event takes exactly one original record. A second attempt, a double tap or a retry on a weak connection never creates a second record | M |
 | FR-17 | Each record stores who recorded it, server time, reported time and the quantity given (equal to the prescribed quantity unless the person changes it, then a reason is required) | M |
 | FR-18 | Recording is blocked before the 60-minute early window opens | M |
-| FR-19 | After Missed, only a supervisor can add a late entry, with a reason, within the late-entry limit | M |
+| FR-19 | After Missed, only a supervisor can add a late entry, with a reason, until the late-entry limit has passed since that dose became due to be Missed (its stored `missed_at`) | M |
 | FR-20 | Supervisor can correct or void a record with a reason; a second supervisor's stale screen is refused; after a void the supervisor can re-enter the dose; the original stays visible and the history shows the chain | M |
 | FR-21 | The record screen states: "You are confirming what you did. CareDose cannot check that the medicine was taken." | M |
 

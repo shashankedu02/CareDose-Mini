@@ -1,6 +1,6 @@
 # Test cases
 
-Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT = integration (Vitest against the hosted dev project). Status column is updated as tests are written and pass (use: todo, written, passing).
+Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT = integration (Vitest against a local Supabase stack in CI). Status column is updated as tests are written and pass (use: todo, written, passing).
 
 ## 1. Foundation and access
 
@@ -15,7 +15,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-A-04 | FR-03, FR-04 | Admin creates a caregiver; first sign-in | Temporary password shown once; password change forced | E2E | todo |
 | TC-A-05 | FR-13, FR-31 | Admin sets missed <= overdue; admin edits a slot | Validation error; valid change saved and audited | DB, E2E | todo |
 | TC-A-06 | NFR-06 | As authenticated, attempt insert, update, delete on each table **and every view** (including `v_staff_names`) | Permission denied on all; views grant `select` only | DB | written |
-| TC-A-07 | AC-M02-3 | List `EXECUTE` privileges per role; read every table and view as caregiver, supervisor and admin; call `claim_notifications`, `complete_notification` and `create_staff_profile` as `service_role` | Helpers and `dose_effective_state` executable by `authenticated`; internal functions not; the three Edge Function functions executable by `service_role` only; every permitted read works, none fails with "permission denied for function" | DB | written |
+| TC-A-07 | AC-M02-3 | List `EXECUTE` privileges per role; read every table and view as caregiver, supervisor and admin; call the five Edge Function functions as `service_role` once they exist | Helpers and `dose_effective_state` executable by `authenticated`; internal functions not; `claim_notifications`, `complete_notification`, `create_staff_profile`, `list_push_subscriptions` and `disable_push_subscription` executable by `service_role` only, which has no other privilege; every permitted read works, none fails with "permission denied for function" | DB | written |
 | TC-A-08 | FR-03 | Deactivate a staff member who is signed in | All reads return nothing, all writes give `FORBIDDEN`, no new notification rows are claimed for them | DB | todo |
 | TC-A-09 | FR-31 | Create a slot; deactivate a slot used by an active prescription; change a slot time | Created; `SLOT_IN_USE`; today's events untouched and later unrecorded events regenerated at the new time | DB | todo |
 | TC-A-10 | FR-03 | `admin-create-staff` with a taken email; with `create_staff_profile` forced to fail | `EMAIL_EXISTS`; no orphan auth user is left and a retry succeeds | INT | todo |
@@ -64,7 +64,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-D-05 | FR-16 | Record the same dose twice with different keys | Second gives `DOSE_ALREADY_RECORDED` with the saved record id (database part, task T-017); the screen shows the saved record (task T-020) | DB, E2E | todo |
 | TC-D-06 | FR-16 | Two parallel `record_dose` calls | Exactly one record; the other gets `DOSE_ALREADY_RECORDED` | INT | todo |
 | TC-D-07 | NFR-07 | Retry with the same key and data; same key different data | First result with `replayed: true`; `IDEMPOTENCY_CONFLICT` | DB | todo |
-| TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry within and after the limit | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed`; after limit refused | DB | todo |
+| TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry just before and just after `missed_at` + the limit, including a dose whose stored `missed_at` is later than the limit counted from `scheduled_at` | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed` up to `missed_at` + the limit; after that refused | DB | todo |
 | TC-D-09 | FR-20 | Correct then void a record | New rows appended; original unchanged; head moves; event state recomputed after void | DB | todo |
 | TC-D-10 | NFR-06 | Update or delete a `dose_records` row as superuser through SQL | `APPEND_ONLY` | DB | todo |
 | TC-D-11 | FR-21 | Open the record sheet | Required sentence visible | E2E | todo |
@@ -100,7 +100,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-S-04 | NFR-04 | Check times near midnight and across the UTC day | Asia/Kolkata, 12-hour | UT | passing |
 | TC-S-05 | NFR-12 | Install on Android; follow iPhone steps | Installs; steps are clear | MAN | todo |
 | TC-S-06 | NFR-04 | Phone clock 10 minutes wrong; call `get_server_time` at session start | A clock warning is shown | UT, E2E | written |
-| TC-X-01 | AC-M10-1 | Apply the migrations and seed to the dev project | Demo staff, residents, slots, prescriptions loaded and marked DEMO | DB | todo |
+| TC-X-01 | AC-M10-1 | Apply the migrations and seed to the CI local stack | Demo staff, residents, slots, prescriptions loaded and marked DEMO | DB | todo |
 | TC-X-02 | AC-M10-2 | Run the demo script (section 4) on a phone | Every step works | MAN, E2E | todo |
 | TC-X-03 | AC-M10-3 | Run the pre-demo checklist in DEPLOYMENT | All items pass | MAN | todo |
 | TC-X-04 | NFR-08 | Search the repository and build for secrets and real personal data | None | UT, MAN | todo |

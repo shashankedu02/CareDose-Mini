@@ -77,7 +77,7 @@ Exact table, column, enum and function names come from DATABASE_SCHEMA and API_D
 - PostgREST is **read only** (RLS filtered; views are `security_invoker`, except owner-run `v_staff_names`, and every view is `select`-only). Every write is an RPC.
 - Feature folders under `src/features/<module>/` own their screens, hooks and schemas. A feature never imports another feature's internals; share through `src/shared/`.
 - A module never writes another module's tables except through the contracts in [docs/MODULE_BREAKDOWN.md](docs/MODULE_BREAKDOWN.md).
-- Edge Functions stay thin: authenticate, re-check role, call one RPC or one outside service. The documented exceptions are `admin-create-staff` (Auth admin API, then `create_staff_profile`, with compensation) and `send-push` (claim, send, complete, mark dead subscriptions; D-028).
+- Edge Functions stay thin: authenticate, re-check role, call one RPC or one outside service. The documented exceptions are `admin-create-staff` (Auth admin API, then `create_staff_profile`, with compensation) and `send-push` (claim, list subscriptions, send, complete, disable dead ones; D-028, D-037). `service_role` has no table privileges: Edge Functions use service-only functions (D-037).
 - Only M05 writes `dose_events` (through `m05_*` functions); functions that change who has events take the shared advisory lock (see docs/DATABASE_SCHEMA.md 5.3).
 - Round screens (`src/features/doses/` list and action sheet) stay light and fast: no animation libraries, no images.
 
@@ -96,18 +96,18 @@ Exact table, column, enum and function names come from DATABASE_SCHEMA and API_D
 npm run lint
 npm run typecheck
 npm run test          # Vitest
-npm run db:test       # pgTAP, on the linked dev project only
+npm run db:test       # pgTAP, local stack only: needs Docker (runs in GitHub Actions)
 npm run test:e2e      # Playwright, only when a screen changed
 ```
 
-The database is a hosted project; there is no local stack (D-032, D-033). `npm run db:test` runs against the linked dev project only. `npm run db:push` applies migrations to the linked project and is run by the owner. `npm run db:types` regenerates the database types from the linked project. Test files must run inside `begin;` and `rollback;`.
+Database tests run in GitHub Actions against a temporary local Supabase stack; no test runs against a hosted project (D-035). `npm run db:test` works only where Docker exists, so on a PC without Docker say it could not run here and report the CI result only if you have seen it. The hosted dev project is for the app only. `npm run db:push` applies migrations to the linked project and is run by the owner. `npm run db:types` regenerates the database types from the linked project. Test files must run inside `begin;` and `rollback;`.
 
-If a check cannot run (for example no project is linked), say so. Never claim a check passed unless you ran it.
+If a check cannot run (for example there is no Docker), say so. Never claim a check passed unless you ran it.
 
 ## 8. Git, database and attribution rules
 
 - **Stop and ask the owner before any command that changes a hosted project** (push, deploy, set secrets, reset). Approval covers that one command only; the deny rules in `.claude/settings.json` still apply.
-- **Linking is always done by the owner.** An agent never runs `login` or `link`, links only ever the dev project in this repository, and runs `db:test` or `db:types` only after the owner has linked it.
+- **Linking is always done by the owner.** It is needed only for the app and for the owner's `db:push`. An agent never runs `login` or `link`, links only ever the dev project in this repository, and runs `db:types` only after the owner has linked it. Database tests need no link (D-035).
 
 - Commit only when the owner asks. Never push, force-push, rebase published history or change remotes without explicit permission.
 - Commits are authored by the owner. **Do not add** `Co-Authored-By`, `Generated with`, `Claude-Session` or any similar trailer or footer to commits, pull requests, files or docs. Do not list Claude or any AI tool as author, contributor or maintainer anywhere (README, package.json, LICENSE, CHANGELOG). `.claude/settings.json` blanks the attribution for this reason.

@@ -7,7 +7,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-001 | M01 | Copy docs to a no-space path, `git init`, set Git identity, first commit by the owner | none | done | 2026-12-01 |
 | T-002 | M01 | Vite + React + TypeScript project, Tailwind, ESLint, Prettier, `.editorconfig` check | T-001 | done | 2026-12-01 |
 | T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | done | 2026-12-01 |
-| T-004 | M01 | `supabase init`, `config.toml`, `db:*` scripts, hosted dev project linked, trivial pgTAP test passes | T-001 | in_progress | |
+| T-004 | M01 | `supabase init`, `config.toml`, `db:*` scripts, trivial pgTAP test passes in CI, hosted dev project linked for the app | T-001 | in_progress | |
 | T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | in_progress | |
 | T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus the hosted free Supabase dev project (D-032) | T-004, T-005 | todo | |
 | T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
@@ -27,14 +27,14 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-020 | M06 | Record sheet SC-03 with required sentence, allergy and instruction notes, stopped notice, idempotency key, disabled while pending, "already recorded" display (TC-D-11, TC-D-05 screen part, TC-V-01, TC-V-06, TC-V-09 sheet part) | T-017, T-019 | todo | |
 | T-021 | M05 | `advance_dose_states` with row locks, cron `tick_minute` (state part), audit rows (TC-E-04, TC-E-05, TC-E-09) | T-017 | todo | |
 | T-022 | M05 | Integration: event hooks for resident deactivation and reactivation, prescription stop and replace (cancel rules, chain no-double-prompt, pending stop) and the generator-versus-stop and deactivate race tests (TC-R-04, TC-P-04, TC-P-06, TC-P-08 to TC-P-10, TC-E-06 stop and deactivate part, TC-E-11) | T-012, T-014, T-016, T-017 | todo | |
-| T-023 | M08 | Migration: `push_subscriptions`, `notification_log`, `save/remove_push_subscription`, `plan_notifications` with bounded windows, `claim_notifications`, `complete_notification` + pgTAP (TC-N-04, TC-N-05, TC-N-08 to TC-N-10, TC-N-12) | T-021 | todo | |
+| T-023 | M08 | Migration: `push_subscriptions`, `notification_log`, `save/remove_push_subscription`, `plan_notifications` with bounded windows, `claim_notifications`, `complete_notification`, service-only `list_push_subscriptions` and `disable_push_subscription` (D-037) + pgTAP (TC-N-04, TC-N-05, TC-N-08 to TC-N-10, TC-N-12) | T-021 | todo | |
 | T-024 | M08 | Edge Function `send-push`, `dispatch_notifications`, cron `retry_push` and `retention`, dead-subscription handling (TC-N-06, TC-N-11) | T-006, T-023 | todo | |
 | T-025 | M08 | Service worker push handlers, SC-08 enable and disable, tap-through with date and slot (TC-N-01, TC-N-07) | T-005, T-024 | todo | |
 | T-026 | M08 | Real-phone test of reminder, overdue, missed alerts (TC-N-02, TC-N-03) | T-025, T-036 | todo | |
 | T-027 | M06 | `correct_dose_record`, `void_dose_record`, expected-head check, re-entry after a void, late entry rules + pgTAP (TC-D-08, TC-D-09, TC-D-12, TC-D-13, TC-D-16) | T-017 | todo | |
 | T-028 | M07 | Views `v_handover`, `v_dose_history`, `v_dose_record_chain`; Handover SC-07 and history in SC-05 (TC-V-02, TC-V-03, TC-D-15 `was_missed` part) | T-019, T-027 | todo | |
 | T-029 | M07 | Correction, void and re-entry UI for supervisors; chain display; open the record sheet from Handover | T-020, T-027, T-028 | todo | |
-| T-030 | M02 | `admin-create-staff` (with compensation), `create_staff_profile`, `set_staff_active`, `complete_password_change`, staff screen SC-09 (TC-A-04, TC-A-08, TC-A-10) | T-011, T-023 | todo | |
+| T-030 | M02 | `admin-create-staff` (with compensation; checks the caller with the caller's own login, D-037), `create_staff_profile`, `set_staff_active`, `complete_password_change`, staff screen SC-09 (TC-A-04, TC-A-08, TC-A-10) | T-011, T-023 | todo | |
 | T-031 | M02 | `update_settings` (in-place times), `create_round_slot`, `update_round_slot` and their effect on events, SC-10 (TC-A-05, TC-A-09, TC-E-06 slot part, TC-E-07, TC-E-08, TC-E-10) | T-011, T-016, T-017, T-021 | todo | |
 | T-032 | M09 | Accessibility pass, 360 px layout, install help, update prompt (TC-S-01 to TC-S-05, TC-V-04, TC-V-05) | T-028, T-029 | todo | |
 | T-033 | M10 | Final seed (6 to 8 residents, prescriptions, demo staff), demo procedure with short thresholds and a fresh demo slot (TC-X-01) | T-022, T-026, T-029, T-030, T-031, T-032, T-037 | todo | |
@@ -48,7 +48,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 - T-007: **written, not yet run.** The migration has been reviewed as text only. It was written before its dependency T-004 is done, at the owner's request. It must not be marked done until it has been applied to the dev project and the tests pass.
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
 - T-005: plugin, manifest, icons and the `src/sw.ts` skeleton are built and checked locally. **Installs on Android: todo** (owner to test on a phone over HTTPS; TC-F-02). The task stays `in_progress` until then.
-- T-004: `config.toml`, the trivial pgTAP file and `db:push`, `db:test`, `db:types` are in place. **Pending:** the owner creates and links the dev project (ENVIRONMENT_SETUP section 3), then the pgTAP test must pass. It may need Docker (D-033). `db:types` is useful once there is a schema.
+- T-004: `config.toml`, the trivial pgTAP file and the `db:*` scripts are in place. **Pending:** a green CI `database` job (D-035), and the owner creating and linking the dev project for the app (ENVIRONMENT_SETUP section 3).
 - T-036 comes before T-006 because the push spike and the real-phone test need a phone to reach both the app and the backend over HTTPS.
 - T-022 follows T-016 because it needs events to exist; T-012 and T-014 deliberately contain no event logic.
 - If time runs short, use the cut list in IMPLEMENTATION_PLAN section 4.

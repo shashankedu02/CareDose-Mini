@@ -8,6 +8,7 @@ caredose-mini/
 ├── AGENTS.md                     # short rules for any AI agent
 ├── README.md
 ├── CHANGELOG.md
+├── .github/workflows/ci.yml      # app checks and database tests (D-035)
 ├── .claude/
 │   ├── settings.json             # shared permissions, blank attribution
 │   └── commands/                 # next-task.md, verify.md

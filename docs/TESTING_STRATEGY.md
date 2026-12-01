@@ -6,8 +6,8 @@ The database holds the rules, so most tests are database tests. Test cases and t
 
 | Level | Tool | Covers | Runs |
 |---|---|---|---|
-| Database | pgTAP via `npm run db:test` on the hosted dev project | Constraints, append-only triggers, RLS per role (allowed and denied), every function (success, each error code, role denial, idempotent replay, audit row), effective-state boundaries, generation idempotency, notification planning and dedupe | Every change to `supabase/` |
-| Concurrency | Vitest against the hosted dev project, using two Supabase clients or sessions | Two parallel `record_dose` calls give exactly one record; generator versus stop, deactivation and slot edit leaves no live event behind (TC-E-06); two supervisors on one record (TC-D-13); two workers claiming notifications (TC-N-08); job versus record (TC-E-09) | Before M06 and M08 are done and on any change to those areas |
+| Database | pgTAP via `supabase test db` on a temporary local stack in GitHub Actions | Constraints, append-only triggers, RLS per role (allowed and denied), every function (success, each error code, role denial, idempotent replay, audit row), effective-state boundaries, generation idempotency, notification planning and dedupe | Every change to `supabase/` |
+| Concurrency | Vitest against the temporary local stack in GitHub Actions, using two Supabase clients or sessions | Two parallel `record_dose` calls give exactly one record; generator versus stop, deactivation and slot edit leaves no live event behind (TC-E-06); two supervisors on one record (TC-D-13); two workers claiming notifications (TC-N-08); job versus record (TC-E-09) | Before M06 and M08 are done and on any change to those areas |
 | Unit and component | Vitest, React Testing Library, jsdom | Zod schemas, time formatter, `mapRpcError`, idempotency-key helper, components and hooks (error mapping, disabled while pending) | Every change to `src/` |
 | End to end | Playwright, Chromium with a 360 by 800 mobile viewport, `@axe-core/playwright` | The demo flow, role navigation, offline banner, accessibility of every screen | When a screen changes and before demos |
 | Wording | Vitest scan of `src/shared/i18n/en.ts` | No forbidden clinical or reassurance words | Every `npm run test` |
@@ -27,7 +27,7 @@ The database holds the rules, so most tests are database tests. Test cases and t
 
 | Gate | When | Command |
 |---|---|---|
-| Task done | Each task | `npm run check` and `npm run db:test` (plus `npm run test:e2e` if a screen changed) |
+| Task done | Each task | `npm run check` (plus `npm run test:e2e` if a screen changed) and, for database changes, a green CI database job (D-035) |
 | Milestone done | End of milestone | All of the above plus the module acceptance criteria listed in IMPLEMENTATION_PLAN |
 | Release to demo | 15 and 16 Dec | All checks, full Playwright run, manual device pass, DEPLOYMENT pre-demo checklist |
 

@@ -8,10 +8,10 @@ Cross-module rule: a module changes another module's tables only through that mo
 
 - **Objective:** a repeatable project skeleton and a proven push route, so every later module can be built and tested.
 - **Depends on:** nothing.
-- **Deliverables:** Vite + React + TypeScript project with PWA plugin; Tailwind; ESLint and Prettier; Vitest; Playwright config; Supabase CLI project (`supabase/`) for a hosted dev project; npm scripts from [CONFIGURATION.md](CONFIGURATION.md); `.env.local` from `.env.example`; generated DB types script; push spike result recorded in DECISIONS D-008.
+- **Deliverables:** Vite + React + TypeScript project with PWA plugin; Tailwind; ESLint and Prettier; Vitest; Playwright config; Supabase CLI project (`supabase/`); a CI workflow for the database tests; npm scripts from [CONFIGURATION.md](CONFIGURATION.md); `.env.local` from `.env.example`; generated DB types script; push spike result recorded in DECISIONS D-008.
 - **AC:**
   - AC-M01-1: `npm run lint`, `typecheck`, `test` run on a fresh clone and pass (TC-F-01).
-  - AC-M01-2: `supabase/config.toml` is committed, the repository is linked to the hosted dev project, and `npm run db:test` runs the trivial pgTAP test, which passes (D-032).
+  - AC-M01-2: `supabase/config.toml` is committed, and the CI database job starts a local stack, applies the migrations and passes the pgTAP tests, including the trivial one (D-035).
   - AC-M01-3: the app builds and installs as a PWA on Android Chrome (TC-F-02).
   - AC-M01-4: a test push from an Edge Function reaches an Android phone and an iPhone Home Screen app, or the fallback is chosen and recorded (TC-F-03).
 
@@ -107,7 +107,7 @@ Cross-module rule: a module changes another module's tables only through that mo
 
 - **Objective:** the right person is told at the right time, once, without names on the lock screen.
 - **Depends on:** M05, and the M01 push spike.
-- **Owns:** `push_subscriptions`, `notification_log`; functions `save_push_subscription`, `remove_push_subscription`, `plan_notifications`, `claim_notifications`, `complete_notification`, `dispatch_notifications`; Edge Function `send-push`; service worker handlers; SC-08; cron jobs `retry_push`, `retention`.
+- **Owns:** `push_subscriptions`, `notification_log`; functions `save_push_subscription`, `remove_push_subscription`, `plan_notifications`, `claim_notifications`, `complete_notification`, `dispatch_notifications`, `list_push_subscriptions`, `disable_push_subscription`; Edge Function `send-push`; service worker handlers; SC-08; cron jobs `retry_push`, `retention`.
 - **Covers:** FR-26 to FR-30.
 - **AC:**
   - AC-M08-1: a staff member can enable and disable push on their device (TC-N-01).
@@ -141,7 +141,7 @@ Cross-module rule: a module changes another module's tables only through that mo
 - **Owns:** `supabase/seed.sql` (synthetic), deployment configuration, demo script.
 - **AC:**
   - AC-M10-0: the demo procedure in TEST_CASES section 4 works: short thresholds are set first, a fresh future demo slot is created, Overdue and Missed appear within minutes, and the defaults are restored without changing started events.
-  - AC-M10-1: applying the migrations and seed to the dev project loads 6 to 8 synthetic residents, a few staff of each role, slots and prescriptions, all marked DEMO (TC-X-01).
+  - AC-M10-1: applying the migrations and seed to a fresh local stack in CI loads 6 to 8 synthetic residents, a few staff of each role, slots and prescriptions, all marked DEMO (TC-X-01).
   - AC-M10-2: the demo script in TEST_CASES section 4 runs end to end on a phone (TC-X-02).
   - AC-M10-3: the hosted app and database are live on free plans; the pre-demo checklist in DEPLOYMENT.md passes (TC-X-03).
   - AC-M10-4: no real personal data and no secrets exist in the repository (TC-X-04).

@@ -35,8 +35,8 @@ flowchart LR
 | PostgREST | Read tables and views, filtered by RLS | Any insert, update or delete |
 | Database functions (RPC) | Every write: role check, idempotency, row locks, validation, audit, in one transaction | UI formatting |
 | pg_cron | Minute job: `advance_dose_states`, `plan_notifications`, `dispatch_notifications`; every 5 min `retry_push`; every 30 min `m05_generate_events`; daily `retention` | Anything needing secrets directly |
-| Edge Function `send-push` | Claim queued notifications, encrypt and send Web Push, mark results, disable dead subscriptions (`disabled_at`) | Decide who gets what (the plan is already in `notification_log`) |
-| Edge Function `admin-create-staff` | Create an auth user with the service role, then call `create_staff_profile`; delete the auth user if that fails | Run for non-admins |
+| Edge Function `send-push` | Claim queued notifications, list subscriptions, encrypt and send Web Push, mark results, disable dead subscriptions, all through service-only functions (D-037) | Decide who gets what (the plan is already in `notification_log`) |
+| Edge Function `admin-create-staff` | Check the caller with the caller's own login; create an auth user with the service role, then call `create_staff_profile`; delete the auth user if that fails | Run for non-admins |
 | Cloudflare Pages | Serves the built PWA over HTTPS | Server code |
 
 ## 3. Layers and boundaries

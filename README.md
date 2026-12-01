@@ -47,7 +47,7 @@ npm install
 npm run dev
 ```
 
-The database is a free hosted Supabase project; no local database or Docker is used. Exact commands and prerequisites: [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md).
+The app uses a free hosted Supabase project, so no Docker is needed to run it. Database tests run in GitHub Actions. Exact commands and prerequisites: [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md).
 
 ## Team CareBridge
 
