@@ -12,6 +12,21 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (records: pull request 1 merged)
+
+- Facts, checked on GitHub by the owner and recorded as given (not checked again here):
+  - Pull request #1 (`auto/while-away`: T-011 and the T-009 and T-012 marks) was merged into `main` as a normal merge commit, `2f5641c`.
+  - CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46662243573 on `main` at `2f5641c` passed both `checks` and `database`, so `get_server_time` and its pgTAP test are verified. The T-011 and T-013 screens are still verified only against mocked responses.
+  - `feat/t-013-residents` (4 commits, tip `e8ff394` before this record) is not pushed. The owner will push it and open the pull request. It holds the offline-cache fix (D-042, D-044), which is not on `main` yet.
+- Changed: tracker (T-011 note), project status, D-047.
+- Checks: lint and Prettier only (documents only).
+- Decisions: none. D-047 records open items.
+- Open:
+  - Deferred by owner, needs SQL: caregivers can still read inactive residents at database level (the screens hide them).
+  - Deferred by owner, needs SQL: two supervisors editing the same resident can overwrite each other.
+  - Deferred by owner, needs SQL: a lost save response can create a duplicate resident.
+  - Until the T-013 branch is merged, `main` has the two offline-cache gaps of D-044.
+
 ## 2026-12-01 (T-011 cache check, T-013)
 
 - Changed (branch `feat/t-013-residents`, from `2f2520b`; nothing pushed; `main` and `auto/while-away` untouched):
