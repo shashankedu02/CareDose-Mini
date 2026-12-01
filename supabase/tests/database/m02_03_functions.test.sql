@@ -47,7 +47,8 @@ select set_eq(
             ('create_prescription'), ('stop_prescription'),
             ('dose_effective_state'), ('m05_generate_events'),
             ('m05_attach_record'), ('record_dose'),
-            ('advance_dose_states') $$,
+            ('advance_dose_states'), ('m05_cancel_events'),
+            ('m05_recompute_event') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -74,7 +75,8 @@ select set_eq(
             ('get_server_time'), ('create_prescription'),
             ('stop_prescription'), ('m05_generate_events'),
             ('m05_attach_record'), ('record_dose'),
-            ('advance_dose_states') $$,
+            ('advance_dose_states'), ('m05_cancel_events'),
+            ('m05_recompute_event') $$,
   'every function but the trigger function and dose_effective_state is security definer');
 select is_empty(
   $$ select name from pgtap_functions
