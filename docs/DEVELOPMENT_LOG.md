@@ -12,6 +12,62 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-016, T-017: unattended session, final report)
+
+**Both tasks are written, awaiting CI. No SQL has run anywhere, so all of it is unverified.**
+
+### Built
+- Branch `feat/t-016-dose-events`, from `feat/t-014-prescriptions-db` at `f1fff5d`. Nothing pushed or merged.
+- T-016 (`20261201220000_dose_events.sql`): type `dose_event_state`; table `dose_events` with RLS and grants; `dose_effective_state`; `m05_generate_events`; `create_prescription` now calls it (the rest of that function was copied by script and compared line by line); `pg_cron` job `generate_events`.
+- T-017 (`20261201230000_dose_records.sql`): types `record_outcome`, `record_entry_type`; append-only table `dose_records`; the foreign key from `dose_events.current_record_id`; `m05_attach_record`; `record_dose`.
+- Tests: new `m05_01_dose_events` (22) and `m06_01_record_dose` (26); minimum counts raised in `m02_01` and `m02_02`; function lists updated in `m02_03`, where the security definer check now also names `dose_effective_state` as the contract has it. `ci.yml` holds no counts, so it did not change.
+- Commits: `461c306` feat T-016 with tests, `9503597` docs T-016, `6bf4df8` feat T-017 with tests, then this documents commit.
+
+### Expected in CI, `database` job
+| At | Result |
+|---|---|
+| `feat/t-014-prescriptions-db` (`f1fff5d`) | `Files=11, Tests=571` |
+| after T-016 (`461c306`) | `Files=12, Tests=619` |
+| tip of `feat/t-016-dose-events` | `Files=13, Tests=671`, `Result: PASS` |
+
+### Checks run here
+- A script that counts each file's assertions against its plan (670, plus 1 in the smoke test). It reads text only; it does not parse or run SQL.
+- Both migrations and both new test files read again against the documents.
+- No TypeScript changed, so lint and typecheck were not run. No Supabase or `db:*` command was run.
+
+### Defects found in my own review (fixed before commit)
+- `m06_01`: a fixture used `current_date`, which D-027 forbids.
+- `m06_01`: `order by outcome` would have sorted the text output, not the enum, and the check would have failed. It now orders by the reason.
+- No defect was found in the two migrations on re-reading. That is not proof that they run.
+
+### Read before using this anywhere (documented build order, D-021)
+**Until T-022, nothing cancels a dose event.** Events are generated up to 48 hours ahead and stay live:
+- after a **stop**, those doses are still expected, and `record_dose` accepts them, also as Given;
+- after a **replacement**, the old prescription's events stay live **and the new one gets no event for those rounds** (chain rule), so for up to about 48 hours the old medicine and quantity are what would be prompted;
+- after a resident is **deactivated**, the same as after a stop.
+
+T-022 is blocked on D-052. I did not bring any cancelling forward. The request's "keeping events whose time already passed" is met only in that nothing is cancelled; the documents give the replacement cancel to T-022.
+
+### Open (my stop rules: not mine to decide)
+1. `m05_cancel_events(...)` and `m05_recompute_event(...)` have no documented parameters or results, so neither is written, although T-016 names the `m05_*` functions. Who sets them, and in which task: T-022, T-027, T-031?
+2. Given the gap above: should these migrations stay off any hosted project that people use until T-022, or should cancelling on stop and replace be brought forward (and D-052 answered first)? T-015 would put "stop" on a screen.
+3. `dose_records` refuses update and delete by trigger. `audit_log` also refuses `TRUNCATE`; the documents do not ask that of `dose_records`. Should it get the same trigger?
+4. D-052 asks whether staff may still record the kept doses of a stopped prescription. `record_dose` follows the documented rule (state by time only), so they can. The reviewer's answer may change it.
+5. TC-D-08 (caregiver refused after Missed; late entry before and after the limit) is listed under T-027, but that logic is in `record_dose` now and no test covers a refusal. Should it move into T-017? Also untested: `STALE_EVENT`, `RECORD_VOIDED`, `FORBIDDEN`, `NOT_FOUND`, and the quantity and reported-time limits. I added no tests beyond the listed cases, as asked.
+
+### To know
+- For TC-A-11 (T-037): `create_prescription` leaves two audit rows, and so does a late `record_dose` (D-056, D-057).
+- No test checks that the cron job exists or runs. CI only shows that the migration that schedules it applies.
+- The CI stack runs that job at :00 and :30. It commits an audit row, and one check in `m04_01` compares the whole audit log before and after the refused calls. If the job fires inside that very short moment, the check fails once; run it again.
+- No two-session test: TC-D-06 is T-018, TC-E-06 is T-022 and T-031.
+- Decisions: D-056 and D-057 (accepted by default; please review).
+
+### Next steps for the owner
+1. `feat/t-014-prescriptions-db` showed as up to date with `origin` here (not fetched, CI not checked). If it is not pushed, push it. Open its pull request into `main` and check that CI shows `Files=11, Tests=571`.
+2. Merge it.
+3. `git push -u origin feat/t-016-dose-events`, open its pull request and check for `Files=13, Tests=671`. CI runs for a pull request into `main` or a push to `main`.
+4. Do not run `npm run db:push` for this branch before CI is green and you have answered question 2.
+
 ## 2026-12-01 (T-014: written, awaiting CI)
 
 - Changed (branch `feat/t-014-prescriptions-db`, from `main` at `eea9434`): types `dose_unit` and `prescription_status`; tables `prescriptions` and `prescription_slots` with RLS and grants; `create_prescription` (with replace) and `stop_prescription`; new tests `m04_01`; catalogue minimum counts and function lists updated. No dose events, screens or packages. `ci.yml` holds no test counts, so it did not change.

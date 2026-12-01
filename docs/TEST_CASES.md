@@ -57,21 +57,21 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-E-09 | FR-14 | `advance_dose_states` runs while a record is being committed for the same event | The record is never overwritten; `dose_events_recorded_chk` never fails | INT | todo |
 | TC-E-10 | FR-13, FR-31 | Move 20:00 to 21:00 at 10:00 for later days, then save settings at 11:00 with unchanged thresholds, then with changed thresholds | Today's events and the next-day change are untouched; only the stored times of unstarted events change | DB | todo |
 | TC-E-11 | FR-11 | Reactivate a resident one minute before a slot | Events for the resident exist at once, before the next 30-minute run | DB | todo |
-| TC-D-01 | FR-15 | Record Given on a due dose with planned quantity | Record saved; event recorded | DB, E2E | todo |
-| TC-D-02 | FR-15 | Skipped and Refused without a reason; with a reason | `REASON_REQUIRED`; saved with reason | DB | todo |
-| TC-D-03 | FR-17 | Given with a different quantity, no reason; with a reason | `REASON_REQUIRED`; saved with `quantity_differs` | DB | todo |
-| TC-D-04 | FR-18 | Record 61 minutes before the time | `DOSE_NOT_YET_DUE` | DB | todo |
-| TC-D-05 | FR-16 | Record the same dose twice with different keys | Second gives `DOSE_ALREADY_RECORDED` with the saved record id (database part, task T-017); the screen shows the saved record (task T-020) | DB, E2E | todo |
+| TC-D-01 | FR-15 | Record Given on a due dose with planned quantity | Record saved; event recorded | DB, E2E | written |
+| TC-D-02 | FR-15 | Skipped and Refused without a reason; with a reason | `REASON_REQUIRED`; saved with reason | DB | written |
+| TC-D-03 | FR-17 | Given with a different quantity, no reason; with a reason | `REASON_REQUIRED`; saved with `quantity_differs` | DB | written |
+| TC-D-04 | FR-18 | Record 61 minutes before the time | `DOSE_NOT_YET_DUE` | DB | written |
+| TC-D-05 | FR-16 | Record the same dose twice with different keys | Second gives `DOSE_ALREADY_RECORDED` with the saved record id (database part, task T-017); the screen shows the saved record (task T-020) | DB, E2E | written |
 | TC-D-06 | FR-16 | Two parallel `record_dose` calls | Exactly one record; the other gets `DOSE_ALREADY_RECORDED` | INT | todo |
-| TC-D-07 | NFR-07 | Retry with the same key and data; same key different data | First result with `replayed: true`; `IDEMPOTENCY_CONFLICT` | DB | todo |
+| TC-D-07 | NFR-07 | Retry with the same key and data; same key different data | First result with `replayed: true`; `IDEMPOTENCY_CONFLICT` | DB | written |
 | TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry just before and just after `missed_at` + the limit, including a dose whose stored `missed_at` is later than the limit counted from `scheduled_at` | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed` up to `missed_at` + the limit; after that refused | DB | todo |
 | TC-D-09 | FR-20 | Correct then void a record | New rows appended; original unchanged; head moves; event state recomputed after void | DB | todo |
-| TC-D-10 | NFR-06 | Update or delete a `dose_records` row as superuser through SQL | `APPEND_ONLY` | DB | todo |
+| TC-D-10 | NFR-06 | Update or delete a `dose_records` row as superuser through SQL | `APPEND_ONLY` | DB | written |
 | TC-D-11 | FR-21 | Open the record sheet | Required sentence visible | E2E | todo |
 | TC-D-12 | FR-20 | Record, void, then try to record again as caregiver and as supervisor | Caregiver gets `RECORD_VOIDED`; supervisor re-enters with `correct_dose_record` superseding the void; chain shows all rows | DB | todo |
 | TC-D-13 | FR-20 | Two supervisors open the same record; one corrects; the other voids using the old head id | Second gets `STALE_RECORD`; nothing is changed | DB, INT | todo |
-| TC-D-14 | NFR-06 | Insert a `given` record with a null quantity directly in SQL | Rejected by `dr_given_chk` | DB | todo |
-| TC-D-15 | FR-14 | Supervisor late entry after the Missed time but before the next tick | `missed_marked_at` stamped, `dose.missed` audited, `recorded_after_missed` true (task T-017); `was_missed` true in history (task T-028) | DB | todo |
+| TC-D-14 | NFR-06 | Insert a `given` record with a null quantity directly in SQL | Rejected by `dr_given_chk` | DB | written |
+| TC-D-15 | FR-14 | Supervisor late entry after the Missed time but before the next tick | `missed_marked_at` stamped, `dose.missed` audited, `recorded_after_missed` true (task T-017); `was_missed` true in history (task T-028) | DB | written |
 | TC-D-16 | NFR-07 | `correct_dose_record` and `void_dose_record` succeed, the response is lost, the same call is retried | The retry returns the first result with `replayed: true`, never `STALE_RECORD` or `NOT_RECORDED`; a different payload with the same key gives `IDEMPOTENCY_CONFLICT` | DB | todo |
 | TC-V-01 | FR-22 | Open Today with mixed states; record a dose | Grouped by slot; action-needed first; list refreshes | E2E | todo |
 | TC-V-02 | FR-23 | Open Handover with due, overdue, missed and recorded-after-missed doses, including a due dose before its scheduled time | All with recording open and `scheduled_at` in the last 24 h are listed; older items absent; a supervisor can open the record sheet from a row | DB, E2E | todo |

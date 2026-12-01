@@ -340,3 +340,15 @@ Entry format: ID, date, status, context, decision, consequences.
   - Every run writes one `events.generated` audit row, also when the count is 0, with no actor (the system), entity `dose_event`, no entity id and `{"count": n}`. A `create_prescription` call therefore leaves two rows: its own and this one. The 30-minute job adds 48 rows a day. T-037 must count each function's own row.
   - The migration creates the `pg_cron` extension and schedules `generate_events` as `*/30 * * * *`.
 - Not decided here: `m05_cancel_events` and `m05_recompute_event` are not written. The documents give them no parameters, and their callers are T-022, T-027 and T-031. See the open questions in DEVELOPMENT_LOG.
+
+## D-057 Recording a dose: details (Accepted by default, 2026-12-01)
+- Context: T-017, written unattended. The owner may change any of these.
+- Decision:
+  - `m05_attach_record(p_dose_event_id, p_record_id, p_stamp_missed)`: the documents gave no parameters. The caller says whether to stamp Missed, so that a later correction of a record made in time cannot stamp it. It refuses a void and a cancelled event; the void case comes with T-027.
+  - Order of checks: sign-in, role, the event's row lock, a key is present, replay, event exists (`NOT_FOUND`), no record yet, state by time, then the fields. `record_dose` can also raise `NOT_AUTHENTICATED`, `FORBIDDEN` and `NOT_FOUND`. It does not take the dose-events lock.
+  - `p_outcome` is passed as text. A quantity with Skipped or Refused is refused (`VALIDATION_FAILED`), not dropped. More than two decimals are refused, not rounded. `p_reported_at` is required. `p_client_recorded_at` is optional and not checked.
+  - A reason is stored trimmed, also when none was needed. Missing or blank when needed is `REASON_REQUIRED`; outside 3 to 500 characters is `VALIDATION_FAILED`.
+  - The request hash is SHA-256 over the function name, caller, event, outcome, quantity, trimmed reason and `reported_at` as seconds since 1970, so the session's time zone cannot change it. A replay returns `ok`, `record_id`, `state` `recorded` and `replayed` true.
+  - Audit: `dose.recorded` has entity `dose_record` and holds the event id and the outcome, never the reason. `dose.missed` has entity `dose_event` and no actor, and is written only when this call sets the stamp. A late entry therefore leaves two rows.
+  - Who may record depends on the event's state by time only (DATABASE_SCHEMA 5.2, D-025). The prescription's status and the resident's active flag are not checked. The answer to D-052 may change this.
+  - `dose_records` has the documented update and delete trigger only. No `TRUNCATE` trigger was added (open question in DEVELOPMENT_LOG).
