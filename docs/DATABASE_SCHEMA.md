@@ -71,11 +71,11 @@ Unique `(slot_time) where active`.
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | |
-| `display_name` | text NN | 2 to 100 chars; synthetic in demos |
-| `room` | text | optional |
-| `allergy_note` | text | free text, display only, never checked by code |
+| `display_name` | text NN | 2 to 100 chars as stored, at least 2 after trimming spaces, tabs, carriage returns and newlines; synthetic in demos |
+| `room` | text | optional; blank is stored as null |
+| `allergy_note` | text | free text, display only, never checked by code; stored as written, blank is null |
 | `active` | boolean NN default true | |
-| `created_at`, `created_by`, `updated_at` | | `created_by` FK `staff_profiles` |
+| `created_at`, `created_by`, `updated_at` | NN | `created_by` FK `staff_profiles` |
 
 ### 3.5 `prescriptions`
 
@@ -269,7 +269,7 @@ A void returns the event to what time says (and Missed stays Missed once stamped
 
 Only these functions write `dose_events`; M03, M04 and M06 call them and never write the table: `m05_generate_events()`, `m05_cancel_events(...)`, `m05_attach_record(...)`, `m05_recompute_event(...)`.
 
-**Locking.** Generation and every function that can change who has events (`create_prescription`, `stop_prescription`, `update_resident` when `active` changes, `update_round_slot`, `update_settings`) first take `pg_advisory_xact_lock(hashtextextended('dose_events_maintenance', 0))`, before reading prescription, resident or slot rows. This stops the 30-minute generator from inserting events after a stop or deactivation has scanned for them.
+**Locking.** Generation and every function that can change who has events (`create_prescription`, `stop_prescription`, `update_resident` when `active` changes, `update_round_slot`, `update_settings`) first take `pg_advisory_xact_lock(hashtextextended('dose_events_maintenance', 0))`, before reading prescription, resident or slot rows. This stops the 30-minute generator from inserting events after a stop or deactivation has scanned for them. One exception: `update_resident` first locks its resident row `for no key update`, because it must read the active flag to know whether it needs this lock, and then takes it before writing. So code that holds this lock must never lock a resident row (`for update`, `for no key update` or `for share`); foreign key checks are fine (D-039).
 
 **Dates.** "Today" and "local date" always mean the Asia/Kolkata date, `(now() at time zone 'Asia/Kolkata')::date`. The database session's `current_date` is never used.
 
