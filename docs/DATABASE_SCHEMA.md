@@ -34,11 +34,11 @@ Conventions: `snake_case`; plural table names; `id uuid primary key default gen_
 | `notify_before_minutes` | int NN default 10 | caregiver reminder lead time |
 | `overdue_after_minutes` | int NN default 30 | |
 | `missed_after_minutes` | int NN default 120 | `check (missed_after_minutes > overdue_after_minutes)`; every minute value `check (>= 1)`, so a demo can use short thresholds |
-| `late_entry_limit_hours` | int NN default 12 | supervisor late entry window after the time |
-| `event_horizon_hours` | int NN default 48 | how far ahead events are generated |
+| `late_entry_limit_hours` | int NN default 12 | supervisor late entry window after the time; `check (between 1 and 72)`; read from the settings at the moment of the entry, not stored per event |
+| `event_horizon_hours` | int NN default 48 | how far ahead events are generated; `check (between 24 and 96)` |
 | `updated_at`, `updated_by` | timestamptz, uuid | FK `staff_profiles` |
 
-All minute values must be at least 1 (so a demo can use short thresholds). A change applies only to dose events generated afterwards, because each event stores its own times (section 3.7); `update_settings` regenerates events that have not started (section 5.3).
+All minute values must be at least 1 (so a demo can use short thresholds). Each event stores its own times (section 3.7). A change to the early, overdue or missed minutes updates the stored times of events that have not started, in place (section 5.3); started events are never changed.
 
 ### 3.2 `round_slots`
 
@@ -87,7 +87,7 @@ Unique `(slot_time) where active`.
 | `dose_unit` | dose_unit NN | |
 | `instruction_note` | text | as written, display only (for example "after food") |
 | `doctor_name` | text NN | |
-| `prescribed_on` | date NN | `check (prescribed_on <= current_date)` |
+| `prescribed_on` | date NN | not later than today's **local** date; checked inside the function against `(now() at time zone 'Asia/Kolkata')::date`, never by a table check using the session's `current_date` |
 | `start_date` | date NN | |
 | `end_date` | date | `check (end_date is null or end_date >= start_date)` |
 | `status` | prescription_status NN default `active` | |
@@ -98,7 +98,7 @@ Unique `(slot_time) where active`.
 | `replaces_prescription_id` | uuid | FK self; set when this replaces a stopped one |
 | `created_at`, `created_by` | | |
 
-A prescription is never updated except to stop it (D-009). When it replaces another, `start_date` is the first dose date: it must be today or later (local) and is entered by the supervisor, never calculated.
+A prescription is never updated except to stop it (D-009). A stop with a future `stop_effective_on` leaves it generating events before that date; the date can be brought earlier by calling `stop_prescription` again, never later, and a stop created by a replacement cannot be changed (stop the new prescription instead). When it replaces another, `start_date` is the first dose date: it must be today or later (local) and is entered by the supervisor, never calculated.
 
 ### 3.6 `prescription_slots`
 
@@ -112,16 +112,17 @@ One row per expected dose, generated ahead. Written only by the internal M05 fun
 |---|---|---|
 | `id` | uuid PK | |
 | `resident_id`, `prescription_id`, `round_slot_id` | uuid NN | FKs |
+| `slot_label` | text NN | label of the slot at generation. Screens, history, notifications and links use this and `scheduled_at`, never the live slot row, so renaming or moving a slot never alters an existing event |
 | `local_date` | date NN | local (`Asia/Kolkata`) date of the dose |
 | `scheduled_at` | timestamptz NN | `(local_date + slot_time) at time zone 'Asia/Kolkata'` |
-| `opens_at`, `overdue_at`, `missed_at` | timestamptz NN | computed once at generation from `app_settings` (`scheduled_at` minus early window; plus overdue minutes; plus missed minutes). **Never recomputed**, so later settings changes cannot rewrite history |
+| `opens_at`, `overdue_at`, `missed_at` | timestamptz NN | computed at generation from `app_settings` (`scheduled_at` minus early window; plus overdue minutes; plus missed minutes). Changed only by `update_settings`, and only while the event has not started, in place from the event's own `scheduled_at` (section 5.3), so history is never rewritten |
 | `planned_quantity` | numeric(8,2) NN | copied from the prescription |
 | `dose_unit` | dose_unit NN | copied |
 | `state` | dose_event_state NN default `scheduled` | persisted by jobs; screens use the effective state |
 | `overdue_marked_at`, `missed_marked_at` | timestamptz | stamped once; `missed_marked_at` is never cleared and makes Missed sticky |
 | `current_record_id` | uuid | FK `dose_records` (added with `alter table` after `dose_records` exists); head of the record chain, null when there is no valid record (never recorded, or the head is a void) |
 | `recorded_at` | timestamptz | of the current record |
-| `cancelled_at`, `cancel_reason` | timestamptz, text | reason in (`prescription_stopped`, `resident_inactive`, `slot_changed`, `settings_changed`) |
+| `cancelled_at`, `cancel_reason` | timestamptz, text | reason in (`prescription_stopped`, `resident_inactive`, `slot_changed`) |
 | `generated_at`, `updated_at` | timestamptz NN | |
 
 ```sql
@@ -268,18 +269,28 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 
 **Locking.** Generation and every function that can change who has events (`create_prescription`, `stop_prescription`, `update_resident` when `active` changes, `update_round_slot`, `update_settings`) first take `pg_advisory_xact_lock(hashtextextended('dose_events_maintenance', 0))`, before reading prescription, resident or slot rows. This stops the 30-minute generator from inserting events after a stop or deactivation has scanned for them.
 
-**Generation.** For each local date from today up to `now() + event_horizon_hours`, for every prescription that is `active`, with `start_date <= date <= coalesce(end_date, date)` and (`stop_effective_on` is null or `date < stop_effective_on`), whose resident is active, and each of its slots that is active:
+**Dates.** "Today" and "local date" always mean the Asia/Kolkata date, `(now() at time zone 'Asia/Kolkata')::date`. The database session's `current_date` is never used.
+
+**Generation.** For each local date from today up to `now() + event_horizon_hours`, for every prescription that is `active`, **or `stopped` with a `stop_effective_on` later than that date**, with `start_date <= date <= coalesce(end_date, date)` and (`stop_effective_on` is null or `date < stop_effective_on`), whose resident is active, and each of its slots that is active:
 
 1. `scheduled_at = (date + slot_time) at time zone 'Asia/Kolkata'`. Never create an event whose `scheduled_at` is already in the past.
-2. If the prescription replaces another and the replaced prescription's event for the same slot and date has any record, skip that slot-date (no double prompt).
-3. Set `opens_at`, `overdue_at`, `missed_at` from the current `app_settings`.
+2. Skip the slot and date if a live (not cancelled) event for it already exists for **any earlier prescription in the `replaces_prescription_id` chain** (walk the chain, so A, then B replacing A, then C replacing B). Whether that event is recorded or still open, the round is not prompted twice.
+3. Set `opens_at`, `overdue_at`, `missed_at` from the current `app_settings`, and `slot_label` from the slot.
 4. `insert ... on conflict do nothing` on the unique slot-day index, so rerunning is safe.
 
-**Cancelling for stop, replace, deactivate.** From the effective local date (stop: `stop_effective_on`; replace: the new `start_date`; deactivate: today), cancel events that have no record in the chain and whose **effective state is `scheduled` or `due`**. Overdue and missed events are never cancelled: they stay until a person records them (a supervisor can record Skipped or Refused with a reason such as "prescription stopped"). A void on an event whose prescription is stopped does not reopen anything automatically: the event shows by time like any unrecorded dose and a supervisor re-enters it.
+**Cancelling for stop, replace, deactivate.** The cancel function locks the candidate event rows (`for update`) and then re-checks, in a new statement, that no record exists in the chain, so a record committed a moment earlier is never cancelled. `record_dose` takes the same row lock.
 
-**Slot changes.** `update_round_slot` (time change or deactivation) applies **from the next local day**: today's events are untouched. It cancels unrecorded events with `local_date > today` (`slot_changed`) and regenerates them with the new time. A new prescription created later today for that slot uses the slot's time at creation, if still in the future.
+| Cause | What is cancelled |
+|---|---|
+| Stop (`stop_prescription`) | From `stop_effective_on`: events with no record whose effective state is `scheduled` or `due` |
+| Replace (`create_prescription` with `p_replaces_id`) | From the new `start_date`: only events with no record and `scheduled_at` later than now. Unrecorded events whose time has already passed are **kept** (they stay due, overdue or missed) so a dose cannot vanish between the old and new prescription. A kept event shows "Prescription stopped on <date>" (section 6) |
+| Deactivate a resident | From today: events with no record whose effective state is `scheduled` or `due` |
 
-**Settings changes.** `update_settings` stores new values and cancels events that have no record and whose effective state is `scheduled` (not yet started), reason `settings_changed`, then regenerates them with the new thresholds. Started events keep their stored `opens_at`, `overdue_at`, `missed_at`.
+Overdue and missed events are never cancelled; a supervisor can record Skipped or Refused with a reason such as "prescription stopped". A void on an event of a stopped prescription reopens nothing by itself: the event shows by time like any unrecorded dose and a supervisor re-enters it. A slot counts as **in use** (`SLOT_IN_USE`) while any prescription is `active` or `stopped` with a future `stop_effective_on`. Reactivating a resident calls `m05_generate_events` at once.
+
+**Slot changes.** `update_round_slot` (time change or deactivation) applies **from the next local day**: today's events are untouched. It cancels unrecorded events with `local_date > today` (`slot_changed`) and regenerates them with the new time. A new prescription created later today for that slot uses the slot's time at creation, if still in the future. A rename changes no existing event (they keep their `slot_label`).
+
+**Settings changes.** `update_settings`, only when `early_record_minutes`, `overdue_after_minutes` or `missed_after_minutes` actually changes, rewrites `opens_at`, `overdue_at` and `missed_at` **in place** on events whose effective state is `scheduled` (not yet started), computed from each event's own `scheduled_at`. It never cancels or regenerates anything, so event ids, dates and times (including a next-day slot change) are kept. Started events keep their stored times. Other settings (home name, demo flag, reminder lead time, late-entry limit, horizon) never touch events.
 
 ### 5.4 Scheduled jobs (pg_cron; schedules are UTC)
 
@@ -287,7 +298,7 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 |---|---|---|
 | `tick_minute` | every minute | `advance_dose_states()`, then `plan_notifications()`, then `dispatch_notifications()` |
 | `generate_events` | every 30 min | `m05_generate_events()` |
-| `retry_push` | every 5 min | `dispatch_notifications()` again, for rows that are `pending` or `failed` (attempts < 3) and not expired, or `sending` with an expired lease |
+| `retry_push` | every 5 min | `dispatch_notifications()` again, for rows that are `pending` or `failed` or `sending` with an expired lease, always with attempts < 3 and not expired |
 | `retention` | daily | purge `sent`, `expired` and `no_subscription` rows of `notification_log` older than 30 days |
 
 `advance_dose_states()` locks the rows it changes (`for update skip locked`) and repeats `current_record_id is null` in its `update`, so it can never overwrite a record made a moment earlier. It stamps `overdue_marked_at` and `missed_marked_at` once and writes `dose.overdue` and `dose.missed` audit rows once per event.
@@ -306,15 +317,17 @@ Only unrecorded, uncancelled events count; zero doses means no row. Delivery rul
 
 ## 6. Views (read models)
 
-Views use `security_invoker = true` (RLS applies to the caller), except `v_staff_names`.
+Views use `security_invoker = true` (RLS applies to the caller), except `v_staff_names`. **Grants on every view:** in each view's migration run `revoke all on <view> from public, anon, authenticated;` then `grant select on <view> to authenticated;`. `v_staff_names` is owner-run and single-table, so without this revoke an active staff member could update or delete through it (rename a colleague, which would change who appears to have recorded a dose). pgTAP tries insert, update and delete through every view as each role (TC-A-06).
 
 | View | Purpose | Key columns |
 |---|---|---|
 | `v_staff_names` | Names for display. **Security definer** (owner-run) so every active staff member can see who recorded a dose, without opening `staff_profiles` | `id`, `full_name`; returns rows only when `is_active_staff()` |
-| `v_dose_board` | Today list and record sheet | `dose_event_id`, `local_date`, `scheduled_at`, `opens_at`, `round_slot_id`, `slot_label`, `resident_id`, `display_name`, `room`, `allergy_note`, `medicine_name`, `strength_text`, `instruction_note`, `planned_quantity`, `dose_unit`, `effective_state`, `has_voided_record`, `outcome`, `recorded_by_name`, `recorded_at`, `recorded_after_missed`, `missed_marked_at`; excludes cancelled; left joins `v_staff_names` |
-| `v_handover` | Handover | `v_dose_board` rows whose `scheduled_at` is in the last 24 hours and that are due, overdue or missed with no valid record, or were `recorded_after_missed` |
-| `v_dose_history` | Resident history | one row per event with head `outcome`, `recorded_by_name`, `correction_count`, `was_missed`, `has_voided_record` |
-| `v_dose_record_chain` | Correction chain of one event | `dose_event_id`, `sequence_no`, `entry_type`, `outcome`, `quantity_given`, `reason`, `reported_at`, `recorded_at`, `recorded_by_name`, `recorded_after_missed` |
+| `v_dose_board` | Today list and record sheet | `dose_event_id`, `local_date`, `scheduled_at`, `opens_at`, `round_slot_id`, `slot_label` (from the event), `resident_id`, `display_name`, `room`, `allergy_note`, `prescription_id`, `prescription_status`, `prescription_stop_effective_on`, `medicine_name`, `strength_text`, `instruction_note`, `planned_quantity`, `dose_unit`, `effective_state`, `head_record_id` (latest record id, also when it is a void), `head_entry_type`, `has_voided_record`, `outcome`, `recorded_by_name`, `recorded_at`, `recorded_after_missed`, `missed_marked_at`; excludes cancelled; left joins `v_staff_names` |
+| `v_handover` | Handover | `v_dose_board` rows with `opens_at <= now()` and `scheduled_at >= now() - interval '24 hours'` that are due, overdue or missed with no valid record, or were `recorded_after_missed` |
+| `v_dose_history` | Resident history | `dose_event_id`, `resident_id`, `local_date`, `scheduled_at`, `round_slot_id`, `slot_label`, `prescription_id`, `medicine_name`, `strength_text`, `planned_quantity`, `dose_unit`, `effective_state`, `head_record_id`, `head_entry_type`, `outcome`, `recorded_by_name`, `recorded_at`, `correction_count`, `was_missed`, `has_voided_record` |
+| `v_dose_record_chain` | Correction chain of one event | `record_id`, `dose_event_id`, `sequence_no`, `entry_type`, `outcome`, `quantity_given`, `reason`, `reported_at`, `recorded_at`, `recorded_by_name`, `recorded_after_missed` |
+
+The screens take the id they must send as `p_expected_head_id` from `head_record_id` (or `record_id` in the chain). Today shows rows by `scheduled_at`, `local_date` and `slot_label` only, never from the live slot row.
 
 ## 7. Row Level Security (summary)
 
@@ -327,9 +340,9 @@ Views use `security_invoker = true` (RLS applies to the caller), except `v_staff
 | `notification_log` | none | select | select |
 | `audit_log` | none | none | select |
 
-Inactive staff see nothing. `anon` sees nothing. No role has insert, update or delete on any table. Other people's names reach the screens only through `v_staff_names`.
+Inactive staff see nothing. `anon` sees nothing. No role has insert, update or delete on any table or view; views grant `select` only. Other people's names reach the screens only through `v_staff_names`.
 
-**Helpers and grants.** `current_staff_id()`, `current_staff_role()` and `is_active_staff()` are `security definer` with `set search_path = ''` (this also prevents RLS recursion on `staff_profiles`). They and `dose_effective_state` must have `EXECUTE` granted to `authenticated`, because RLS policies and invoker views run them as the caller; without that grant every read fails with "permission denied for function". Internal functions (`m05_*`, jobs, `plan_notifications`, `claim_notifications`, `complete_notification`, `create_staff_profile`, `write_audit`, `forbid_update_delete`) have `EXECUTE` revoked from `public`, `anon` and `authenticated`. A pgTAP test reads every table and view as each role and lists executable functions per role (TC-A-03, TC-A-07).
+**Helpers and grants.** `current_staff_id()`, `current_staff_role()` and `is_active_staff()` are `security definer` with `set search_path = ''` (this also prevents RLS recursion on `staff_profiles`). They and `dose_effective_state` must have `EXECUTE` granted to `authenticated`, because RLS policies and invoker views run them as the caller; without that grant every read fails with "permission denied for function". Internal functions (`m05_*`, jobs, `plan_notifications`, `claim_notifications`, `complete_notification`, `create_staff_profile`, `write_audit`, `forbid_update_delete`) have `EXECUTE` revoked from `public`, `anon` and `authenticated`. The three that Edge Functions call (`claim_notifications`, `complete_notification`, `create_staff_profile`) are then granted `EXECUTE` to `service_role` only. A pgTAP test reads every table and view as each role and lists executable functions per role (TC-A-03, TC-A-07).
 
 ## 8. Retention
 

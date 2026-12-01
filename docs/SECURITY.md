@@ -24,7 +24,7 @@
 ## 3. Authentication and authorisation
 
 - Email and password through Supabase Auth; no public sign-up (disabled in the hosted project); admin creates accounts through `admin-create-staff`.
-- Temporary passwords are generated server side, shown once to the admin, and must be changed at first sign-in.
+- Temporary passwords are generated server side, shown once to the admin, and the app prompts for a change at first sign-in (a screen control in v1; the server does not enforce it).
 - Roles: caregiver, supervisor, admin; exactly one per person; inactive staff are denied by RLS and by every function.
 - Role matrix and RLS summary: DATABASE_SCHEMA section 7. Function permissions: API_DOCUMENTATION section 3.
 - Deactivating staff (`set_staff_active`) denies every read and write through RLS and the functions and stops notifications; v1 does not ban the Auth user, so sign-in itself may still succeed but shows nothing. The forced password change is a screen control only in v1 (the server does not enforce it); real accounts must be given strong temporary passwords and told to change them.
@@ -35,7 +35,7 @@
 - RLS enabled on every table in the migration that creates it; policies reference `is_active_staff()` and `current_staff_role()`.
 - `revoke insert, update, delete, truncate` from `anon` and `authenticated` on all tables; `grant select` per matrix.
 - Functions: `security definer`, `set search_path = ''`, fully qualified names; internal functions have execute revoked from client roles.
-- Views use `security_invoker = true` so RLS applies to the caller.
+- Views use `security_invoker = true` so RLS applies to the caller. The exception is the owner-run `v_staff_names`. Every view has all privileges revoked from `public`, `anon` and `authenticated` and `select` granted to `authenticated` only, so nothing can be written through a view (TC-A-06).
 - Triggers forbid update and delete on `dose_records` and `audit_log`.
 - Audit rows for every write; audit `details` contain ids and codes, not resident or medicine names.
 
@@ -74,7 +74,7 @@ Commit the lockfile; review new packages (DEPENDENCIES policy); run `npm audit` 
 |---|---|
 | Key or secret exposed | Rotate immediately; check audit log and Supabase logs; record in DEVELOPMENT_LOG |
 | Wrong record entered | Supervisor correction or void with reason; never edit data in SQL |
-| Account compromised | Admin deactivates the user; reset password; review the audit log |
+| Account compromised | Admin deactivates the user (all data access stops at once; sign-in itself may still work in v1); reset the password or ban the Auth user in the Supabase dashboard (Authentication, Users); review the audit log |
 | Suspected data exposure | Disable sign-ins (pause project or deactivate staff), investigate, tell the owner and, for real data, the home's management |
 
 ## 11. Security checklist (before each deploy)

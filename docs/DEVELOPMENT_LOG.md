@@ -12,6 +12,12 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-02 (second audit)
+
+- Changed: fixed the 26 findings of the second independent audit (7 blockers). Decisions D-025 to D-028 record the owner-level choices taken by default: replacement keeps past-due events, a pending stop keeps generating, settings update stored times in place, "today" is the Asia/Kolkata date, send-push exception.
+- Checks: ID and link cross-check only; nothing run against a database. The second audit also relied on reading, so migrations still need their tests.
+- Open: medical reviewer to confirm the stopped-prescription notice and who may record those doses.
+
 ## 2026-12-01 (design audit fixes)
 
 - Changed: resolved the 25 findings of the independent audit in DATABASE_SCHEMA, API_DOCUMENTATION, DATA_FLOW, REQUIREMENTS, MODULE_BREAKDOWN, TASK_TRACKER (new task T-036, reordered dependencies), TEST_CASES (new cases and a new demo procedure), SECURITY, CODING_STANDARDS, SYSTEM_ARCHITECTURE, IMPLEMENTATION_PLAN, TESTING_STRATEGY, DEPLOYMENT, TROUBLESHOOTING, FUTURE_SCOPE and CLAUDE.md.

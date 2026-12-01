@@ -38,7 +38,8 @@ Applies to humans and AI agents. When in doubt, choose the simpler option and ke
 
 - One concern per migration; named `YYYYMMDDHHMMSS_<concern>.sql`; never edit a merged migration, add a new one.
 - Table creation, `enable row level security`, grants and select policies are in the same migration.
-- After creating tables: `revoke insert, update, delete, truncate on all tables in schema public from anon, authenticated;` and grant `select` only as per DATABASE_SCHEMA section 7.
+- After creating tables: `revoke insert, update, delete, truncate on all tables in schema public from anon, authenticated;` and grant `select` only as per DATABASE_SCHEMA section 7. After creating each view: `revoke all on <view> from public, anon, authenticated; grant select on <view> to authenticated;`.
+- "Today" in SQL is always `(now() at time zone 'Asia/Kolkata')::date`; never `current_date`, and never in a table check.
 - Names: `snake_case`, plural tables, `p_` prefix for function parameters, verbs for functions.
 - Function template: `language plpgsql security definer set search_path = ''`; resolve caller with `current_staff_id()`; check role and active; handle idempotency; lock rows `for update`; validate; write facts; update caches; `write_audit`; return JSON; raise `P0001` with the documented codes only. Fully qualify every object (`public.table`).
 - Revoke execute from `public, anon, authenticated` on internal functions; grant execute to `authenticated` only on the client-callable ones.

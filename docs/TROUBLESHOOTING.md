@@ -35,7 +35,7 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 |---|---|---|
 | Doses never become Overdue or Missed in the stored state | `tick_minute` job not running | `select * from cron.job;` and `select * from cron.job_run_details order by start_time desc limit 10;` for errors; ensure `pg_cron` is enabled |
 | Screen state differs from stored state | Between ticks | Expected: screens use the effective state computed from the clock |
-| No events for tomorrow | Generation job not running or prescription ended | Run `select public.generate_dose_events();` as an admin in SQL; check prescription dates and active flags |
+| No events for tomorrow | Generation job not running or prescription ended | Run `select public.m05_generate_events();` in the Supabase SQL editor (it runs as the database owner); check prescription dates and active flags |
 
 ## Notifications
 
@@ -57,7 +57,7 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 | App does not update after a deploy | Old service worker | Accept the update prompt; on the phone close and reopen; `sw.js` must not be cached long |
 | Cannot install | Not HTTPS, manifest or icons missing, or already installed | Check the manifest, icons (192, 512, maskable) and HTTPS |
 | Blank page after deploy | SPA fallback missing | Add `_redirects` with `/* /index.html 200` |
-| Sign-in fails for a valid user | Account deactivated or password change pending | Check `staff_profiles`; admin reactivates |
+| A valid user signs in but every screen is empty and actions give `FORBIDDEN` | Account deactivated (sign-in still works in v1) | Check `staff_profiles.active`; admin reactivates. A pending password change does not block anything in v1 |
 | CORS error calling an Edge Function | Missing CORS handling | Add the shared CORS helper and handle `OPTIONS` |
 
 ## Hosted

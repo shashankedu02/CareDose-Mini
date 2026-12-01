@@ -68,8 +68,8 @@ Cross-module rule: a module changes another module's tables only through that mo
   - AC-M05-4: `advance_dose_states` stamps once, audits once, locks rows and never overwrites a record made just before (TC-E-04, TC-E-09).
   - AC-M05-5: no function or client path can set Missed manually (TC-E-05).
   - AC-M05-6: a slot change applies from the next local day and leaves today's events alone, including the 07:30, 08:30 and early-recorded cases (TC-E-07).
-  - AC-M05-7: a settings change regenerates only events not yet started; started events keep their times; Missed stays Missed after thresholds are restored (TC-E-08).
-  - AC-M05-8: a two-session test shows the generator cannot leave live events behind a concurrent stop, deactivation or slot edit (TC-E-06).
+  - AC-M05-7: a settings change rewrites the stored times of events not yet started in place, never cancelling or regenerating; started events keep their times; Missed stays Missed after thresholds are restored; a slot edit followed by a settings save keeps the slot change (TC-E-08, TC-E-10).
+  - AC-M05-8: a two-session test shows the generator cannot leave live events behind a concurrent stop, deactivation (task T-022) or slot edit (task T-031) (TC-E-06). Reactivating a resident generates events at once (TC-E-11).
 
 ## M06 Recording
 
@@ -129,7 +129,7 @@ Cross-module rule: a module changes another module's tables only through that mo
 - **AC:**
   - AC-M09-1: at 360 px width nothing overflows; touch targets are at least 48 px (TC-S-01).
   - AC-M09-2: offline shows the banner and disables record actions (TC-S-02).
-  - AC-M09-3: every error code in API_DOCUMENTATION 1.1 has a user message; internal error text never shows (TC-S-03).
+  - AC-M09-3: every error code in API_DOCUMENTATION 1.2 has a user message; internal error text never shows (TC-S-03).
   - AC-M09-4: all times show in Asia/Kolkata, 12-hour (TC-S-04).
   - AC-M09-5: install works on Android; iPhone Home Screen steps are shown (TC-S-05).
   - AC-M09-6: `get_server_time` is called at session start and a wrong phone clock shows a warning (TC-S-06).

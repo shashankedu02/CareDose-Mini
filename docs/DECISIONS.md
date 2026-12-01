@@ -83,15 +83,16 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: audit A-05, A-12. A replacement could prompt twice for a round that was already recorded.
 - Decision: the supervisor enters the first dose date; the old prescription stops from that date; only scheduled or due unrecorded events are cancelled; overdue and missed events stay until recorded; any slot and date already recorded by the old prescription gets no new event.
 - Consequences: `stop_effective_on`; the replacement screen shows the old prescription's recorded and open doses.
+- Amended by D-025 (replacement keeps events whose time has passed; pending stop keeps generating).
 
 ## D-020 Per-event stored thresholds and sticky Missed (Accepted by default, 2026-12-01)
 - Context: audit A-07, A-13. Changing thresholds rewrote history.
-- Decision: each dose event stores `opens_at`, `overdue_at`, `missed_at` at generation; settings changes affect only unstarted events (regenerated); `missed_marked_at` makes Missed sticky; `record_dose` stamps Missed when it applies.
+- Decision: each dose event stores `opens_at`, `overdue_at`, `missed_at` at generation; settings changes affect only unstarted events (updated in place, see D-026); `missed_marked_at` makes Missed sticky; `record_dose` stamps Missed when it applies.
 - Consequences: demo uses short thresholds set before generating a fresh demo slot.
 
 ## D-021 One advisory lock and an M05-only writer for dose events (Accepted by default, 2026-12-01)
 - Context: audit A-06, A-10. Races between the generator and stop, deactivate or slot edits; circular module writes.
-- Decision: `m05_*` functions are the only writers; every function that changes who has events takes the same advisory lock first; M03 and M04 contain no event logic until integration task T-022.
+- Decision: `m05_*` functions are the only writers; every function that changes who has events takes the same advisory lock first; M03 and M04 contain no event logic until T-016 adds the generation call in `create_prescription` and T-022 adds the stop, replace and deactivation hooks.
 - Consequences: build order changed; extra two-session tests.
 
 ## D-022 Notification claim, lease, expiry and bounded windows (Accepted by default, 2026-12-01)
@@ -107,3 +108,23 @@ Entry format: ID, date, status, context, decision, consequences.
 ## D-024 FR-25 moved to future scope (Accepted by default, 2026-12-01)
 - Context: audit A-22. Dashboard counts had no task or test and duplicate Handover.
 - Decision: remove from v1; recorded in FUTURE_SCOPE item 10.
+
+## D-025 Replacement keeps past-due events; a pending stop keeps generating (Accepted by default, 2026-12-02)
+- Context: second audit findings 2, 3, 5. A replacement at 08:10 could cancel the due 08:00 dose and create nothing; a stop dated next week halted generation now; a chain A, B, C could prompt twice.
+- Decision: a replacement cancels only the old prescription's unrecorded events at or after the new start date whose time is still in the future; older unrecorded events stay (due, overdue or missed) and show a "Prescription stopped on <date>" notice. A prescription stopped for a future date keeps generating until that date, and its slots stay in use. The no-double-prompt check walks the whole replacement chain. A plain stop still cancels scheduled or due unrecorded events from its effective date.
+- Consequences: the medical reviewer should confirm the notice wording and that staff may still record these doses; the supervisor can record Skipped or Refused with a reason.
+
+## D-026 Settings changes update stored times in place (Accepted by default, 2026-12-02)
+- Context: second audit finding 4. Cancelling and regenerating on every settings save could undo a next-day slot change.
+- Decision: when the early, overdue or missed minutes change, `update_settings` rewrites the three stored times of events that have not started, in place, from each event's own `scheduled_at`. Nothing is cancelled or regenerated. Other settings never touch events. The late-entry limit is read at the moment of the entry.
+- Consequences: amends D-020 (replaces "regenerated").
+
+## D-027 "Today" means the Asia/Kolkata date everywhere (Accepted by default, 2026-12-02)
+- Context: second audit findings 11, 12. A table check using the session's `current_date` rejects a valid prescription date for 5.5 hours a day on a UTC database.
+- Decision: all "today" logic runs on `(now() at time zone 'Asia/Kolkata')::date` inside functions; no table check uses `current_date`. Today shows rows open for recording whatever their date.
+- Consequences: test at 00:30 IST and across midnight.
+
+## D-028 `send-push` is a documented exception to "one call" (Accepted by default, 2026-12-02)
+- Context: second audit finding 22. `send-push` claims, sends, completes and updates subscription rows.
+- Decision: allowed, with `service_role` granted `EXECUTE` on `claim_notifications` and `complete_notification` only; `admin-create-staff` also needs `create_staff_profile`.
+- Consequences: grants tested with that role (TC-A-07).

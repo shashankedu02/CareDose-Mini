@@ -21,11 +21,13 @@ Generation never creates an event in the past and stores each event's `opens_at`
 
 ### 1.1 Replacing a prescription
 
-The supervisor enters the first dose date (`p_start_date`, today or later) on the SC-06 screen, which shows the old prescription's recorded and open doses for that date. In one transaction the old prescription is stopped with `stop_effective_on` = that date, its events from that date that are scheduled or due and unrecorded are cancelled, and the new prescription generates events from that date. Any slot and date where the old prescription already has a record gets no new event, so nobody is prompted twice for the same round. Overdue and missed events of the old prescription stay until recorded.
+The supervisor enters the first dose date (`p_start_date`, today or later) on the SC-06 screen, which shows the old prescription's recorded and open doses for that date. In one transaction the old prescription is stopped with `stop_effective_on` = that date, its unrecorded events from that date whose time is still in the future are cancelled, and the new prescription generates events from that date. Old unrecorded events whose time has already passed are **kept**, so a dose cannot disappear between the two prescriptions; they show a "Prescription stopped on <date>" notice. Any slot and date where an earlier prescription in the chain (A, then B, then C) already has a live event gets no new event, so nobody is prompted twice for the same round.
+
+A plain stop from a future date leaves the prescription generating events until that date; a stop from today also cancels due, not-yet-recorded events at or after the effective date (overdue and missed ones stay).
 
 ### 1.2 Changing a round slot or the settings
 
-A slot change applies from the next local day: today's events are untouched; unrecorded events after today are cancelled and regenerated with the new time. A settings change cancels and regenerates only events that have not started; started events keep their stored times, and Missed, once stamped, stays Missed.
+A slot change applies from the next local day: today's events are untouched; unrecorded events after today are cancelled and regenerated with the new time. A change to the early, overdue or missed minutes rewrites the three stored times in place on events that have not started (nothing is cancelled or regenerated, so a slot change made earlier today for later days is never undone); started events keep their stored times, and Missed, once stamped, stays Missed.
 
 ## 2. Recording a dose
 
@@ -100,12 +102,12 @@ Planning windows and rules:
 
 ## 5. Correction, void and re-entry
 
-`correct_dose_record` and `void_dose_record` require `p_expected_head_id` and the event lock; if another supervisor changed the record first, the call fails with `STALE_RECORD` and the screen reloads. A correction or void appends a row with `supersedes_id` set to the current head and `sequence_no + 1`. After a void, `m05_attach_record` clears `current_record_id` and the state is recomputed from the stored times (Missed stays Missed). A supervisor re-enters the dose with `correct_dose_record` superseding the void. The original rows stay and the history screen shows the chain.
+`correct_dose_record` and `void_dose_record` require `p_expected_head_id` and the event lock; if another supervisor changed the record first, the call fails with `STALE_RECORD` and the screen reloads. A correction or void appends a row with `supersedes_id` set to the current head and `sequence_no + 1`. After a void, `m05_attach_record` does one update that clears `current_record_id` and `recorded_at` and sets the state recomputed from the stored times (Missed stays Missed). A retry of a correction or void whose first call succeeded returns the first result (replay check comes before the head check). A supervisor re-enters the dose with `correct_dose_record` superseding the void. The original rows stay and the history screen shows the chain.
 
 ## 6. Handover, history and Today
 
-- **Today** shows the current local date, plus an "Earlier" group of overdue or missed unrecorded doses from the last 24 hours, so an evening dose does not vanish at midnight.
-- **Handover** (`v_handover`) lists events from the last 24 hours that are due, overdue or missed with no valid record, plus events recorded after being missed. Supervisors can open the record sheet from a Handover row.
+- **Today** shows the current local date and every dose that is open for recording right now whatever its date, plus an "Earlier" group of overdue or missed unrecorded doses from the last 24 hours, so a dose does not vanish at midnight in either direction. Rows of a stopped prescription show "Prescription stopped on <date>; confirm with the supervisor before giving".
+- **Handover** (`v_handover`) lists events with recording open (`opens_at <= now`) and `scheduled_at` in the last 24 hours that are due, overdue or missed with no valid record, plus events recorded after being missed. Supervisors can open the record sheet from a Handover row.
 - **History** (`v_dose_history`) gives one row per event with the head outcome, who recorded it, correction count and `was_missed`; the chain comes from `v_dose_record_chain`.
 - Recorder names come from `v_staff_names`, so a caregiver sees who recorded someone else's dose.
 

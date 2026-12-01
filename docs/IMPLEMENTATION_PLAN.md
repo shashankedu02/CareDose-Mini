@@ -56,7 +56,7 @@ Exit: AC-M03-1 to AC-M03-3, AC-M04-1 to AC-M04-3 (no event logic in these functi
 
 ### Milestone 3: events and recording (M05 part, M06 part)
 
-1. Migration for `dose_events`, `dose_records`, `dose_effective_state`, `generate_dose_events`; view `v_dose_board`.
+1. Migration for `dose_events`, `dose_records`, `dose_effective_state`, `m05_generate_events`; view `v_dose_board`.
 2. `record_dose` with locking, idempotency and the state rules; concurrency test.
 3. SC-02 Today and SC-03 record sheet; the "cannot check" sentence.
 
@@ -68,7 +68,7 @@ Exit: AC-M05-1 to AC-M05-3, AC-M06-1 to AC-M06-4, AC-M06-7, AC-M06-10, AC-M07-1.
 2. `push_subscriptions`, `notification_log`, `plan_notifications`, `dispatch_notifications`, `send-push`, service worker handlers, SC-08.
 3. Test on real phones; confirm no names in payloads.
 
-Exit: AC-M05-4, AC-M05-5, AC-M05-8, AC-M08-1 to AC-M08-9, plus the integration items of T-022 (resident deactivation, stop and replace rules).
+Exit: AC-M05-4, AC-M05-5, AC-M05-8 (stop and deactivation part), AC-M08-1 to AC-M08-9, plus the integration items of T-022 (resident deactivation and reactivation, stop and replace rules).
 
 ### Milestone 5: handover, history, corrections (M06 rest, M07)
 
@@ -83,11 +83,11 @@ Exit: AC-M06-5, AC-M06-6, AC-M06-8, AC-M06-9, AC-M07-2 to AC-M07-6.
 2. Accessibility pass, install help, update prompt, copy review with the medical reviewer.
 3. Final seed, deploy (DEPLOYMENT), rehearse the demo script twice on the demo phones.
 
-Exit: AC-M02-4, AC-M02-5, AC-M02-7, AC-M05-6, AC-M05-7, AC-M09-1 to AC-M09-6, AC-M10-0 to AC-M10-4.
+Exit: AC-M02-4, AC-M02-5, AC-M02-7, AC-M05-6, AC-M05-7, AC-M05-8 (slot edit part), AC-M09-1 to AC-M09-6, AC-M10-0 to AC-M10-4.
 
 ## 4. Cut list if time runs short (in this order)
 
-1. SC-10 thresholds editing screen (keep slot editing). If cut, the demo thresholds are set once in the Supabase SQL editor and restored after.
+1. SC-10 thresholds editing screen (keep slot editing). If cut, keep the `update_settings` function and call it with an admin session (a minimal page or an API client); never edit `app_settings` directly in SQL, which would skip the event update and the audit row.
 2. (FR-25 supervisor dashboard counts is already moved to FUTURE_SCOPE.) Next cut: the report-style polish in M09.
 3. FR-04 forced password change (use seeded passwords for the demo; do not ship to real users).
 4. `admin-create-staff` (create demo staff with a seed script or the Supabase dashboard; keep the screen as read-only list).

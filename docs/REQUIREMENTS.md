@@ -25,7 +25,7 @@ IDs are stable. Reference them in code comments, tests and the tracker. Priority
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-07 | Supervisor enters a prescription: resident, medicine name, strength text, dose quantity and unit, round slots, start date, optional end date, doctor's name, prescribed-on date | M |
-| FR-08 | A prescription is never edited in place. To change it, the supervisor chooses the first dose date for the replacement; the old one stops from that date and the new one starts; both stay visible. No round is prompted twice for the same date | M |
+| FR-08 | A prescription is never edited in place. To change it, the supervisor chooses the first dose date for the replacement; the old one stops from that date and the new one starts; both stay visible. No round is prompted twice for the same date, including across successive replacements (A, then B, then C) | M |
 | FR-09 | Stopping a prescription from a chosen date cancels its later events that are scheduled or due and unrecorded; overdue and missed events stay until recorded | M |
 | FR-10 | The app never suggests, validates against guidelines, or changes a dose | M |
 
@@ -35,7 +35,7 @@ IDs are stable. Reference them in code comments, tests and the tracker. Priority
 |---|---|---|
 | FR-11 | The system generates dose events ahead (next 48 hours) for active prescriptions; running it twice never creates duplicates | M |
 | FR-12 | Dose state is derived from time: scheduled, due (from 60 min before), overdue (30 min after), missed (2 h after), unless recorded or cancelled | M |
-| FR-13 | The thresholds (60, 30, 120 minutes, 10-minute reminder, 12-hour late-entry limit) are values in `app_settings`, editable by admin; a change applies to events generated afterwards and to events not yet started, never to started events | S |
+| FR-13 | The thresholds (60, 30, 120 minutes, 10-minute reminder, 12-hour late-entry limit) are values in `app_settings`, editable by admin; a change to the early, overdue or missed minutes applies to events generated afterwards and updates events not yet started in place, never started events; the late-entry limit is read when the entry is made | S |
 | FR-14 | Nobody can set Missed by hand; the system marks it and stores when; once Missed, a dose stays Missed even after a threshold change or a void | M |
 
 ### Recording (M06)
@@ -67,7 +67,7 @@ IDs are stable. Reference them in code comments, tests and the tracker. Priority
 | FR-27 | Caregivers get one reminder per round 10 minutes before the time ("N doses due at 8:00 AM") | M |
 | FR-28 | Supervisors get one alert per round when doses become Overdue, and one when they become Missed | M |
 | FR-29 | Notifications carry no resident or medicine names; they open the app on the right list | M |
-| FR-30 | A notification is never sent twice for the same round, kind and day | M |
+| FR-30 | One notification row exists per round, kind and day; delivery is retried at most 3 times, and a crash between sending and recording the result can very rarely repeat a push, which the phone then replaces (same tag) | M |
 
 ### Admin (M02, M09)
 

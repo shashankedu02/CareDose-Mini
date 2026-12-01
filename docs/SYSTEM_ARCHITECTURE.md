@@ -69,7 +69,7 @@ Boundary rules:
 | M04 | prescriptions | `prescriptions`, `prescription_slots` |
 | M05 | dose events | `dose_events` (the only writer, through the `m05_*` functions), the generation and state jobs, the shared advisory lock |
 | M06 | recording | `dose_records` |
-| M07 | views | `v_dose_board`, `v_handover`, `v_dose_history` and their screens |
+| M07 | views | `v_dose_board`, `v_handover`, `v_dose_history`, `v_dose_record_chain` and their screens |
 | M08 | notifications | `push_subscriptions`, `notification_log`, `send-push` |
 | M09 | shell | layout, navigation, banners, error mapping, install, i18n |
 | M10 | demo and deploy | seed data, deployment, demo script |

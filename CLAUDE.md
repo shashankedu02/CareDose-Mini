@@ -74,10 +74,10 @@ Exact table, column, enum and function names come from DATABASE_SCHEMA and API_D
 ## 5. Architecture boundaries
 
 - Rules live in Postgres. The PWA validates for speed; the database enforces.
-- PostgREST is **read only** (RLS filtered; views are `security_invoker`). Every write is an RPC.
+- PostgREST is **read only** (RLS filtered; views are `security_invoker`, except owner-run `v_staff_names`, and every view is `select`-only). Every write is an RPC.
 - Feature folders under `src/features/<module>/` own their screens, hooks and schemas. A feature never imports another feature's internals; share through `src/shared/`.
 - A module never writes another module's tables except through the contracts in [docs/MODULE_BREAKDOWN.md](docs/MODULE_BREAKDOWN.md).
-- Edge Functions stay thin: authenticate, re-check role, call one RPC or one outside service. The one allowed two-step is `admin-create-staff` (Auth admin API, then `create_staff_profile`, with compensation).
+- Edge Functions stay thin: authenticate, re-check role, call one RPC or one outside service. The documented exceptions are `admin-create-staff` (Auth admin API, then `create_staff_profile`, with compensation) and `send-push` (claim, send, complete, mark dead subscriptions; D-028).
 - Only M05 writes `dose_events` (through `m05_*` functions); functions that change who has events take the shared advisory lock (see docs/DATABASE_SCHEMA.md 5.3).
 - Round screens (`src/features/doses/` list and action sheet) stay light and fast: no animation libraries, no images.
 

@@ -37,7 +37,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 | Item | Owner | Notes |
 |---|---|---|
 | D-008 Web Push library | Owner, after spike | Needed before M08 |
-| D-017 to D-024 audit defaults | Owner | Accepted by default on 2026-12-01; change before the affected migrations are written |
+| D-017 to D-028 audit defaults | Owner | Accepted by default on 2026-12-01 and 2026-12-02; change before the affected migrations are written; D-025 needs the medical reviewer |
 | D-014 Licence | Owner | |
 | Round slot times (assumed 08:00, 13:00, 20:00) | Medical reviewer | Confirm with Vishwas KR |
 | Wording of Vishwas KR's college in submissions | Owner | "BMC College" vs BMCRI |
