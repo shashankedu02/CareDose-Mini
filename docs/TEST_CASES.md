@@ -28,18 +28,18 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-R-01 | FR-05 | Supervisor creates and edits a resident | Saved; audit rows written | DB, E2E | written |
 | TC-R-02 | FR-05 | Caregiver calls `create_resident` | `FORBIDDEN` | DB | passing |
 | TC-R-03 | FR-05 | Name of 1 character; name of 101 characters | `VALIDATION_FAILED`; message shown | DB, UT | passing |
-| TC-R-04 | FR-06 | Deactivate a resident with scheduled, due, overdue, missed and recorded events (after T-022) | Scheduled and due unrecorded events cancelled; overdue, missed, recorded and history stay | DB | todo |
+| TC-R-04 | FR-06 | Deactivate a resident with scheduled, due, overdue, missed and recorded events (after T-022) | Scheduled and due unrecorded events cancelled; overdue, missed, recorded and history stay | DB | written |
 | TC-R-05 | FR-05 | Resident with an allergy note | Note shown as text on resident and record screens; no code reads it | E2E | written |
 | TC-P-01 | FR-07 | Create a valid prescription with two slots | Prescription and two slot links saved; idempotency key and request hash stored; events are generated once T-016 exists | DB | written |
 | TC-P-02 | FR-07 | Quantity 0, end before start, no slot, prescribed-on after today's local date | Each gives `VALIDATION_FAILED` | DB, UT | written |
 | TC-P-03 | FR-08 | Replace a prescription with a chosen first dose date | Old stopped from that date, new active, in one transaction; both visible | DB | written |
-| TC-P-04 | FR-09 | Stop from a date with scheduled, due, overdue, missed and recorded events (after T-022) | Only scheduled or due unrecorded events from that date are cancelled | DB | todo |
+| TC-P-04 | FR-09 | Stop from a date with scheduled, due, overdue, missed and recorded events (after T-022) | Only scheduled or due unrecorded events from that date are cancelled | DB | written |
 | TC-P-05 | FR-10, FR-21 | Scan all UI strings and screens for dose suggestions or forbidden words | None found | UT | todo |
-| TC-P-06 | FR-08 | Old dose recorded early at 07:15 for the 08:00 slot; replacement entered at 07:30 starting today | No new event for that slot and date; no second prompt | DB | todo |
+| TC-P-06 | FR-08 | Old dose recorded early at 07:15 for the 08:00 slot; replacement entered at 07:30 starting today | No new event for that slot and date; no second prompt | DB | written |
 | TC-P-07 | FR-08 | Retry `create_prescription` for a replacement with the same key | First result returned with `replayed: true`, not `PRESCRIPTION_INACTIVE`; a different payload gives `IDEMPOTENCY_CONFLICT` | DB | written |
-| TC-P-08 | FR-08 | A replaced by B, B replaced by C, with A's 08:00 dose recorded early | No second 08:00 event is created for B or C | DB | todo |
+| TC-P-08 | FR-08 | A replaced by B, B replaced by C, with A's 08:00 dose recorded early | No second 08:00 event is created for B or C | DB | written |
 | TC-P-09 | FR-09 | Stop effective seven days ahead; run generation | Events keep appearing before that date and stop from it; the slot still counts as in use; moving the date earlier works, later does not | DB | todo |
-| TC-P-10 | FR-08 | At 08:10 replace a prescription starting today while its 08:00 dose is unrecorded | The 08:00 event is kept with the stopped notice and goes Overdue and Missed by time; later events move to the new prescription | DB | todo |
+| TC-P-10 | FR-08 | At 08:10 replace a prescription starting today while its 08:00 dose is unrecorded | The 08:00 event is kept with the stopped notice and goes Overdue and Missed by time; later events move to the new prescription | DB | written |
 | TC-P-11 | FR-07 | Create a prescription dated today at 00:30 IST with the database session in UTC | Accepted | DB | written |
 
 ## 3. Events, recording, views, notifications, shell, demo
@@ -49,14 +49,14 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-E-01 | FR-11 | Generate for 48 h with start and end dates and 3 slots | Exactly the expected events | DB | written |
 | TC-E-02 | FR-11 | Run generation twice | No duplicates | DB | written |
 | TC-E-03 | FR-12 | Effective state at -61, -60, 29, 30, 119, 120 minutes, using the event's stored times | scheduled, due, due, overdue, overdue, missed | DB | written |
-| TC-E-04 | FR-14 | Run `advance_dose_states` repeatedly | Stamps set once; `dose.overdue` and `dose.missed` audited once each | DB | todo |
-| TC-E-05 | FR-14 | Try to set state `missed` through any function or client write | Not possible; permission denied or no such path | DB | todo |
+| TC-E-04 | FR-14 | Run `advance_dose_states` repeatedly | Stamps set once; `dose.overdue` and `dose.missed` audited once each | DB | written |
+| TC-E-05 | FR-14 | Try to set state `missed` through any function or client write | Not possible; permission denied or no such path | DB | written |
 | TC-E-06 | FR-11 | Two sessions: the generator runs while `stop_prescription` or `update_resident` (deactivate) runs (task T-022), and while `update_round_slot` runs (task T-031) | No live event remains for a stopped prescription, inactive resident or old slot time; a record committed during a stop is never cancelled | INT | todo |
 | TC-E-07 | FR-31 | Move 08:00 to 07:00 at 07:30; 08:00 to 09:00 at 08:30; 08:00 to 09:00 after an early record at 07:45 | Today's events untouched, no duplicate and no lost dose; later days regenerated at the new time | DB | todo |
 | TC-E-08 | FR-13, FR-14 | Set demo thresholds (2 and 4 minutes) while a 20-minute-old unrecorded dose and a not-yet-started dose exist; then restore 30 and 120 | The started dose keeps its stored times and a stamped Missed stays Missed; the not-yet-started dose gets the new times in place (same id and `scheduled_at`) | DB | todo |
 | TC-E-09 | FR-14 | `advance_dose_states` runs while a record is being committed for the same event | The record is never overwritten; `dose_events_recorded_chk` never fails | INT | todo |
 | TC-E-10 | FR-13, FR-31 | Move 20:00 to 21:00 at 10:00 for later days, then save settings at 11:00 with unchanged thresholds, then with changed thresholds | Today's events and the next-day change are untouched; only the stored times of unstarted events change | DB | todo |
-| TC-E-11 | FR-11 | Reactivate a resident one minute before a slot | Events for the resident exist at once, before the next 30-minute run | DB | todo |
+| TC-E-11 | FR-11 | Reactivate a resident one minute before a slot | Events for the resident exist at once, before the next 30-minute run | DB | written |
 | TC-D-01 | FR-15 | Record Given on a due dose with planned quantity | Record saved; event recorded | DB, E2E | written |
 | TC-D-02 | FR-15 | Skipped and Refused without a reason; with a reason | `REASON_REQUIRED`; saved with reason | DB | written |
 | TC-D-03 | FR-17 | Given with a different quantity, no reason; with a reason | `REASON_REQUIRED`; saved with `quantity_differs` | DB | written |

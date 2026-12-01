@@ -16,7 +16,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
 | Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (merge of PR #4, `69ebf6c`); their CI result was not checked in this session. Nothing applied to the hosted dev project |
-| Next task | T-015 (screens, branch `feat/t-015-prescription-screens`), then T-021 and T-022 (branch `feat/t-021-engine`). Until T-022 passes in CI, see the warning above. Also T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Next task | Owner: push both branches, open their pull requests and check CI (`feat/t-021-engine`: `Files=15, Tests=732`). T-021 and T-022 are written, awaiting CI; the warning above stays until that run passes. Also D-060, D-061, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines

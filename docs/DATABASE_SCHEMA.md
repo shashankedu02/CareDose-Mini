@@ -267,7 +267,7 @@ A void returns the event to what time says (and Missed stays Missed once stamped
 
 ### 5.3 Event generation and maintenance (module M05 internal functions)
 
-Only these functions write `dose_events`; M03, M04 and M06 call them and never write the table: `m05_generate_events()`, `m05_cancel_events(...)`, `m05_attach_record(...)`, `m05_recompute_event(...)`.
+Only these functions write `dose_events`; M03, M04 and M06 call them and never write the table: `m05_generate_events()`, `m05_cancel_events(p_cause, p_target_id, p_from)`, `m05_attach_record(p_dose_event_id, p_record_id, p_stamp_missed)`, `m05_recompute_event(p_dose_event_id)` (D-057, D-059).
 
 **Locking.** Generation and every function that can change who has events (`create_prescription`, `stop_prescription`, `update_resident` when `active` changes, `update_round_slot`, `update_settings`) first take `pg_advisory_xact_lock(hashtextextended('dose_events_maintenance', 0))`, before reading prescription, resident or slot rows. This stops the 30-minute generator from inserting events after a stop or deactivation has scanned for them. One exception: `update_resident` first locks its resident row `for no key update`, because it must read the active flag to know whether it needs this lock, and then takes it before writing. So code that holds this lock must never lock a resident row (`for update`, `for no key update` or `for share`); foreign key checks are fine (D-039).
 
@@ -280,7 +280,7 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 3. Set `opens_at`, `overdue_at`, `missed_at` from the current `app_settings`, and `slot_label` from the slot.
 4. `insert ... on conflict do nothing` on the unique slot-day index, so rerunning is safe.
 
-**Cancelling for stop, replace, deactivate.** The cancel function locks the candidate event rows (`for update`) and then re-checks, in a new statement, that no record exists in the chain, so a record committed a moment earlier is never cancelled. `record_dose` takes the same row lock.
+**Cancelling for stop, replace, deactivate.** The cancel function locks the candidate event rows (`for update`) and then re-checks, in a new statement, that no record exists in the chain, so a record committed a moment earlier is never cancelled. That statement judges the time by the clock read after the locks (`clock_timestamp()`), so a dose that became Overdue during a wait is never cancelled (D-059). `record_dose` takes the same row lock.
 
 | Cause | What is cancelled |
 |---|---|
@@ -303,7 +303,7 @@ Overdue and missed events are never cancelled; a supervisor can record Skipped o
 | `retry_push` | every 5 min | `dispatch_notifications()` again, for rows that are `pending` or `failed` or `sending` with an expired lease, always with attempts < 3 and not expired |
 | `retention` | daily | purge `sent`, `expired` and `no_subscription` rows of `notification_log` older than 30 days |
 
-`advance_dose_states()` locks the rows it changes (`for update skip locked`) and repeats `current_record_id is null` in its `update`, so it can never overwrite a record made a moment earlier. It stamps `overdue_marked_at` and `missed_marked_at` once and writes `dose.overdue` and `dose.missed` audit rows once per event.
+`advance_dose_states()` locks the rows it changes (`for update skip locked`) and repeats `current_record_id is null` in its `update`, so it can never overwrite a record made a moment earlier. It stamps `overdue_marked_at` and `missed_marked_at` once and writes `dose.overdue` and `dose.missed` audit rows once per event. A dose it first sees already Missed is stamped Missed only (D-062).
 
 ### 5.5 Notification planning window
 

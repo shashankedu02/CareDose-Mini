@@ -410,3 +410,16 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: answers D-053.
 - Decision: when a resident is reactivated, doses restart automatically for every prescription still active. Both confirmation messages, deactivate and reactivate, explain what happens to doses. There is no extra review step.
 - **This is the riskiest default taken so far: a prescription that should have ended or changed while the resident was away starts prompting again with no one looking at it. It must be medically reviewed before any real use.**
+
+## D-062 A dose first seen Missed is stamped Missed only (Accepted by owner, 2026-12-01)
+- Context: T-021. The documents said each stamp is set once, not what happens when the minute job first sees a dose that is already Missed, for example after a pause.
+- Decision: it stamps `missed_marked_at` only and writes `dose.missed` only. The Overdue stamp stays empty and there is no `dose.overdue` row, as for a late entry through `record_dose`.
+- Consequences: an empty `overdue_marked_at` does not mean the dose was never Overdue by time.
+
+## D-063 State job and cancel hooks: details (Accepted by default, 2026-12-01)
+- Context: T-021 and T-022. The owner may change any of these.
+- Decision:
+  - `advance_dose_states()` returns how many doses it changed. It also saves `due`, with no audit row. `dose.overdue` and `dose.missed` rows have entity `dose_event`, no actor and no details. It locks only the rows that are about to change, and skips a row someone else holds.
+  - `m05_cancel_events` checks `p_from` against the date the transaction began, which is the date the calling function checked. After the locks it reads the clock, and judges the effective state, the passed time and, for a deactivation or a round time change, "today" by that reading.
+  - `update_resident` adds `events_cancelled` only when it deactivates, which is when it calls the function. Reactivating calls the generator and adds no count.
+- Consequences: the `slot_changed` cause and `m05_recompute_event` are built as D-059 says, but nothing calls or tests them until T-031 and T-027.
