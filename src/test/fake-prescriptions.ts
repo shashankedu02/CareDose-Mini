@@ -24,6 +24,7 @@ export interface PrescriptionRow {
   status: "active" | "stopped";
   stop_effective_on: string | null;
   stop_reason: string | null;
+  awaiting_confirmation_since: string | null;
   prescription_slots: { round_slot_id: string }[];
 }
 
@@ -52,6 +53,7 @@ export const demoPrescription = (
   status: "active",
   stop_effective_on: null,
   stop_reason: null,
+  awaiting_confirmation_since: null,
   prescription_slots: [{ round_slot_id: MORNING }],
   ...change,
 });
@@ -119,5 +121,27 @@ export function stopFakePrescription(
     stop_effective_on: text(args.p_effective_on),
     stop_reason: optional(args.p_reason),
   });
+  return row.id;
+}
+
+/** What `update_resident` does to prescriptions when it deactivates (D-065). */
+export function holdFakePrescriptions(
+  rows: PrescriptionRow[],
+  residentId: unknown,
+) {
+  for (const row of rows) {
+    if (row.resident_id === residentId && row.status === "active") {
+      row.awaiting_confirmation_since ??= "2026-01-10T00:00:00Z";
+    }
+  }
+}
+
+/** `confirm_prescription`; returns the id. */
+export function confirmFakePrescription(
+  rows: PrescriptionRow[],
+  args: Args,
+): string {
+  const row = rows.find((item) => item.id === args.p_prescription_id)!;
+  row.awaiting_confirmation_since = null;
   return row.id;
 }

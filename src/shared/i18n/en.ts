@@ -71,7 +71,7 @@ export const en = {
     confirmDeactivate:
       "Deactivate this resident? Unrecorded doses from today that are not yet Overdue will be cancelled. One whose time has passed will not come back, even if you reactivate. Overdue and Missed doses stay. The resident leaves the active list; their details are kept.",
     confirmReactivate:
-      "Reactivate this resident? Doses start again at once, with no further check, for every prescription still active, also one with a later stop date, until that date. Cancelled doses whose time has passed do not come back. The resident returns to the active list.",
+      "Reactivate this resident? Doses do not restart on their own. A supervisor must confirm each prescription on this screen. Until a prescription is confirmed, no new doses are created for it, so no new dose will show as due, Overdue or Missed. The resident returns to the active list.",
     yesDeactivate: "Yes, deactivate",
     yesReactivate: "Yes, reactivate",
     loadFailed: "The residents could not be loaded.",
@@ -137,6 +137,18 @@ export const en = {
     stopEarlier: "Stop earlier",
     stopFrom: "Stop takes effect from",
     stopReason: "Stop reason",
+    // After a reactivation (D-065).
+    awaiting: "Awaiting supervisor confirmation",
+    awaitingHelp:
+      "No new doses are created for it until a supervisor confirms.",
+    awaitingCount: "Prescriptions waiting:",
+    awaitingSummary:
+      "No new doses are created for them until a supervisor confirms each one.",
+    reactivateFirst: "Reactivate the resident before confirming.",
+    confirm: "Confirm",
+    confirmQuestion:
+      "Start doses again for this prescription? First check every entry above against the doctor's note. Doses whose time is still ahead are created again. Doses whose time has passed stay cancelled.",
+    yesConfirm: "Yes, confirm",
     // What a stop does to doses (D-059, D-060).
     stopEffect:
       "Doses from the date you choose that are not yet due, or due but not recorded, will be cancelled. Doses already overdue or missed stay and can still be recorded.",

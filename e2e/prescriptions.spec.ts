@@ -114,3 +114,47 @@ test("a supervisor adds a prescription and stops it, at 360 px", async ({
     stop_effective_on: today,
   });
 });
+
+test("after a reactivation, a supervisor confirms, at 360 px", async ({
+  page,
+  context,
+}) => {
+  const long = "DEMO" + "x".repeat(96);
+  const backend = await signedInAs(context, "supervisor", {
+    prescriptions: [
+      demoPrescription({
+        id: "00000000-0000-4000-d000-000000000902",
+        resident_id: BALA,
+        medicine_name: long,
+      }),
+    ],
+  });
+  await page.goto(`/residents/${BALA}`);
+  await expect(page.getByRole("heading", { name: long })).toBeVisible();
+  const waiting = page.getByText("Awaiting supervisor confirmation");
+
+  await button(page, "Deactivate").click();
+  await button(page, "Yes, deactivate").click();
+  await expect(waiting).toHaveCount(2);
+  await expect(
+    page.getByText("Reactivate the resident before confirming."),
+  ).toBeVisible();
+  await expectAccessibleAndFitting(page);
+
+  await button(page, "Reactivate").click();
+  await expect(
+    page.getByText("Doses do not restart on their own."),
+  ).toBeVisible();
+  await expectAccessibleAndFitting(page);
+  await button(page, "Yes, reactivate").click();
+  await expect(button(page, "Deactivate")).toBeVisible();
+  await expect(waiting).toHaveCount(2);
+  await expectAccessibleAndFitting(page);
+
+  await button(page, `Confirm: ${long}`).click();
+  await expect(button(page, "Cancel")).toBeFocused();
+  await expectAccessibleAndFitting(page);
+  await button(page, "Yes, confirm").click();
+  await expect(waiting).toHaveCount(0);
+  expect(backend.prescriptions[0]?.awaiting_confirmation_since).toBeNull();
+});

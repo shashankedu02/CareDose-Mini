@@ -33,6 +33,7 @@ Every file, what it is for, and when to read it. Each fact lives in one owning d
 | [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | Functions, Edge Functions, error codes, validation | Any write or screen-to-data work |
 | [DATA_FLOW.md](DATA_FLOW.md) | Sequences for prescribing, recording, states, notifications | Understanding behaviour end to end |
 | [MODULE_BREAKDOWN.md](MODULE_BREAKDOWN.md) | Modules, dependencies, acceptance criteria | Picking and finishing a module |
+| [DESIGN_D065_CONFIRMATION.md](DESIGN_D065_CONFIRMATION.md) | Design of the confirmation after reactivation | Working on reactivation, generation or waiting prescriptions |
 
 ## Build and run
 

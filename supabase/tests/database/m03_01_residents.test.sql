@@ -151,7 +151,7 @@ select results_eq(
   $$ values
        ('resident.updated'::text, '{"active": true, "active_changed": false}'::jsonb),
        ('resident.updated',
-        '{"active": false, "active_changed": true, "events_cancelled": 0}'::jsonb),
+        '{"active": false, "active_changed": true, "events_cancelled": 0, "prescriptions_awaiting": 0}'::jsonb),
        ('resident.updated', '{"active": true, "active_changed": true}'::jsonb) $$,
   'each edit writes one audit row with the flags, and a deactivation the count too');
 

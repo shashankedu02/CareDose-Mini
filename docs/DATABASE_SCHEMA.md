@@ -98,9 +98,10 @@ Unique `(slot_time) where active`.
 | `idempotency_key` | uuid NN | client-generated; unique with `created_by` |
 | `request_hash` | text NN | hash of the normalised parameters, to detect a reused key with different data |
 | `replaces_prescription_id` | uuid | FK self; set when this replaces a stopped one |
+| `awaiting_confirmation_since` | timestamptz | empty means not waiting. Set when the resident is deactivated, on each prescription that can still create doses; while set, no dose is generated for it. Cleared only by `confirm_prescription` (D-065, D-067, section 5.3) |
 | `created_at`, `created_by` | NN | `created_by` FK `staff_profiles` |
 
-A prescription is never updated except to stop it (D-009). A stop with a future `stop_effective_on` leaves it generating events before that date; the date can be brought earlier by calling `stop_prescription` again, never later, also when a replacement made the stop (D-054). Once the date has arrived nothing changes it. The row keeps the latest stop; the audit row keeps the one before (D-050). A prescription is replaced at most once. One with a future stop made by `stop_prescription` may be replaced when the first dose date is on or before that date (D-049). Nothing may start while an earlier prescription in the replacement chain still runs (D-054). When it replaces another, `start_date` is the first dose date: it must be today or later (local) and is entered by the supervisor, never calculated.
+A prescription is never updated except to stop it (D-009) and to set or clear `awaiting_confirmation_since` (D-065). A stop with a future `stop_effective_on` leaves it generating events before that date; the date can be brought earlier by calling `stop_prescription` again, never later, also when a replacement made the stop (D-054). Once the date has arrived nothing changes it. The row keeps the latest stop; the audit row keeps the one before (D-050). A prescription is replaced at most once. One with a future stop made by `stop_prescription` may be replaced when the first dose date is on or before that date (D-049). Nothing may start while an earlier prescription in the replacement chain still runs (D-054). When it replaces another, `start_date` is the first dose date: it must be today or later (local) and is entered by the supervisor, never calculated.
 
 ### 3.6 `prescription_slots`
 
@@ -212,7 +213,7 @@ Duplicate prevention is layered: the function locks the dose event row and refus
 
 `id` bigint identity PK; `at` timestamptz NN default now(); `actor_id` uuid (null for system jobs); `action` text NN; `entity` text NN; `entity_id` uuid; `details` jsonb NN default `'{}'`. Details never contain names of residents or medicines beyond ids.
 
-Action codes: `staff.created`, `staff.updated`, `resident.created`, `resident.updated`, `prescription.created`, `prescription.stopped`, `dose.recorded`, `dose.corrected`, `dose.voided`, `slot.created`, `slot.updated`, `settings.updated`, `events.generated`, `dose.overdue`, `dose.missed`, `push.subscribed`, `push.unsubscribed`.
+Action codes: `staff.created`, `staff.updated`, `resident.created`, `resident.updated`, `prescription.created`, `prescription.stopped`, `prescription.confirmed`, `dose.recorded`, `dose.corrected`, `dose.voided`, `slot.created`, `slot.updated`, `settings.updated`, `events.generated`, `dose.overdue`, `dose.missed`, `push.subscribed`, `push.unsubscribed`.
 
 ## 4. Append-only enforcement
 
@@ -273,7 +274,7 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 
 **Dates.** "Today" and "local date" always mean the Asia/Kolkata date, `(now() at time zone 'Asia/Kolkata')::date`. The database session's `current_date` is never used.
 
-**Generation.** For each local date from today up to the local date of `now() + event_horizon_hours` (and only for times no later than that moment, D-056), for every prescription that is `active`, **or `stopped` with a `stop_effective_on` later than that date**, with `start_date <= date <= coalesce(end_date, date)` and (`stop_effective_on` is null or `date < stop_effective_on`), whose resident is active, and each of its slots that is active:
+**Generation.** For each local date from today up to the local date of `now() + event_horizon_hours` (and only for times no later than that moment, D-056), for every prescription that is `active`, **or `stopped` with a `stop_effective_on` later than that date**, with `start_date <= date <= coalesce(end_date, date)` and (`stop_effective_on` is null or `date < stop_effective_on`), with `awaiting_confirmation_since` null, whose resident is active, and each of its slots that is active:
 
 1. `scheduled_at = (date + slot_time) at time zone 'Asia/Kolkata'`. Never create an event whose `scheduled_at` is already in the past.
 2. Skip the slot and date if a live (not cancelled) event for it already exists for **any earlier prescription in the `replaces_prescription_id` chain** (walk the chain, so A, then B replacing A, then C replacing B). Whether that event is recorded or still open, the round is not prompted twice.
@@ -288,7 +289,9 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 | Replace (`create_prescription` with `p_replaces_id`) | From the new `start_date`: only events with no record and `scheduled_at` later than now. Unrecorded events whose time has already passed are **kept** (they stay due, overdue or missed) so a dose cannot vanish between the old and new prescription. A kept event shows "Prescription stopped on <date>. Confirm with the supervisor before giving" (section 6) |
 | Deactivate a resident | From today: events with no record whose effective state is `scheduled` or `due` |
 
-Overdue and missed events are never cancelled; a supervisor can record Skipped or Refused with a reason such as "prescription stopped". A void on an event of a stopped prescription reopens nothing by itself: the event shows by time like any unrecorded dose and a supervisor re-enters it. A slot counts as **in use** (`SLOT_IN_USE`) while any prescription is `active` or `stopped` with a future `stop_effective_on`. Reactivating a resident calls `m05_generate_events` at once.
+Overdue and missed events are never cancelled; a supervisor can record Skipped or Refused with a reason such as "prescription stopped". A void on an event of a stopped prescription reopens nothing by itself: the event shows by time like any unrecorded dose and a supervisor re-enters it. A slot counts as **in use** (`SLOT_IN_USE`) while any prescription is `active` or `stopped` with a future `stop_effective_on`. Reactivating a resident creates no dose (D-065).
+
+**Waiting for confirmation (D-065, D-067).** A prescription can still create doses when its stop date is empty or after today and its end date is empty or today or later. When `update_resident` deactivates a resident it sets `awaiting_confirmation_since` on each such prescription that is not already waiting, and its audit row holds `prescriptions_awaiting`. Reactivating changes nothing. A new or replacement prescription is never waiting. While a mark is set, no caller of `m05_generate_events` creates a dose for that prescription, so nothing becomes Overdue or Missed for it. A stop or replacement leaves the mark; once the stop date arrives it has no effect. `confirm_prescription` clears one mark and calls the generator in the same transaction, which creates the doses still ahead, also where a cancelled one exists for the same round and date; passed doses stay cancelled.
 
 **Slot changes.** `update_round_slot` (time change or deactivation) applies **from the next local day**: today's events are untouched. It cancels unrecorded events with `local_date > today` (`slot_changed`) and regenerates them with the new time. A new prescription created later today for that slot uses the slot's time at creation, if still in the future. A rename changes no existing event (they keep their `slot_label`).
 

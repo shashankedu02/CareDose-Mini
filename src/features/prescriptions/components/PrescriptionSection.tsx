@@ -4,8 +4,14 @@ import { formatDate, todayInIndia } from "../../../shared/lib/time";
 import { linkButton, textLink } from "../../../shared/ui/classes";
 import { usePrescriptions } from "../hooks/usePrescriptions";
 import { useRoundSlots } from "../hooks/useRoundSlots";
-import { canStop, type Prescription, type RoundSlot } from "../prescription";
+import {
+  canStop,
+  isAwaitingConfirmation,
+  type Prescription,
+  type RoundSlot,
+} from "../prescription";
 import { slotNames } from "../slot-names";
+import { ConfirmPrescription } from "./ConfirmPrescription";
 import { Detail, LoadProblem } from "./parts";
 
 interface Props {
@@ -19,20 +25,30 @@ function Item({
   prescription,
   slots,
   manages,
+  residentActive,
 }: {
   prescription: Prescription;
   slots: RoundSlot[];
   manages: boolean;
+  residentActive: boolean;
 }) {
   const words = en.prescriptions;
   const stopped = prescription.status === "stopped";
   const action = stopped ? words.stopEarlier : words.stop;
+  const awaiting = isAwaitingConfirmation(prescription, todayInIndia());
 
   return (
     <li className="py-3">
       <h4 className="text-lg font-semibold wrap-anywhere">
         {prescription.medicine_name}
       </h4>
+      {awaiting && (
+        <div className="mt-1 rounded-md border-2 border-ink p-2">
+          <p className="font-bold">{words.awaiting}</p>
+          <p>{words.awaitingHelp}</p>
+          {manages && !residentActive && <p>{words.reactivateFirst}</p>}
+        </div>
+      )}
       <dl className="mt-1 flex flex-col gap-2">
         {stopped && prescription.stop_effective_on && (
           <>
@@ -87,6 +103,10 @@ function Item({
           }
         />
       </dl>
+      {/* After the entries, so that they are read before confirming. */}
+      {awaiting && manages && residentActive && (
+        <ConfirmPrescription prescription={prescription} />
+      )}
       {manages && canStop(prescription, todayInIndia()) && (
         <Link
           to={`/residents/${prescription.resident_id}/prescriptions/${prescription.id}/stop`}
@@ -124,6 +144,7 @@ export function PrescriptionSection({
               prescription={item}
               slots={slots.data ?? []}
               manages={manages}
+              residentActive={residentActive}
             />
           ))}
         </ul>

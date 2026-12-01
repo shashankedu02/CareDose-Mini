@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSupabase } from "../../../shared/supabase/context";
 import {
+  confirmPrescription,
   createPrescription,
   stopPrescription,
   type PrescriptionFields,
@@ -34,5 +35,12 @@ export function useStopPrescription(prescriptionId: string) {
   return usePrescriptionWrite(
     ({ effectiveOn, reason }: { effectiveOn: string; reason: string }) =>
       stopPrescription(client, prescriptionId, effectiveOn, reason),
+  );
+}
+
+export function useConfirmPrescription(prescriptionId: string) {
+  const client = useSupabase();
+  return usePrescriptionWrite<void>(() =>
+    confirmPrescription(client, prescriptionId),
   );
 }

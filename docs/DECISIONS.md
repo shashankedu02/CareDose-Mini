@@ -395,8 +395,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - For T-021: after a void past `missed_at`, an event can be stored as `missed` with no stamp. `advance_dose_states` must go by the empty stamp, not by the stored state.
 
 ### Questions and answers
-1. "From" a date is read as `local_date`. So a stop or a deactivation effective today, made at 12:05 AM, keeps yesterday's 11:45 PM dose, which is still due and can be recorded. Is that right? **Answer: yes, provisional, medical reviewer to confirm.**
-2. A slot change cancels every unrecorded event after today, also one already open for recording (a 12:15 AM dose at 11:30 PM the evening before). Is that right? **Answer: yes, provisional, medical reviewer to confirm.**
+1. "From" a date is read as `local_date`. So a stop or a deactivation effective today, made at 12:05 AM, keeps yesterday's 11:45 PM dose, which is still due and can be recorded. Is that right? **Answer: yes, provisional, medical reviewer to confirm.** Confirmed again by D-064.
+2. A slot change cancels every unrecorded event after today, also one already open for recording (a 12:15 AM dose at 11:30 PM the evening before). Is that right? **Answer (reworded by D-067, provisional, medical reviewer to confirm): round time changes start from the next local day, as the locked rule says, and doses already created for today are not changed.** For a dose dated tomorrow that is already open, see D-066: the code still cancels it.
 3. Should the count go on the caller's audit row, as proposed, or should the function write its own row under a new action code (for example `events.cancelled`, like `events.generated`)? The second needs a new code and gives two rows per call. **Answer: on the caller's audit row.**
 4. `now()` is the time the transaction began. If it waited for a lock, a dose that turned Overdue during the wait is still judged `due` and cancelled, although Overdue doses are never cancelled. Should the second statement use the clock at that moment instead? **Answer: yes. Check the current time again after waiting for the lock.**
 5. The answer to D-052 may change the replacement rule. **Answered provisionally by D-060: the rule stays.**
@@ -406,7 +406,7 @@ Entry format: ID, date, status, context, decision, consequences.
 - Decision: use the cautious notice "Prescription stopped on <date>. Confirm with the supervisor before giving", kept in `en.ts` as one constant. Doses kept after a stop may be recorded.
 - Consequences: T-019, T-020, T-022 and T-038 are no longer blocked. They use provisional wording and a provisional rule. The medical reviewer has not confirmed either. The constant is added by the first task that shows the notice (T-019).
 
-## D-061 Doses restart after a resident is reactivated (Accepted by owner (delegated), provisional, pending medical review, 2026-12-01)
+## D-061 Doses restart after a resident is reactivated (Superseded by D-065, which is not yet built, 2026-12-02)
 - Context: answers D-053.
 - Decision: when a resident is reactivated, doses restart automatically for every prescription still active. Both confirmation messages, deactivate and reactivate, explain what happens to doses. There is no extra review step.
 - **This is the riskiest default taken so far: a prescription that should have ended or changed while the resident was away starts prompting again with no one looking at it. It must be medically reviewed before any real use.**
@@ -423,3 +423,37 @@ Entry format: ID, date, status, context, decision, consequences.
   - `m05_cancel_events` checks `p_from` against the date the transaction began, which is the date the calling function checked. After the locks it reads the clock, and judges the effective state, the passed time and, for a deactivation or a round time change, "today" by that reading.
   - `update_resident` adds `events_cancelled` only when it deactivates, which is when it calls the function. Reactivating calls the generator and adds no count.
 - Consequences: the `slot_changed` cause and `m05_recompute_event` are built as D-059 says, but nothing calls or tests them until T-031 and T-027.
+
+## D-064 Stopped notice, kept doses, yesterday's late dose, voided doses and mistaken deactivation (Provisional, delegated answer, pending real clinical review, 2026-12-02)
+- Context: delegated answers to D-052, D-059 question 1 and two points raised after T-022.
+- Decision:
+  - D-052: the stopped-prescription notice of D-060 stays, and recording a kept dose stays allowed.
+  - D-059 question 1: kept as built. A stop or deactivation effective today leaves yesterday's late dose, which can still be recorded.
+  - A voided dose is never cancelled.
+  - A resident deactivated by mistake does not get cancelled doses back.
+- Consequences: no code changes. The notice is not on any screen yet; T-019 adds it. One point is open: today, reactivating creates again any cancelled dose whose time is still ahead, because only past times are never created. Whether "not restored" also covers those must be settled when D-065 is designed.
+
+## D-065 Doses do not restart on their own after reactivation (Provisional, delegated answer, pending real clinical review, 2026-12-02; built under D-067, database part awaiting CI)
+- Context: changes the D-053 answer in D-061.
+- Decision: reactivating a resident or a prescription must not restart dose events automatically. A supervisor confirms by re-activating each prescription explicitly. The screens say plainly that doses do not restart on their own and that prescriptions must be confirmed.
+- **Built later the same day under D-067.** The points below are why it first stopped. The task limited the change to the reactivation function, its callers and tests, and that is not enough:
+  - the `generate_events` job runs `m05_generate_events` every 30 minutes for every active prescription of an active resident, so removing the call in `update_resident` would only delay the restart;
+  - nothing in the schema records that a prescription waits for confirmation;
+  - no function re-activates or confirms a prescription (a stop cannot be undone), and no screen offers it.
+- Consequences: it needs a schema change, a change to the generator, a new function and a change to the prescription screens. Names and open questions are for the owner to settle first (see DEVELOPMENT_LOG, 2026-12-02).
+
+## D-066 Round time changes and open doses (Provisional, delegated answer, pending real clinical review, 2026-12-02)
+- Context: replaces the answer to D-059 question 2.
+- Decision: a dose already open for recording keeps its old times. New round times apply to doses not yet due.
+- **The code differs and was not changed.** For `slot_changed`, `m05_cancel_events` cancels every unrecorded dose dated after today, also one already open (a 12:15 AM dose at 11:30 PM the evening before). Nothing calls this cause yet (`update_round_slot` is T-031), and no test covers it.
+- Today's doses: settled by D-067, answer 4. Round time changes start tomorrow (the locked rule), and today's doses are not changed. The difference above, for a dose dated tomorrow that is already open, stays open until before T-031.
+
+## D-067 Confirmation after reactivation: scope and answers (Approved by owner; the four answers provisional, delegated, pending real clinical review, 2026-12-02)
+- Context: the owner approved the wider change that D-065 needs, and answered four questions.
+- Decision:
+  1. A prescription with a stop date still ahead also waits for confirmation after reactivation.
+  2. A new or replacement prescription entered after reactivation needs no extra confirmation.
+  3. On confirmation, cancelled doses whose time is still ahead are created again. Doses whose time has passed stay cancelled. This narrows D-064: a mistaken deactivation is not undone for doses whose time has passed.
+  4. Round time changes still start tomorrow (the locked rule). Doses already created for today are not changed. D-059 question 2 is reworded to say so.
+- Names and behaviour: [DESIGN_D065_CONFIRMATION.md](DESIGN_D065_CONFIRMATION.md).
+- Consequences: reactivating no longer calls the generator, which replaces that part of D-059, D-061 and D-063. The handover list does not exist yet, so T-028 must show waiting prescriptions.

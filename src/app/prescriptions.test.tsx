@@ -526,3 +526,155 @@ describe("moving straight from one address to another", () => {
     ).toBe("");
   });
 });
+
+describe("waiting for confirmation (D-065)", () => {
+  const CONFIRM = "/rest/v1/rpc/confirm_prescription";
+  const since = "2026-01-10T00:00:00Z";
+  const confirmName = (medicine: string) => `${words.confirm}: ${medicine}`;
+
+  /** Two that wait, and two whose old mark no longer matters. */
+  const waiting = (residentId = bala.id) =>
+    [
+      { id: ID(1), medicine_name: "DEMO Beta" },
+      {
+        id: ID(2),
+        medicine_name: "DEMO Gamma",
+        status: "stopped" as const,
+        stop_effective_on: day(5),
+        stop_reason: "DEMO reason waiting",
+      },
+      {
+        id: ID(3),
+        medicine_name: "DEMO Arrived",
+        status: "stopped" as const,
+        stop_effective_on: day(0),
+        stop_reason: "DEMO reason passed",
+      },
+      { id: ID(4), medicine_name: "DEMO Ended", end_date: day(-1) },
+    ].map((change) =>
+      demoPrescription({
+        resident_id: residentId,
+        awaiting_confirmation_since: since,
+        ...change,
+      }),
+    );
+
+  const item = (medicine: string) =>
+    screen.getByRole("heading", { level: 4, name: medicine }).closest("li")!;
+
+  async function openWaiting(options: FakeBackendOptions = {}) {
+    const backend = renderAt(DETAIL, { prescriptions: waiting(), ...options });
+    await heading("DEMO Beta", 4);
+    return { ...backend, user: userEvent.setup() };
+  }
+
+  test("the resident page and the list say which ones wait", async () => {
+    await openWaiting();
+
+    // Once for the page, and once for each that can still create doses.
+    expect(
+      screen.getAllByText("Awaiting supervisor confirmation"),
+    ).toHaveLength(3);
+    expect(screen.getByText(`${words.awaitingCount} 2`)).toBeVisible();
+    for (const medicine of ["DEMO Beta", "DEMO Gamma"]) {
+      expect(item(medicine)).toHaveTextContent(words.awaiting);
+      expect(item(medicine)).toHaveTextContent(words.awaitingHelp);
+    }
+    for (const medicine of ["DEMO Arrived", "DEMO Ended"]) {
+      expect(item(medicine)).not.toHaveTextContent(words.awaiting);
+    }
+    expect(screen.getAllByRole("button", { name: /^Confirm: / })).toHaveLength(
+      2,
+    );
+  });
+
+  test("ending today or stopping tomorrow, it still shows", async () => {
+    const edges = [
+      { id: ID(1), medicine_name: "DEMO Beta", end_date: day(0) },
+      {
+        id: ID(2),
+        medicine_name: "DEMO Gamma",
+        status: "stopped" as const,
+        stop_effective_on: day(1),
+        stop_reason: "DEMO reason waiting",
+      },
+    ].map((change) =>
+      demoPrescription({
+        resident_id: bala.id,
+        awaiting_confirmation_since: since,
+        ...change,
+      }),
+    );
+    await openWaiting({ prescriptions: edges });
+
+    expect(screen.getByText(`${words.awaitingCount} 2`)).toBeVisible();
+    expect(button(confirmName("DEMO Beta"))).toBeVisible();
+    expect(button(confirmName("DEMO Gamma"))).toBeVisible();
+  });
+
+  test("nothing waiting, no notice", async () => {
+    renderAt(DETAIL, { prescriptions: demo() });
+    await heading("DEMO Beta", 4);
+
+    expect(page()).not.toContain(words.awaiting);
+    expect(screen.queryByRole("button", { name: /^Confirm: / })).toBeNull();
+  });
+
+  test("confirming asks first and takes one prescription", async () => {
+    const backend = await openWaiting();
+    const name = confirmName("DEMO Beta");
+
+    await backend.user.click(button(name));
+    expect(screen.getByText(words.confirmQuestion)).toBeVisible();
+    expect(button(words.cancel)).toHaveFocus();
+    await backend.user.click(button(words.cancel));
+    expect(button(name)).toHaveFocus();
+    expect(backend.calls(CONFIRM)).toEqual([]);
+
+    await backend.user.click(button(name));
+    await backend.user.click(button(words.yesConfirm));
+
+    await screen.findByText(`${words.awaitingCount} 1`);
+    expect(backend.sent(CONFIRM)).toEqual([{ p_prescription_id: ID(1) }]);
+    expect(item("DEMO Beta")).not.toHaveTextContent(words.awaiting);
+    expect(item("DEMO Gamma")).toHaveTextContent(words.awaiting);
+  });
+
+  test("a caregiver sees what waits and cannot confirm", async () => {
+    await openWaiting({ role: "caregiver" });
+
+    expect(screen.getByText(`${words.awaitingCount} 2`)).toBeVisible();
+    expect(item("DEMO Beta")).toHaveTextContent(words.awaiting);
+    expect(screen.queryByRole("button", { name: /^Confirm: / })).toBeNull();
+  });
+
+  test("an inactive resident must be reactivated first", async () => {
+    renderAt(`/residents/${chitra.id}`, { prescriptions: waiting(chitra.id) });
+    await heading("DEMO Beta", 4);
+
+    expect(item("DEMO Beta")).toHaveTextContent(words.awaiting);
+    expect(item("DEMO Beta")).toHaveTextContent(words.reactivateFirst);
+    expect(screen.queryByRole("button", { name: /^Confirm: / })).toBeNull();
+  });
+
+  test("offline, a confirmation cannot be sent", async () => {
+    const backend = await openWaiting();
+    await backend.user.click(button(confirmName("DEMO Beta")));
+
+    offline();
+
+    expect(button(words.yesConfirm)).toBeDisabled();
+    expect(backend.calls(CONFIRM)).toEqual([]);
+  });
+
+  test("a refusal is shown and it still waits", async () => {
+    const backend = await openWaiting({ writeError: "PRESCRIPTION_INACTIVE" });
+    await backend.user.click(button(confirmName("DEMO Beta")));
+    await backend.user.click(button(words.yesConfirm));
+
+    expect(
+      await screen.findByText(en.errors.PRESCRIPTION_INACTIVE),
+    ).toBeVisible();
+    expect(item("DEMO Beta")).toHaveTextContent(words.awaiting);
+  });
+});

@@ -2,8 +2,10 @@ import { vi } from "vitest";
 import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
 import {
+  confirmFakePrescription,
   createFakePrescription,
   demoSlots,
+  holdFakePrescriptions,
   selectPrescriptions,
   stopFakePrescription,
   type KeyStore,
@@ -184,7 +186,8 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
               selectPrescriptions(server.prescriptions, url.searchParams),
             );
       case "/rest/v1/rpc/create_prescription":
-      case "/rest/v1/rpc/stop_prescription": {
+      case "/rest/v1/rpc/stop_prescription":
+      case "/rest/v1/rpc/confirm_prescription": {
         await server.holdWrite;
         if (server.writeUnreachable) throw new TypeError("offline");
         if (server.writeError) {
@@ -197,7 +200,9 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
         const args = JSON.parse(sent) as Record<string, unknown>;
         const id = url.pathname.endsWith("create_prescription")
           ? createFakePrescription(server.prescriptions, keys, args)
-          : stopFakePrescription(server.prescriptions, args);
+          : url.pathname.endsWith("stop_prescription")
+            ? stopFakePrescription(server.prescriptions, args)
+            : confirmFakePrescription(server.prescriptions, args);
         if (server.replyLost) throw new TypeError("connection lost");
         return reply(200, { ok: true, prescription_id: id });
       }
@@ -212,10 +217,11 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
             details: "internal detail text",
           });
         }
-        const id = writeResident(
-          server.residents,
-          JSON.parse(sent) as Record<string, unknown>,
-        );
+        const args = JSON.parse(sent) as Record<string, unknown>;
+        if (args.p_active === false) {
+          holdFakePrescriptions(server.prescriptions, args.p_resident_id);
+        }
+        const id = writeResident(server.residents, args);
         return reply(200, { ok: true, resident_id: id });
       }
       default:

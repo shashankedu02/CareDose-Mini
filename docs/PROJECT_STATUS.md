@@ -16,7 +16,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
 | Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (merge of PR #4, `69ebf6c`); their CI result was not checked in this session. Nothing applied to the hosted dev project |
-| Next task | Owner: push both branches, open their pull requests and check CI (`feat/t-021-engine`: `Files=15, Tests=732`). T-021 and T-022 are written, awaiting CI; the warning above stays until that run passes. Also D-060, D-061, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Next task | Owner: push `fix/d-053-no-auto-restart`, open its pull request and check CI (`Files=16, Tests=764`). The confirmation after reactivation (D-065, D-067) is written, awaiting CI. Also the medical reviewer's points below, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines
@@ -48,8 +48,8 @@ Update at the end of every working session. Last updated: 2026-12-01.
 | D-017 to D-028 audit defaults | Owner | Accepted by default on 2026-12-01 and 2026-12-02; change before the affected migrations are written; D-025 needs the medical reviewer |
 | D-014 Licence | Owner | |
 | D-060 Stopped-prescription notice and recording kept doses (answers D-052) | Medical reviewer | **Provisional, pending review.** T-019, T-020, T-022 and T-038 (due before 10 Dec) are unblocked |
-| D-061 Doses restart after reactivation (answers D-053) | Medical reviewer | **Provisional, riskiest default. Must be reviewed before any real use** |
-| D-059 questions 1 and 2: stop or deactivation just after midnight; round time change while a dose is open | Medical reviewer | Provisional, to confirm |
+| D-065 and D-067 Confirmation after reactivation (replaces D-061) | Medical reviewer | **Provisional, pending real clinical review.** A waiting prescription has no new dose, so nothing new becomes Overdue or Missed for it; only the resident page shows it until the handover list exists |
+| D-059 question 1 (confirmed by D-064) and D-066 round time change while a dose is open | Medical reviewer | Provisional, to confirm. The code differs from D-066 for a dose dated tomorrow that is already open; settle before T-031 |
 | Round slot times (assumed 08:00, 13:00, 20:00) | Medical reviewer | Confirm with Vishwas KR |
 | Wording of Vishwas KR's college in submissions | Owner | "BMC College" vs BMCRI |
 | State-round and VTU dates | Owner | Fill in above |

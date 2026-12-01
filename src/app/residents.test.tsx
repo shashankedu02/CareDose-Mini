@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { en } from "../shared/i18n/en";
 import { fakeBackend, type FakeBackendOptions } from "../test/fake-backend";
+import { demoPrescription } from "../test/fake-prescriptions";
 import { demoResidents } from "../test/fake-residents";
 import { App } from "./App";
 import { Providers } from "./Providers";
@@ -427,6 +428,45 @@ describe("deactivating and reactivating (D-045)", () => {
       },
     ]);
     expect(screen.getByText(en.residents.inactive)).toBeInTheDocument();
+  });
+
+  test("reactivating says plainly that doses do not restart", async () => {
+    await openDetail(chitra.id);
+    await userEvent.click(button(en.residents.reactivate));
+
+    expect(
+      screen.getByRole("group", {
+        name: "Reactivate this resident? Doses do not restart on their own. A supervisor must confirm each prescription on this screen. Until a prescription is confirmed, no new doses are created for it, so no new dose will show as due, Overdue or Missed. The resident returns to the active list.",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  test("prescriptions show as waiting at once, and stay so", async () => {
+    const backend = await openDetail(bala.id, {
+      prescriptions: [
+        demoPrescription({
+          id: "00000000-0000-4000-d000-000000000201",
+          resident_id: bala.id,
+        }),
+      ],
+    });
+    await screen.findByRole("heading", { name: "DEMO Medicine A" });
+    expect(screen.queryByText(en.prescriptions.awaiting)).toBeNull();
+
+    await userEvent.click(button(en.residents.deactivate));
+    await userEvent.click(button(en.residents.yesDeactivate));
+    // On the same screen, with no reload by hand.
+    expect(await screen.findAllByText(en.prescriptions.awaiting)).toHaveLength(
+      2,
+    );
+
+    await userEvent.click(button(en.residents.reactivate));
+    await userEvent.click(button(en.residents.yesReactivate));
+    await screen.findByRole("button", {
+      name: `${en.prescriptions.confirm}: DEMO Medicine A`,
+    });
+    expect(screen.getAllByText(en.prescriptions.awaiting)).toHaveLength(2);
+    expect(backend.calls("/rest/v1/rpc/confirm_prescription")).toEqual([]);
   });
 
   test("an inactive resident can be reactivated", async () => {

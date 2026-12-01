@@ -12,6 +12,36 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-02 (D-065, D-067: confirmation after reactivation, written, awaiting CI)
+
+- Approved by the owner with four answers (D-067). This replaces "not built" in the entry below.
+- Changed (branch `fix/d-053-no-auto-restart`): design file; migration `20261202100000_awaiting_confirmation.sql` (column, mark for residents already inactive, generator and `update_resident`, both copied by script and compared line by line); migration `20261202101000_confirm_prescription.sql`; new tests `m05_04_confirmation` (32 checks); TC-E-11 and the deactivation part of TC-E-06 in `m05_03`, the audit check in `m03_01` and the function lists in `m02_03` updated; waiting notice, list status, Confirm button, new reactivation question; the prescription list is now read again after deactivating or reactivating.
+- Expected CI, `database` job:
+
+  | At | Result |
+  |---|---|
+  | marking (`2071d1b`) | `Files=16, Tests=743` |
+  | tip of the branch | **`Files=16, Tests=764`, `Result: PASS`** |
+
+- Checks: lint, typecheck, unit tests and build after each step (230/230 up to step c, then 239/239, 240/240); browser tests 31/31 with a mocked network, Prettier. The 8 new app tests that needed the screens failed first. Planned database checks compared by script (763, plus 1 in the smoke test); the script now also counts `isnt_empty`. **No SQL has run.** No Supabase command was run.
+- Found while writing: a test dose set 10 minutes in the past would have been dated yesterday if CI ran just after midnight; it now uses the current minute. The design's first reactivation wording said no dose would show as Overdue or Missed; it now says no new dose.
+- **Not done: the handover list.** It does not exist (T-028), so nothing there shows waiting prescriptions.
+- Not tested: the migration's marking of residents already inactive (it runs before any test data exists); two sessions at once (confirming while a deactivation or the generator runs).
+- Deploy order: both migrations before the app, which now reads the new column; without it the prescription list cannot load.
+- For the medical reviewer: a waiting prescription has no new dose, so nothing becomes Overdue or Missed for it and no one is alerted; today only the resident page shows it. A supervisor who reactivates and forgets to confirm leaves the resident with no prompts. A waiting prescription whose end or stop date passes drops out of the notice without ever restarting.
+- Still open: D-066 against `m05_cancel_events` (before T-031).
+
+## 2026-12-02 (D-053 change: recorded, not built)
+
+- Seen in git: pull request #6 is merged into `main` (`ce67c3d`). Its CI run was not checked here.
+- Changed (docs only, branch `fix/d-053-no-auto-restart`): D-064 to D-066; D-061 marked superseded; pointers added in D-059.
+- **D-065 is not built, and reactivating still restarts doses.** Stopped under the task's own limit: the change needs more than the reactivation function, its callers and tests. The screen text is unchanged, because it describes what the code does now.
+- What a design would need: (1) a stored mark on a prescription that waits for confirmation, set when the resident is deactivated; (2) `m05_generate_events` skips marked ones; (3) a new supervisor function that confirms one prescription under the dose-events lock, with a new audit action code, and then generates; (4) in the prescription list, the waiting state and a confirm button; the new reactivation text; tests, including TC-E-11, which now expects doses at once.
+- To settle first: the names (DATABASE_SCHEMA and API_DOCUMENTATION own them); whether a prescription with a stop date still ahead also waits; whether a new or replacement prescription entered after reactivation needs no further confirmation; whether confirming creates again a cancelled dose whose time is still ahead (D-064).
+- Safety point for the design and the medical reviewer: a waiting prescription has no dose, so nothing becomes Overdue or Missed and nobody is alerted. It must stay clearly visible until a supervisor confirms or stops it.
+- D-059 question 2 now differs from the code (D-066). Reported, not changed; settle it before T-031.
+- Checks: lint, typecheck, unit tests, build. No SQL or test changed, so CI should still show `Files=15, Tests=732`.
+
 ## 2026-12-01 (T-015: main merged in, stop screen sentence)
 
 - Seen in git after `git fetch`: pull request #5 (engine) is merged into `main` (`47e6eec`). Its CI run was not checked here.
