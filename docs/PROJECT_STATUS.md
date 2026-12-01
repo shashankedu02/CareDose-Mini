@@ -2,6 +2,14 @@
 
 Update at the end of every working session. Last updated: 2026-12-01.
 
+> ## ⚠️ WARNING: until T-022 is done, nothing cancels a dose
+>
+> Stopping or replacing a prescription, or deactivating a resident, **does not cancel doses already created** (up to 48 hours ahead with the default settings). They stay, and can still be recorded, also as Given. After a replacement, the new prescription also gets no dose wherever the old one still has one, so the **old medicine and quantity** stay listed.
+>
+> **Do not use stop, replace or deactivate on any hosted project or demo.** The Residents screen already has a Deactivate button.
+>
+> Remove this warning only when T-022 is done.
+
 ## Summary
 
 | Item | State |

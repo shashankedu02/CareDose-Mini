@@ -2,6 +2,14 @@
 
 Goal: a working machine for CareDose (Mini) on Windows, **without Docker or WSL**. The app uses a free hosted Supabase project (D-032); database tests run in GitHub Actions (D-035).
 
+> ## ⚠️ WARNING: until T-022 is done, nothing cancels a dose
+>
+> Stopping or replacing a prescription, or deactivating a resident, **does not cancel doses already created** (up to 48 hours ahead with the default settings). They stay, and can still be recorded, also as Given. After a replacement, the new prescription also gets no dose wherever the old one still has one, so the **old medicine and quantity** stay listed.
+>
+> **Do not use stop, replace or deactivate on any hosted project or demo.** The Residents screen already has a Deactivate button.
+>
+> Remove this warning only when T-022 is done.
+
 ## 1. Where to keep the project
 
 Keep the working copy in a path without spaces: `D:\caredose-mini`. It is the only copy to work in.
@@ -40,7 +48,7 @@ Keep the working copy in a path without spaces: `D:\caredose-mini`. It is the on
    In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the **dev** project's API settings. Use the public browser key (anon, or publishable), never the `service_role` or secret key. Leave `VITE_DEMO_MODE=true`. The VAPID key stays a placeholder until T-006. Git ignores this file.
 8. Database tests need no step here. They run in GitHub Actions when you push to GitHub: open the run and check that the `database` job passes. `npm run db:test` needs Docker, so it does not work on this PC (D-035).
 
-Run `npm run db:push` only after the `database` job has passed for the migrations you are about to apply.
+Run `npm run db:push` only after the `database` job has passed for the migrations you are about to apply. The dose event migrations (T-016) bring in the gap in the warning at the top of this page.
 
 ## 4. Edge Function secrets
 
