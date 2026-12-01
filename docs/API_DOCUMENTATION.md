@@ -54,7 +54,7 @@ The "API" is: (a) read-only table and view queries through PostgREST, (b) databa
 | Prescriptions of a resident | `from('prescriptions')` where `resident_id` = ..., with `prescription_slots` |
 | Slots and settings | `from('round_slots')`, `from('app_settings')` |
 | Staff list (admin) | `from('staff_profiles')` |
-| Server time | `rpc('get_server_time')` returns `{ now, timezone }` (any active staff; used to detect a wrong phone clock) |
+| Server time | `rpc('get_server_time')` returns `{ now, timezone }`: the database time as ISO 8601 with an offset, and `Asia/Kolkata` (any active staff; used to detect a wrong phone clock). `NOT_AUTHENTICATED`, `FORBIDDEN`. It writes nothing |
 
 ## 3. Write functions (RPC)
 

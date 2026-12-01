@@ -210,3 +210,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: T-011. All four are listed in DEPENDENCIES; recorded here as they are added.
 - Decision: add `@supabase/supabase-js` 2.120.0, `react-hook-form` 7.92.0, `zod` 4.6.7 and `@hookform/resolvers` 7.0.10 (versions as installed; the lockfile pins them).
 - Consequences: `npm install` also moved `ajv` 6 and 8 to different folders in the lockfile; both versions are still installed. `npm audit` still reports 4 moderate findings.
+
+## D-041 `get_server_time` details (Accepted by default, 2026-12-01)
+- Context: T-011. API_DOCUMENTATION gave the result and who may call it, not the errors or the time zone's source.
+- Decision: it raises `NOT_AUTHENTICATED` without a user and `FORBIDDEN` for anyone who is not active staff. It returns `{ now, timezone }` without an `ok` key, as documented for this read. `timezone` is the fixed `Asia/Kolkata`. It writes no audit row.
+- Consequences: a deactivated person's clock check fails quietly in the app.
