@@ -8,10 +8,17 @@ function isErrorCode(value: unknown): value is ErrorCode {
 
 /**
  * Turns a failed call into user text. A database function puts the error code in
- * `message` (API_DOCUMENTATION section 1). Only catalogue text is ever returned,
- * so `detail`, `hint` and unknown messages cannot reach the screen.
+ * `message` (API_DOCUMENTATION section 1). Supabase Auth puts its own code in
+ * `code`; of those only a wrong email or password has its own text. Only
+ * catalogue text is ever returned, so `detail`, `hint` and unknown messages
+ * cannot reach the screen.
  */
 export function mapRpcError(error: unknown): string {
-  const code = (error as { message?: unknown } | null | undefined)?.message;
-  return isErrorCode(code) ? en.errors[code] : en.genericError;
+  const failure = error as
+    { message?: unknown; code?: unknown } | null | undefined;
+  const message = failure?.message;
+  if (isErrorCode(message)) return en.errors[message];
+  return failure?.code === "invalid_credentials"
+    ? en.signIn.invalidCredentials
+    : en.genericError;
 }

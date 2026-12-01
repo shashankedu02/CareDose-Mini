@@ -12,7 +12,7 @@ export function useClockCheck(): boolean {
   const { auth } = useAuth();
 
   const { data: skewMs } = useQuery({
-    queryKey: ["server-time"],
+    queryKey: ["server-time", auth.status === "signed-in" ? auth.userId : null],
     queryFn: async () => {
       const sentAt = Date.now();
       const server = await getServerTime();

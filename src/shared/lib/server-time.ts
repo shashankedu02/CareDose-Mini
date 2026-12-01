@@ -7,5 +7,5 @@ export interface ServerTime {
 /** `null` means the server time is not available. */
 export type GetServerTime = () => Promise<ServerTime | null>;
 
-// There is no backend yet. T-011 passes in the real `get_server_time` call.
+// Used when there is no backend. Otherwise `Providers` passes in the real call.
 export const unavailableServerTime: GetServerTime = () => Promise.resolve(null);

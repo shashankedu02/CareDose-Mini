@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { signedInAs, type Backend } from "./backend";
 
 /** One online visit, finished when the service worker has cached the app. */
 async function visitOnce(page: Page) {
@@ -19,20 +20,30 @@ const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const offlineBanner = (page: Page) =>
   page.getByText("You are offline.", { exact: false });
 
-test.beforeEach(async ({ page }) => {
-  // Stub sign-in until T-011.
-  await page.addInitScript(() => {
-    window.localStorage.setItem("caredose.stubRole", "caregiver");
-  });
+let backend: Backend;
+
+test.beforeEach(async ({ context }) => {
+  backend = await signedInAs(context, "caregiver");
 });
+
+/** One online visit by a signed-in person, whose role the app then keeps. */
+async function visitSignedIn(page: Page) {
+  await visitOnce(page);
+  await page.goto("/today");
+  await expect(heading(page)).toHaveText("Today");
+}
+
+async function goOffline(context: BrowserContext) {
+  backend.offline = true;
+  await context.setOffline(true);
+}
 
 test("after one online visit, /today reloads offline", async ({
   page,
   context,
 }) => {
-  await visitOnce(page);
-  await page.goto("/today");
-  await context.setOffline(true);
+  await visitSignedIn(page);
+  await goOffline(context);
 
   await page.reload();
 
@@ -48,8 +59,8 @@ for (const [path, title] of [
   ["/today?date=2026-12-17&slot=08:00", "Today"],
 ] as const) {
   test(`opens ${path} offline`, async ({ page, context }) => {
-    await visitOnce(page);
-    await context.setOffline(true);
+    await visitSignedIn(page);
+    await goOffline(context);
 
     const response = await page.goto(path);
 

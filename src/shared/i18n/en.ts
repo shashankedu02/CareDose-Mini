@@ -16,7 +16,26 @@ export const en = {
   },
   signIn: {
     title: "Sign in",
-    unavailable: "Sign-in is not available yet.",
+    email: "Email",
+    password: "Password",
+    submit: "Sign in",
+    submitting: "Signing in...",
+    emailRequired: "Enter your email address.",
+    emailInvalid: "Enter a complete email address.",
+    passwordRequired: "Enter your password.",
+    invalidCredentials: "The email or password is not correct.",
+    notConfigured: "Sign-in is not set up on this app. Ask your admin.",
+  },
+  signOut: "Sign out",
+  loading: "Loading...",
+  accountInactive: {
+    title: "Account deactivated",
+    body: "This account has been deactivated, or it is not set up as a staff account yet. Ask your admin.",
+  },
+  accountUnavailable: {
+    title: "Could not load your account",
+    body: "Check the connection, then try again.",
+    retry: "Try again",
   },
   notAllowed: {
     title: "Not allowed",

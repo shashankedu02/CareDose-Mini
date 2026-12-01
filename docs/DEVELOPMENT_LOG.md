@@ -12,6 +12,31 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-011, final report for the unattended session)
+
+- CI result: run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`) passed both jobs on the first check. No annotations. Read from step results; the test output was not read. T-009 and T-012 marked done.
+- Changed (branch `auto/while-away`, nothing pushed, `main` untouched): four sign-in packages; `get_server_time` migration and pgTAP tests; Supabase client in `src/shared/supabase/`; real sign-in, session, sign-out, role guard, "Account deactivated" and "Could not load your account" screens; admins go from `/today` to Staff; the `caredose.stubRole` stub is deleted (`stub-auth.ts`, `StubAuthProvider.tsx`). It had no test files of its own; the tests that set the stub now use a mocked backend.
+- Commits, oldest first: `c1d1424` docs: mark T-009 and T-012 done after green CI; `2c7d641` build: add Supabase and form packages; `fb91567` feat(db): add get_server_time; `b29e5b2` feat(auth): sign in with Supabase and delete the role stub; `74b1a95` feat(auth): admins start on the Staff screen; `bb76860` test(auth): cover sign-in, account screens and the clock warning; then the docs commit that adds this entry.
+- Changed tests: the admin-on-`/today` "Not allowed" case became "lands on Staff" (D-043); the keyboard test now expects Sign out first; the 48 px check now includes buttons; "calls no other server" now also allows the backend address; the offline tests sign in through the mocked backend; `m02_03` lists the new function.
+- Checks: lint ✓, typecheck ✓, test ✓ (100/100), build ✓, e2e ✓ (25/25), Prettier ✓, db:test not run (needs CI). Gates passed before every commit (e2e before the commits that changed screens or browser tests). One gate failed once: a new browser test, because a test helper overwrote `role: null`; fixed on the first attempt. pgTAP plan counts checked by script: 350, plus the trivial test.
+- Decisions: D-040 to D-043, all accepted by default.
+- Stop reasons: none. No stop rule was triggered. No Supabase or `db:*` command, no push, no hosted access.
+- Open (owner to decide):
+  - The remembered role for an offline start (D-042) is the choice to look at first. It keeps the offline start that T-010 had; without it the app cannot know which screens to show offline.
+  - A deactivated account and an account with no staff profile look the same. Separate screens would need a new database rule.
+  - The wording of the new sign-in and account messages is new.
+  - The DEMO DATA banner still does not read `app_settings.is_demo`; no task names this. The forced password change is T-030.
+  - A hosted project still has no documented way to add caregiver or supervisor accounts before T-030 (D-038).
+  - The build now warns that one JavaScript file is over 500 kB (about 183 KiB gzipped for the whole app). `npm audit` reports 4 moderate findings.
+- Unverified: the new SQL and its test; any real Supabase sign-in, including the seeded demo accounts; that the mocked replies match the real service (sign-in reply, error code, empty profile for a deactivated person); an offline start after the sign-in token has expired; the profile re-check on reconnect; phones and the installed app.
+
+## 2026-12-01 (T-009, T-012 done)
+
+- Changed: tracker, TC-R-02 (passing) and project status. Work from here on is on branch `auto/while-away`.
+- Checks: CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`): `checks` passed, `database` passed (`supabase start`, the second seed run, `supabase test db`). Read from step results through the public API; there were no annotations and the test output was not read.
+- Decisions: none.
+- Open: TC-R-01 (screen part) and TC-R-03 (form message) wait for T-013. Nothing has been applied to a hosted project.
+
 ## 2026-12-01 (T-009, T-012: written, awaiting CI)
 
 - Changed: settings-row migration; `supabase/seed.sql` (three demo staff, three round times; local and CI only) with a CI step that runs it a second time; `residents` migration with `create_resident` and `update_resident` (no event logic; T-022 hook marked in the code); new tests `m02_06`, `m02_07`, `m03_01`; minimum counts raised in the catalogue tests; function list extended with the two new functions. The foundation migration was not edited, and no problem was found in it for these tasks.

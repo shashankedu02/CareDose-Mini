@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
-import { useAuth } from "../features/auth";
+import { SignOutButton, useAuth } from "../features/auth";
 import { en } from "../shared/i18n/en";
+import { AccountGate } from "./AccountGate";
 import { ClockWarning } from "./ClockWarning";
 import { DemoBanner } from "./DemoBanner";
 import { OfflineBanner } from "./OfflineBanner";
@@ -25,12 +26,15 @@ export function Layout() {
         <DemoBanner />
         <OfflineBanner />
         <ClockWarning />
-        <p className="px-4 pt-3 text-sm font-semibold text-accent">
-          {en.appName}
-        </p>
+        <div className="flex items-center justify-between gap-3 px-4 pt-3">
+          <p className="text-sm font-semibold text-accent">{en.appName}</p>
+          {auth.status === "signed-in" && <SignOutButton />}
+        </div>
       </header>
       <main className="flex-1 p-4">
-        <Outlet />
+        <AccountGate>
+          <Outlet />
+        </AccountGate>
       </main>
       {auth.status === "signed-in" && (
         // After main in the page, so focus order matches what people see.

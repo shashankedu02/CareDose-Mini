@@ -205,3 +205,31 @@ Entry format: ID, date, status, context, decision, consequences.
   - `update_resident` locks the resident row `for no key update`, and takes the dose-events lock afterwards and only if the active flag changes. This differs from DATABASE_SCHEMA 5.3, which said to take the lock before reading resident rows: the function cannot know that the flag changes without reading it. It still holds the lock before it writes.
   - Rule for later tasks: code holding the dose-events lock must not lock a resident row `for update`, `for no key update` or `for share`, or the two could deadlock. Plain reads and foreign key checks are fine.
 - Consequences: two supervisors editing one resident are applied one after the other and the later one wins; there is no stale-screen check. `create_resident` takes no idempotency key, so a repeated request creates a second resident. T-013 must at least disable the button while saving; the owner may ask for a key instead.
+
+## D-040 Packages for sign-in (Accepted by default, 2026-12-01)
+- Context: T-011. All four are listed in DEPENDENCIES; recorded here as they are added.
+- Decision: add `@supabase/supabase-js` 2.120.0, `react-hook-form` 7.92.0, `zod` 4.6.7 and `@hookform/resolvers` 7.0.10 (versions as installed; the lockfile pins them).
+- Consequences: `npm install` also moved `ajv` 6 and 8 to different folders in the lockfile; both versions are still installed. `npm audit` still reports 4 moderate findings.
+
+## D-041 `get_server_time` details (Accepted by default, 2026-12-01)
+- Context: T-011. API_DOCUMENTATION gave the result and who may call it, not the errors or the time zone's source.
+- Decision: it raises `NOT_AUTHENTICATED` without a user and `FORBIDDEN` for anyone who is not active staff. It returns `{ now, timezone }` without an `ok` key, as documented for this read. `timezone` is the fixed `Asia/Kolkata`. It writes no audit row.
+- Consequences: a deactivated person's clock check fails quietly in the app.
+
+## D-042 Sign-in choices the documents did not cover (Accepted by default, 2026-12-01)
+- Context: T-011. The stub of D-031 is deleted.
+- Decision:
+  - Sign-out signs out this phone only (`scope: 'local'`), not the person's other devices. It also works offline, and everything the app had loaded for that person is dropped from memory.
+  - The app keeps the signed-in person's id and role in browser storage (`caredose.knownRole`). It is used only when the profile request gets no answer at all, so that the app still opens offline (NFR-03). Any answer from the server wins, and sign-out or an empty profile removes it. It holds no name and no resident data, and it only chooses which screens show; the database enforces access.
+  - Row level security gives a deactivated person and a signed-in person without a profile the same empty result, so one "Account deactivated" screen covers both and says so. Telling them apart would need a new database rule.
+  - The profile is read again when the app returns to the front or back online. If it cannot be read at all, the person sees "Could not load your account" with Try again and Sign out.
+  - Of Supabase Auth's errors only a wrong email or password has its own message; the rest show the general one. `mapRpcError` does this.
+  - The sign-in form only checks that both fields are filled and that the email looks complete. It has no password rule.
+  - Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` the sign-in screen says that sign-in is not set up.
+  - The browser tests build the app against a `.invalid` address and mock every request.
+- Consequences: amends D-031 (the stub). Offline, a person whose sign-in token has expired sees the sign-in screen until the phone is online again (read from the library code, not tried). The forced password change is still T-030.
+
+## D-043 Admins start on Staff when the app opens (Accepted by default, 2026-12-01)
+- Context: T-011. The installed app opens at `/today`, which admins cannot use.
+- Decision: a signed-in admin who arrives at `/today` is sent to Staff. Every other screen outside the person's role still shows "Not allowed" (TC-A-02). The manifest's start address stays `/today`.
+- Consequences: an admin who types `/today` also lands on Staff.

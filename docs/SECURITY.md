@@ -26,6 +26,7 @@
 - Email and password through Supabase Auth; no public sign-up (disabled in the hosted project); admin creates accounts through `admin-create-staff`.
 - Temporary passwords are generated server side, shown once to the admin, and the app prompts for a change at first sign-in (a screen control in v1; the server does not enforce it).
 - Roles: caregiver, supervisor, admin; exactly one per person; inactive staff are denied by RLS and by every function.
+- The browser stores the Supabase session and, for an offline start, the signed-in person's id and role (D-042). The stored role only chooses which screens show. Sign-out removes both.
 - Role matrix and RLS summary: DATABASE_SCHEMA section 7. Function permissions: API_DOCUMENTATION section 3.
 - Deactivating staff (`set_staff_active`) denies every read and write through RLS and the functions and stops notifications; v1 does not ban the Auth user, so sign-in itself may still succeed but shows nothing. The forced password change is a screen control only in v1 (the server does not enforce it); real accounts must be given strong temporary passwords and told to change them.
 - Helper functions used by RLS are `security definer` and executable by `authenticated`; all other internal functions are not (TC-A-07). Names of other staff are exposed only through `v_staff_names`.
