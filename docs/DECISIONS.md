@@ -284,7 +284,7 @@ Entry format: ID, date, status, context, decision, consequences.
   - Q20: `create_prescription` returns `ok`, `prescription_id`, `replayed`; `stop_prescription` returns `ok`, `prescription_id`. Both may raise `NOT_AUTHENTICATED`, `FORBIDDEN` and `NOT_FOUND`. Sign-in and role are checked before the replay check.
   - Q21: supervisors manage prescriptions, caregivers read them, admins have no screen. Active ones are listed first, then stopped ones with their stop date; caregivers also see the stop reason.
   - Q22: the date field is labelled "Date on the doctor's note"; the wording check gets no exception.
-- Consequences: D-049 to D-053 record Q15, Q17, Q1 and Q2, Q23 and Q24.
+- Consequences: D-049 to D-053 record Q15, Q17, Q1 and Q2, Q23 and Q24. D-054 amends Q18: a stop made by a replacement can be moved earlier.
 
 ## D-049 A prescription with a future stop may be replaced (Accepted by owner, 2026-12-01)
 - Context: plan Q15. This **changes the documented rule** that replacing a stopped prescription gives `PRESCRIPTION_INACTIVE`. A separate new prescription would have no replacement link, so overlapping days could be prompted twice.
@@ -311,3 +311,23 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: plan Q24, not answered. Once T-016 and T-022 exist, reactivating a resident creates doses at once for every prescription still active.
 - Provisional, set by the owner: keep the plan's recommendation (T-022 changes both confirmation questions to say what happens to doses; no new review step).
 - Open: flagged for the medical reviewer before T-022.
+
+## D-054 Replacement chains (Accepted by owner, 2026-12-01)
+- Context: asked while building T-014. Neither the documents nor D-048 to D-051 covered changing a prescription while an earlier replacement was still waiting to start. Example: A is replaced by B from 8 Dec.
+- Decision:
+  - The function names are the documented `create_prescription` (which also replaces) and `stop_prescription`. No `m04_` functions: only M05 has a name prefix.
+  - A prescription is replaced at most once. A cannot be replaced again (`PRESCRIPTION_INACTIVE`); change B. D-049 therefore covers only a stop made with `stop_prescription`.
+  - Nothing starts while an earlier prescription in the chain is still running: replacing B with a first dose before 8 Dec gives `VALIDATION_FAILED`.
+  - `stop_prescription` may move any stop that is still in the future to an earlier date, also one made by a replacement, so that "stop it today" is always possible. It never moves one later. B keeps its own first dose date. This **changes the documented rule** and amends D-048 (Q18).
+- How the second rule is applied (accepted by default): the whole chain is checked, not only the prescription being replaced, because an earlier stop in the middle of a chain could otherwise hide one further back that is still running. "Still running" is judged by the stop date alone; an earlier end date does not shorten it, which refuses more.
+- Consequences: if A is replaced by B and B is then stopped before it starts, A still stops on its own date and cannot be replaced again. To change A, stop it and add a new, unlinked prescription. An unlinked one is not covered by the chain's no-double-prompt rule, and nothing stops it overlapping A (D-048, Q7). T-022 must handle both when it adds the event hooks.
+
+## D-055 Prescription functions: details (Accepted by default, 2026-12-01)
+- Context: T-014.
+- Decision:
+  - `p_dose_unit` is passed as text, so that a wrong value gives `VALIDATION_FAILED` and not a raw database error.
+  - The text rules are enforced by the function, the only writer; the tables carry only the checks in DATABASE_SCHEMA 3.5. A date such as `infinity` and a nested list of round times are refused.
+  - For a stop, a missing or blank reason is `REASON_REQUIRED`; one outside 3 to 500 characters is `VALIDATION_FAILED` (the two codes as API_DOCUMENTATION 1.2 describes them). The reason is stored trimmed.
+  - The request hash is SHA-256 over the function name, caller and every parameter in its stored form; round times are sorted, and 1 and 1.00 are the same quantity.
+  - Audit actions are `prescription.created` and `prescription.stopped`, one row per call. A replacement writes only the created row, which also names the replaced prescription and holds the previous stop and both stop dates (D-050).
+  - `created_at` and `created_by` are not null.
