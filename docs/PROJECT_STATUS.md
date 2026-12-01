@@ -2,13 +2,21 @@
 
 Update at the end of every working session. Last updated: 2026-12-01.
 
+> ## ⚠️ WARNING: until T-022 is done, nothing cancels a dose
+>
+> Stopping or replacing a prescription, or deactivating a resident, **does not cancel doses already created** (up to 48 hours ahead with the default settings). They stay, and can still be recorded, also as Given. After a replacement, the new prescription also gets no dose wherever the old one still has one, so the **old medicine and quantity** stay listed.
+>
+> **Do not use stop, replace or deactivate on any hosted project or demo.** The Residents screen already has a Deactivate button.
+>
+> Remove this warning only when T-022 is done.
+
 ## Summary
 
 | Item | State |
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
 | Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `feat/t-013-residents`, not pushed and not on `main`; screens against mocks only. Nothing applied to the hosted dev project |
-| Next task | Owner: push `feat/t-014-prescriptions-db`, open a pull request and check both CI jobs (T-014); get the medical reviewer's answers to D-052 and D-053; create and link the dev project (T-004); try a real sign-in; Android install test for T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Next task | Owner: check CI for `feat/t-014-prescriptions-db` and merge it, then check CI for `feat/t-016-dose-events` (`Files=13, Tests=688`; T-016, T-017). Answer the questions under D-059. Until T-022, see the warning above. Also D-052, D-053, T-004, T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines

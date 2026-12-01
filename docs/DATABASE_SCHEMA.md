@@ -216,7 +216,7 @@ Action codes: `staff.created`, `staff.updated`, `resident.created`, `resident.up
 
 ## 4. Append-only enforcement
 
-Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. `audit_log` also has a `before truncate` trigger (D-034), and `service_role` has no privilege on it, as on every table (D-037). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
+Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. Both also have a `before truncate` trigger (D-034, D-058), and `service_role` has no privilege on it, as on every table (D-037). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
 
 ## 5. Behaviour in the database
 
@@ -273,7 +273,7 @@ Only these functions write `dose_events`; M03, M04 and M06 call them and never w
 
 **Dates.** "Today" and "local date" always mean the Asia/Kolkata date, `(now() at time zone 'Asia/Kolkata')::date`. The database session's `current_date` is never used.
 
-**Generation.** For each local date from today up to `now() + event_horizon_hours`, for every prescription that is `active`, **or `stopped` with a `stop_effective_on` later than that date**, with `start_date <= date <= coalesce(end_date, date)` and (`stop_effective_on` is null or `date < stop_effective_on`), whose resident is active, and each of its slots that is active:
+**Generation.** For each local date from today up to the local date of `now() + event_horizon_hours` (and only for times no later than that moment, D-056), for every prescription that is `active`, **or `stopped` with a `stop_effective_on` later than that date**, with `start_date <= date <= coalesce(end_date, date)` and (`stop_effective_on` is null or `date < stop_effective_on`), whose resident is active, and each of its slots that is active:
 
 1. `scheduled_at = (date + slot_time) at time zone 'Asia/Kolkata'`. Never create an event whose `scheduled_at` is already in the past.
 2. Skip the slot and date if a live (not cancelled) event for it already exists for **any earlier prescription in the `replaces_prescription_id` chain** (walk the chain, so A, then B replacing A, then C replacing B). Whether that event is recorded or still open, the round is not prompted twice.

@@ -1,5 +1,5 @@
 -- TC-A-07, for what exists so far: who may execute which function, and what the
--- helpers answer. dose_effective_state and the Edge Function calls come later.
+-- helpers answer. The Edge Function calls come later.
 -- Later migration tasks add their functions to the lists below.
 -- Everything is rolled back. All people and values are made up.
 begin;
@@ -44,7 +44,9 @@ select set_eq(
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
             ('write_audit'), ('forbid_update_delete'),
             ('create_resident'), ('update_resident'), ('get_server_time'),
-            ('create_prescription'), ('stop_prescription') $$,
+            ('create_prescription'), ('stop_prescription'),
+            ('dose_effective_state'), ('m05_generate_events'),
+            ('m05_attach_record'), ('record_dose') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -55,8 +57,9 @@ select set_eq(
      where has_function_privilege('authenticated', oid, 'EXECUTE') $$,
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
             ('create_resident'), ('update_resident'), ('get_server_time'),
-            ('create_prescription'), ('stop_prescription') $$,
-  'authenticated can execute only the helpers, the client functions and get_server_time');
+            ('create_prescription'), ('stop_prescription'),
+            ('dose_effective_state'), ('record_dose') $$,
+  'authenticated can execute only the helpers, dose_effective_state, the client functions and get_server_time');
 -- D-037: the functions Edge Functions may call arrive with later migrations,
 -- which then list them here.
 select is_empty(
@@ -68,8 +71,9 @@ select set_eq(
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
             ('write_audit'), ('create_resident'), ('update_resident'),
             ('get_server_time'), ('create_prescription'),
-            ('stop_prescription') $$,
-  'every function but the trigger function is security definer');
+            ('stop_prescription'), ('m05_generate_events'),
+            ('m05_attach_record'), ('record_dose') $$,
+  'every function but the trigger function and dose_effective_state is security definer');
 select is_empty(
   $$ select name from pgtap_functions
      where not coalesce(proconfig, '{}'::text[]) @> array['search_path=""'] $$,
