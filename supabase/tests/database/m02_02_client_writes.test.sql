@@ -102,8 +102,8 @@ insert into public.staff_profiles (id, full_name, role, active) values
   ('00000000-0000-4000-a000-0000000000d1', 'DEMO Deactivated', 'admin', false);
 
 -- The catalogue queries must not come back short. (2)
-select ok((select count(*) from pgtap_relations) >= 6,
-  'the catalogue lists at least the six known relations');
+select ok((select count(*) from pgtap_relations) >= 8,
+  'the catalogue lists at least the eight known relations');
 select ok((select count(*) from pgtap_sequences) >= 1,
   'the catalogue lists at least the audit_log sequence');
 
@@ -170,9 +170,9 @@ select is_empty(
   $$ select name from pgtap_relations where relkind in ('m', 'f') $$,
   'there is no materialized view or foreign table, which cannot use row level security');
 
--- (1) Four writes for each of five tables and three for v_staff_names today.
-select ok((select count(*) from pgtap_writes) >= 23,
-  'at least the 23 known write attempts were generated');
+-- (1) Four writes for each of seven tables and three for v_staff_names today.
+select ok((select count(*) from pgtap_writes) >= 31,
+  'at least the 31 known write attempts were generated');
 
 -- Each refusal must be for the missing privilege itself: a row policy or a
 -- function behind a view would give the same error code with another message.

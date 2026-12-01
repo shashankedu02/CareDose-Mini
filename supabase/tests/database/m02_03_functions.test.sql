@@ -43,7 +43,8 @@ select set_eq(
   'select name from pgtap_functions',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
             ('write_audit'), ('forbid_update_delete'),
-            ('create_resident'), ('update_resident'), ('get_server_time') $$,
+            ('create_resident'), ('update_resident'), ('get_server_time'),
+            ('create_prescription'), ('stop_prescription') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -53,8 +54,9 @@ select set_eq(
   $$ select name from pgtap_functions
      where has_function_privilege('authenticated', oid, 'EXECUTE') $$,
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
-            ('create_resident'), ('update_resident'), ('get_server_time') $$,
-  'authenticated can execute only the helpers, the resident functions and get_server_time');
+            ('create_resident'), ('update_resident'), ('get_server_time'),
+            ('create_prescription'), ('stop_prescription') $$,
+  'authenticated can execute only the helpers, the client functions and get_server_time');
 -- D-037: the functions Edge Functions may call arrive with later migrations,
 -- which then list them here.
 select is_empty(
@@ -65,7 +67,8 @@ select set_eq(
   'select name from pgtap_functions where prosecdef',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
             ('write_audit'), ('create_resident'), ('update_resident'),
-            ('get_server_time') $$,
+            ('get_server_time'), ('create_prescription'),
+            ('stop_prescription') $$,
   'every function but the trigger function is security definer');
 select is_empty(
   $$ select name from pgtap_functions
