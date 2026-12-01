@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-003)
+
+- Changed: npm scripts from CONFIGURATION section 2; Vitest with React Testing Library (one test); Playwright on a 360 by 800 mobile Chromium viewport (one test, with an axe check) against a fresh build.
+- Checks: lint ✓, typecheck ✓, test ✓ (1/1), build ✓, check ✓, e2e ✓ (1/1), Prettier check ✓, db:test not run (T-004). Chromium download ✓.
+- Decisions: D-029 (`@testing-library/dom`).
+- Open: pending scripts `db:start`, `db:stop`, `db:reset`, `db:test`, `db:types`.
+
 ## 2026-12-01 (T-002)
 
 - Changed: Vite + React + TypeScript (strict) scaffold with Tailwind, ESLint and Prettier; one placeholder page and the DEMO DATA banner area. Files were written by hand (no generator).

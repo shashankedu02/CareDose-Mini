@@ -6,7 +6,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 |---|---|---|---|---|---|
 | T-001 | M01 | Copy docs to a no-space path, `git init`, set Git identity, first commit by the owner | none | todo | |
 | T-002 | M01 | Vite + React + TypeScript project, Tailwind, ESLint, Prettier, `.editorconfig` check | T-001 | done | 2026-12-01 |
-| T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | todo | |
+| T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | done | 2026-12-01 |
 | T-004 | M01 | `supabase init`, `config.toml`, local stack up, trivial pgTAP test passes | T-001 | todo | |
 | T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | todo | |
 | T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus a hosted free Supabase dev project (or a tunnel to the local stack for both the app and the backend) | T-004, T-005 | todo | |
@@ -44,6 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
+- T-003: the `db:start`, `db:stop`, `db:reset`, `db:test` and `db:types` scripts are pending; add them with T-004 (`db:types` once there is a schema to generate from).
 - T-036 comes before T-006 because the push spike and the real-phone test need a phone to reach both the app and the backend over HTTPS.
 - T-022 follows T-016 because it needs events to exist; T-012 and T-014 deliberately contain no event logic.
 - If time runs short, use the cut list in IMPLEMENTATION_PLAN section 4.
