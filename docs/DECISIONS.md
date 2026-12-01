@@ -396,7 +396,7 @@ Entry format: ID, date, status, context, decision, consequences.
 
 ### Questions and answers
 1. "From" a date is read as `local_date`. So a stop or a deactivation effective today, made at 12:05 AM, keeps yesterday's 11:45 PM dose, which is still due and can be recorded. Is that right? **Answer: yes, provisional, medical reviewer to confirm.** Confirmed again by D-064.
-2. A slot change cancels every unrecorded event after today, also one already open for recording (a 12:15 AM dose at 11:30 PM the evening before). Is that right? **Answer: yes, provisional, medical reviewer to confirm.** Replaced by the answer in D-066; the code still follows this one.
+2. A slot change cancels every unrecorded event after today, also one already open for recording (a 12:15 AM dose at 11:30 PM the evening before). Is that right? **Answer (reworded by D-067, provisional, medical reviewer to confirm): round time changes start from the next local day, as the locked rule says, and doses already created for today are not changed.** For a dose dated tomorrow that is already open, see D-066: the code still cancels it.
 3. Should the count go on the caller's audit row, as proposed, or should the function write its own row under a new action code (for example `events.cancelled`, like `events.generated`)? The second needs a new code and gives two rows per call. **Answer: on the caller's audit row.**
 4. `now()` is the time the transaction began. If it waited for a lock, a dose that turned Overdue during the wait is still judged `due` and cancelled, although Overdue doses are never cancelled. Should the second statement use the clock at that moment instead? **Answer: yes. Check the current time again after waiting for the lock.**
 5. The answer to D-052 may change the replacement rule. **Answered provisionally by D-060: the rule stays.**
@@ -446,4 +446,14 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: replaces the answer to D-059 question 2.
 - Decision: a dose already open for recording keeps its old times. New round times apply to doses not yet due.
 - **The code differs and was not changed.** For `slot_changed`, `m05_cancel_events` cancels every unrecorded dose dated after today, also one already open (a 12:15 AM dose at 11:30 PM the evening before). Nothing calls this cause yet (`update_round_slot` is T-031), and no test covers it.
-- Open: today's doses that are not yet due keep their old times under the locked rule that slot changes apply from the next local day (CLAUDE.md, DATABASE_SCHEMA 5.3). If "not yet due" is meant to include them, that locked rule must change too. This entry does not change it.
+- Today's doses: settled by D-067, answer 4. Round time changes start tomorrow (the locked rule), and today's doses are not changed. The difference above, for a dose dated tomorrow that is already open, stays open until before T-031.
+
+## D-067 Confirmation after reactivation: scope and answers (Approved by owner; the four answers provisional, delegated, pending real clinical review, 2026-12-02)
+- Context: the owner approved the wider change that D-065 needs, and answered four questions.
+- Decision:
+  1. A prescription with a stop date still ahead also waits for confirmation after reactivation.
+  2. A new or replacement prescription entered after reactivation needs no extra confirmation.
+  3. On confirmation, cancelled doses whose time is still ahead are created again. Doses whose time has passed stay cancelled. This narrows D-064: a mistaken deactivation is not undone for doses whose time has passed.
+  4. Round time changes still start tomorrow (the locked rule). Doses already created for today are not changed. D-059 question 2 is reworded to say so.
+- Names and behaviour: [DESIGN_D065_CONFIRMATION.md](DESIGN_D065_CONFIRMATION.md).
+- Consequences: reactivating no longer calls the generator, which replaces that part of D-059, D-061 and D-063. The handover list does not exist yet, so T-028 must show waiting prescriptions.
