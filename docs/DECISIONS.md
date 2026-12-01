@@ -477,3 +477,18 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: `record_dose` judged a dose by `now()`, the time its transaction began. If it waited for the row lock while the dose turned Missed, it treated the dose as Overdue: a caregiver could record it with no reason and no Missed mark.
 - Decision: it reads the server clock after the row lock (`clock_timestamp()`, as D-059 answer 4) and judges the state and the late-entry limit by that reading.
 - Consequences: such a dose now needs a supervisor, a reason and the Missed mark. `recorded_at` and the stamp times are still the transaction's time, so in this rare case the stored Missed stamp can read a moment before `missed_at`.
+
+## D-071 Today screen and record sheet: how they behave (Accepted by default; provisional, pending real clinical review, 2026-12-02)
+- Context: T-019 and T-020. The documents leave these open. The owner may change any of them.
+- Decision:
+  - **Order.** The waiting prescriptions come first, then "Earlier", then today's rounds. Within the rounds, the round with the most urgent dose comes first (Overdue, Due, Missed, not yet due, done), then by time; inside a round the same for residents. "Earlier" goes oldest first. "Earlier" holds Overdue and Missed doses of another date; a dose of another date that is open for recording stays in the rounds and shows its date.
+  - **Clock.** The date, and the 24 hours behind "Earlier", come from the server's time, read each time, never from the phone. If it cannot be read, the list does not load. The list is read again every minute and when the phone returns to the app; the sheet every 15 seconds. When a reading fails, the last list stays with a warning that it may be out of date.
+  - **A list cut short.** If the server holds more rows than it sent, the screen says so and shows none, rather than a list with doses missing.
+  - **Waiting prescriptions** are read from `prescriptions` (of active residents); every dose is read from `v_dose_board`. A failure to read them is said, not hidden.
+  - **Recording.** One tap on Given records it with the planned quantity, when nothing else is asked (CLAUDE.md: one tap). Skipped, Refused, a different quantity and a late entry open a short form. A Given tap is sent only after the sheet has read the dose again, so a quick double tap on the list cannot land on it.
+  - **Retries.** The same attempt keeps its idempotency key and time, so sending it again after a lost reply cannot record twice. Anything changed makes a new attempt. If the reply was lost but the dose is saved, the sheet says so.
+  - **Late entry (Missed, supervisor).** `reported_at` is when it happened, as reported (DATABASE_SCHEMA 3.8). The sheet asks for the real date and time and fills in nothing, so a late entry is never recorded as if it happened now. A supervisor cannot enter a dose after a void until T-027.
+  - **Time of an entry made in time:** the server's time at the tap, not before recording opened.
+  - The sheet is a screen at `/today/:id`, for caregivers and supervisors. An admin is not allowed.
+- Consequences: new strings in `en.ts` (`doses`). The route and the board query are in API_DOCUMENTATION sections 2 and 6.
+- Open for the medical reviewer: (1) one tap records Given and nothing can undo it until T-027; (2) a caregiver may record a different quantity with a reason, with no supervisor involved; (3) "Will stop on <date>" for a stop still ahead; (4) a waiting prescription shows only in its own section on Today and on the resident page, never as a dose; (5) Overdue and Missed doses of a stopped prescription can still be recorded, after the notice (D-060).

@@ -12,6 +12,24 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-02 (T-019, T-020: written, awaiting CI, against mocks)
+
+- Approved by the owner (D-068): the answers to the four blockers recorded in the entry below. Built on branch `feat/t-019-today-screen`.
+- Changed: D-068 to D-071; migration `20261202120000_v_dose_board.sql` with `m07_01_dose_board` (17); migration `20261202121000_record_dose_clock.sql` (`record_dose` copied by script and compared: only the clock read after the lock and its two uses change) with `m06_02_record_clock` (11); T-014 marked `done`; the Today screen, the record sheet and the waiting-prescriptions section; `record_dose` in `rpc.ts`.
+- Expected CI, `database` job: **`Files=18, Tests=798`, `Result: PASS`** (script count 797, plus 1 in the smoke test): 764, +6 in `m02_01` for the new view, +17, +11. `m02_02` is unchanged: a view with joins cannot be written through, and it skips such views.
+
+  | At | Result |
+  |---|---|
+  | view (`fe0033b`) | `Files=17, Tests=787` |
+  | tip of the branch | **`Files=18, Tests=798`** |
+
+- Checks: lint, typecheck, unit tests and build after each step (327 unit tests at the end); browser tests 33/33 at 360 px with a mocked network (axe on Today, the sheet, a saved record and the offline sheet; 48 px targets); Prettier. **No SQL has run.** No Supabase command was run. A test for retries was broken on purpose and failed, then restored.
+- Found while building: Today's layout was thrown away and rebuilt when the doses arrived, which would have flickered and lost the waiting section's state; it now keeps its place. Reading the clock while rendering was refused by lint; the sheet takes the date from its last reading. `reported_at` means when the dose happened, so a late entry asks the supervisor for the real time instead of using the tap.
+- Existing tests changed, not weakened: three that count `get_server_time` calls now start on Residents, because Today reads the server time itself and added calls to the count (`auth.test.tsx` twice, `auth.spec.ts` once). A heading in Today was renamed so that Playwright's substring match on "Today" stays unique.
+- **Never run against a real project or phone.** The board query (an `or` filter with quoted times, a count, `residents!inner`) has only met a mock. Apply both migrations before releasing the app.
+- Not done: the handover list (T-028); correcting or voiding a record (T-027, T-029); notifications. A supervisor cannot enter a dose after a void yet.
+- Open for the medical reviewer: see D-071. Also D-070: in the rare case of a wait, the stored Missed stamp can read a moment before `missed_at`.
+
 ## 2026-12-02 (T-019, T-020: stopped before any code)
 
 - Changed (docs only, branch `feat/t-019-today-screen`, from `main` at `6d2c3c9`): T-016 and T-017 marked `done`; T-011 stays `in_progress` (no real sign-in yet; CI covers only its database function). CI being green is as reported by the owner.
