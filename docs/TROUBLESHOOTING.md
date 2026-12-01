@@ -7,7 +7,7 @@ Add new problems and fixes here as they are found. Format: symptom, likely cause
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `db:push`, `db:test` or `db:types` says it cannot find the project ref | The repository is not linked | Run `npx supabase login`, then link the dev project (ENVIRONMENT_SETUP section 3) |
-| `db:test` mentions Docker | `supabase test db` runs `pg_prove` in a container | A known risk on this PC (D-033). Record the exact message; do not mark database tests as passed |
+| `db:test` mentions Docker | The CLI's `test db` command runs `pg_prove` in a container | A known risk on this PC (D-033). Record the exact message; do not mark database tests as passed |
 | `npm install` fails on peer dependencies | A plugin does not yet support the installed Vite major | Install a Vite version listed in the plugin's peer range and record it in DECISIONS |
 | Types out of date | Schema changed | `npm run db:types`; commit the result |
 | Playwright cannot find a browser | Browsers not installed | `npx playwright install --with-deps chromium` |

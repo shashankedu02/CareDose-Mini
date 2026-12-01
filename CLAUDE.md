@@ -96,13 +96,18 @@ Exact table, column, enum and function names come from DATABASE_SCHEMA and API_D
 npm run lint
 npm run typecheck
 npm run test          # Vitest
-supabase test db      # pgTAP
+npm run db:test       # pgTAP, on the linked dev project only
 npm run test:e2e      # Playwright, only when a screen changed
 ```
 
-Exact scripts are defined in Milestone 0; until they exist, say which checks could not run. Never claim a check passed unless you ran it.
+The database is a hosted project; there is no local stack (D-032, D-033). `npm run db:test` runs against the linked dev project only. `npm run db:push` applies migrations to the linked project and is run by the owner. `npm run db:types` regenerates the database types from the linked project. Test files must run inside `begin;` and `rollback;`.
 
-## 8. Git and attribution rules
+If a check cannot run (for example no project is linked), say so. Never claim a check passed unless you ran it.
+
+## 8. Git, database and attribution rules
+
+- **Stop and ask the owner before any command that changes a hosted project** (push, deploy, set secrets, reset). Approval covers that one command only; the deny rules in `.claude/settings.json` still apply.
+- **Linking is always done by the owner.** An agent never runs `login` or `link`, links only ever the dev project in this repository, and runs `db:test` or `db:types` only after the owner has linked it.
 
 - Commit only when the owner asks. Never push, force-push, rebase published history or change remotes without explicit permission.
 - Commits are authored by the owner. **Do not add** `Co-Authored-By`, `Generated with`, `Claude-Session` or any similar trailer or footer to commits, pull requests, files or docs. Do not list Claude or any AI tool as author, contributor or maintainer anywhere (README, package.json, LICENSE, CHANGELOG). `.claude/settings.json` blanks the attribution for this reason.

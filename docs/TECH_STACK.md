@@ -22,7 +22,7 @@
 | Hosting | Cloudflare Pages (free) | Locked |
 | Unit and component tests | Vitest, React Testing Library, jsdom | Recommended |
 | End to end | Playwright (Chromium mobile emulation) with `@axe-core/playwright` | Recommended |
-| Database tests | pgTAP through `supabase test db` on the hosted dev project (running it without Docker is open, D-033) | Recommended |
+| Database tests | pgTAP through `npm run db:test` on the linked dev project only (running it without Docker is open, D-033) | Recommended |
 | Local stack | None. Development and tests use a free hosted Supabase dev project (D-032) | Accepted by default |
 | Lint and format | ESLint (typescript-eslint, react-hooks, jsx-a11y) and Prettier | Recommended |
 

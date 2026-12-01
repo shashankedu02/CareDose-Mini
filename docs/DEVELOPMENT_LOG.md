@@ -12,6 +12,15 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (agent rules)
+
+- Changed: `CLAUDE.md` and `/verify` now use `npm run db:test`; added the stop-and-ask and owner-only linking rules; `.claude/settings.json` gained deny rules (Bash and PowerShell) for `db push`, `link`, `login`, `db reset`, `db remote commit`, `functions deploy`, `secrets set` and `projects delete`, allows `npm run db:test`, and no longer allows the old local-stack commands.
+- Blocked attempt, 2026-12-01: while checking whether the CLI needs Docker, a command that included `db push --dry-run` against a dummy local address was attempted, against the instruction not to run `db push`. The session's permission check blocked it and it did not run. The new rules are meant to prevent this: that attempt called the CLI through a shell variable, which the `supabase db push` prefix rules would miss, so the wildcard rule `*db push*` covers it.
+- Limits: the rules match command text and are a guard, not a security boundary; another spelling, a script file or a changed npm script could get past them. The wildcard rules also block harmless commands that contain those words. They apply when the agent is started in this repository. They have not been tested in a live session. The `CLAUDE.md` stop-and-ask rule applies whatever the command's spelling.
+- Allow rules cannot check for a linked project. Agents are denied `login` and `link`, and the CLI refuses `--remote` when nothing is linked. No project is linked yet.
+- Checks: lint ✓, typecheck ✓, test ✓ (66/66), build ✓, `settings.json` parses ✓, db:test not run (no linked project).
+- Decisions: none new.
+
 ## 2026-12-01 (T-004, partial)
 
 - Changed: added the `supabase` CLI 3.4.0 dev dependency; ran `supabase init` and converted to `config.toml` (default ports, sign-up off); one pgTAP file; `db:push`, `db:test`, `db:types` with `--remote`; setup, deployment and other documents rewritten for hosted projects. No `start`, `login` or `link` was run and no hosted project was touched.
