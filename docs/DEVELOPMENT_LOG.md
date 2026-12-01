@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-008: written, not yet run)
+
+- Changed: five pgTAP files in `supabase/tests/database/`: access (31), client writes (108), functions (33), append-only (5), constraints (30). TC-A-03, TC-A-06 and TC-A-07 marked written; TC-A-07 covers only what exists now.
+- Checks: reviewed as text; a script confirmed each plan count and the `begin;` and `rollback;` wrappers. Not run: db:test.
+- Decisions: D-034.
+- Open: whether the tests run without Docker (D-033); whether CLI 3 finds files in the subfolder. Three files call `write_audit`, which advances the `audit_log` id sequence even though the rows are rolled back, so ids on the dev project will have gaps.
+
 ## 2026-12-01 (T-007: written, not yet run)
 
 - Changed: `supabase/migrations/20261201123136_foundation.sql` (`user_role`, four tables, helpers, `write_audit`, append-only triggers, grants, RLS, `v_staff_names`).

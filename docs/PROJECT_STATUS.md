@@ -7,7 +7,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 | Item | State |
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
-| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test) |
+| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). First migration and its tests written, not yet run (T-007, T-008) |
 | Next task | Owner: create and link the dev project (T-004); Android install test for T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 

@@ -72,7 +72,7 @@ features/<module>/
 2. `src/features/doses/**` must not import animation or chart libraries (ESLint rule).
 3. Browser code never contains a table `insert`, `update` or `delete` call; writes use wrappers in `src/shared/supabase/rpc.ts`.
 4. Migrations are named `YYYYMMDDHHMMSS_<concern>.sql`, never edited after merging; fix forward with a new migration. Order: enums and extensions, then tables (parents before children) with RLS and grants, then functions, then views, then cron jobs.
-5. pgTAP files mirror migration concerns: `supabase/tests/<module>_*.test.sql`.
+5. pgTAP files mirror migration concerns: `supabase/tests/database/<module>_*.test.sql` (D-034). The trivial `supabase/tests/m01_smoke.test.sql` stays where it is.
 6. Seed data lives only in `supabase/seed.sql`.
 7. Generated files (`database.types.ts`) are committed and regenerated with `npm run db:types`.
 8. File names: components `PascalCase.tsx`; hooks `useThing.ts`; others `kebab-case.ts`.
