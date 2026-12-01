@@ -1,6 +1,6 @@
 # Decisions
 
-A short record of why things are the way they are. Locked decisions (CLAUDE.md section 3) change only through a new entry here approved by the owner. Status: Accepted, Open, Superseded.
+A short record of why things are the way they are. Locked decisions (CLAUDE.md section 3) change only through a new entry here approved by the owner. Status: Accepted, Open, Superseded, and Proposed (written down for the owner; not to be built until accepted).
 
 Entry format: ID, date, status, context, decision, consequences.
 
@@ -359,3 +359,44 @@ Entry format: ID, date, status, context, decision, consequences.
   - `dose_records` gets a statement-level `before truncate` trigger with `forbid_update_delete()`, as `audit_log` has (D-034). It is in its own migration, so it applies also where the T-017 migration already ran.
   - TC-D-08 (a caregiver refused after Missed; a late entry just before and just after the limit) belongs to T-017, with the late entry rules, because `record_dose` holds that logic. It leaves T-027. No task dependency changes: T-027 already depends on T-017.
 - Consequences: the trigger also stops `truncate public.dose_events cascade`. A plain `truncate public.dose_records` was already refused by the foreign key from `dose_events`, so the test uses `cascade` to reach the trigger. AC-M06-5 stays in Milestone 5, because its `was_missed` part is T-028.
+
+## D-059 Parameters for `m05_cancel_events` and `m05_recompute_event` (Proposed, 2026-12-01)
+- **Not accepted. Nothing in this entry is built.** The documents name both functions with "(...)". Sources: D-020, D-025, D-026, D-039, D-056, D-057, DATABASE_SCHEMA 3.7, 3.11 and 5.1 to 5.3, API_DOCUMENTATION 1, 3 and 4.2. Questions the sources do not settle are at the end.
+
+### `m05_cancel_events` (callers: T-022 and T-031)
+
+`m05_cancel_events(p_cause text, p_target_id uuid, p_from date default null) returns integer`
+
+| `p_cause` | `p_target_id` | `p_from` | Events chosen | Stored `cancel_reason` | Caller |
+|---|---|---|---|---|---|
+| `prescription_stopped` | the prescription | required: the new `stop_effective_on` | `local_date >= p_from`, effective state `scheduled` or `due` | `prescription_stopped` | `stop_prescription` (T-022) |
+| `prescription_replaced` | the old prescription | required: the new `start_date` | `local_date >= p_from` and `scheduled_at > now()` (D-025) | `prescription_stopped`, the only fitting one of the three allowed | `create_prescription` (T-022) |
+| `resident_inactive` | the resident | must be null: today | `local_date >= today`, effective state `scheduled` or `due` | `resident_inactive` | `update_resident` (T-022) |
+| `slot_changed` | the round time | must be null: tomorrow | `local_date > today` | `slot_changed` | `update_round_slot` (T-031) |
+
+- "Today" is the Asia/Kolkata date (D-027). The effective state is `dose_effective_state` on the event's stored times.
+- For every cause an event is cancelled only if it is not already cancelled, `current_record_id` is null and **no row at all** exists for it in `dose_records`. A voided dose is therefore never cancelled. No cause reaches an Overdue or Missed dose: two ask for scheduled or due, and the other two reach only times still ahead.
+- Returns the number of events cancelled; 0 is not an error. An unknown cause, a null target, or a `p_from` that is missing, given where it must be null, or before today raises an internal error. These are programming faults, not client error codes.
+- Writes per event: `state` `cancelled`, `cancelled_at` and `updated_at` `now()`, `cancel_reason`. Stored times and stamps stay.
+- Locking: first the dose-events lock (callers already hold it; taking it again costs nothing). Then lock the candidate rows `for update`, in id order. Then, **in a new statement**, update only those that still meet every condition above, so that a record committed a moment earlier is seen. `record_dose` takes the same row lock. No resident row is locked (D-039).
+- `security definer`, empty `search_path`, execute revoked from `public`, `anon`, `authenticated` and `service_role`.
+- Order in the callers: after the caller's own change. In `create_prescription` it must run **before** `m05_generate_events`, or the chain rule still sees the old events as live and the new prescription gets none. `update_round_slot` calls it and then the generator. `update_settings` never calls it: it uses `m05_update_thresholds` and cancels nothing (D-026).
+- Audit: **no row of its own and no new action code.** The caller's row records the action (`prescription.stopped`, `prescription.created` for a replacement, `resident.updated`, `slot.updated`), and the caller adds `"events_cancelled": n` to its `details`, also when n is 0, whenever it called this function. A count holds no name. T-022 then has to add this key to the exact-details checks in `m03_01` and `m04_01`.
+
+### `m05_recompute_event` (caller: `m05_attach_record` for a void, T-027)
+
+`m05_recompute_event(p_dose_event_id uuid) returns public.dose_event_state`
+
+- Returns what the event's state is with no valid record: `dose_effective_state(state, false, opens_at, overdue_at, missed_at, missed_marked_at, now())`. So `scheduled`, `due`, `overdue` or `missed` (`cancelled` for a cancelled event), never `recorded`. A stamped Missed stays `missed` (D-020). An unknown event raises an internal error.
+- Writes nothing, so it writes no audit row; `void_dose_record` writes `dose.voided`. It does not stamp `missed_marked_at`.
+- Takes no lock: the caller already holds the event's row lock. Declared `stable`.
+- `security definer`, empty `search_path`, execute revoked as above.
+- `m05_attach_record` uses the result in its one update on a void. As written now it refuses a void (D-057), so T-027 extends it.
+- For T-021: after a void past `missed_at`, an event can be stored as `missed` with no stamp. `advance_dose_states` must go by the empty stamp, not by the stored state.
+
+### Questions to answer before this is accepted
+1. "From" a date is read as `local_date`. So a stop or a deactivation effective today, made at 12:05 AM, keeps yesterday's 11:45 PM dose, which is still due and can be recorded. Is that right?
+2. A slot change cancels every unrecorded event after today, also one already open for recording (a 12:15 AM dose at 11:30 PM the evening before). Is that right?
+3. Should the count go on the caller's audit row, as proposed, or should the function write its own row under a new action code (for example `events.cancelled`, like `events.generated`)? The second needs a new code and gives two rows per call.
+4. `now()` is the time the transaction began. If it waited for a lock, a dose that turned Overdue during the wait is still judged `due` and cancelled, although Overdue doses are never cancelled. Should the second statement use the clock at that moment instead?
+5. The answer to D-052 may change the replacement rule.
