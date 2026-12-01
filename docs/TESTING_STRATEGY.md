@@ -41,7 +41,7 @@ axe checks on SC-01 to SC-10; manual keyboard pass on the record sheet; check st
 
 ## 6. Test data
 
-`supabase/seed.sql` provides synthetic staff (one of each role), 6 to 8 residents, slots (08:00, 13:00, 20:00), prescriptions and events positioned to show every state during a demo. Past states (Overdue, Missed, recorded) do not come from normal generation, which never creates past events, so test fixtures insert them directly with consistent stored times, records and stamps. For the demo, follow TEST_CASES section 4: the admin sets short thresholds (Overdue after 2 minutes, Missed after 4) and then creates a new demo slot a few minutes ahead, so Overdue and Missed appear within minutes. Moving an existing slot does not help today (D-018). Restore the defaults (30 and 120) afterwards.
+`supabase/seed.sql` runs on local and CI stacks only (D-038); the demo on the hosted project is set up through the app. The final seed (T-033) provides synthetic staff (one of each role), 6 to 8 residents, slots (08:00, 13:00, 20:00), prescriptions and events positioned to show every state during a demo. Past states (Overdue, Missed, recorded) do not come from normal generation, which never creates past events, so test fixtures insert them directly with consistent stored times, records and stamps. For the demo, follow TEST_CASES section 4: the admin sets short thresholds (Overdue after 2 minutes, Missed after 4) and then creates a new demo slot a few minutes ahead, so Overdue and Missed appear within minutes. Moving an existing slot does not help today (D-018). Restore the defaults (30 and 120) afterwards.
 
 ## 7. Out of scope for v1 tests
 

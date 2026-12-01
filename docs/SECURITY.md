@@ -57,6 +57,7 @@ HTTPS everywhere (required by service workers and push). Cloudflare Pages header
 
 ## 7. Privacy and data
 
+- `supabase/seed.sql` runs on local and CI stacks only. Its demo passwords are public, so it must never run on a hosted project (D-038).
 - Demo and development use **synthetic data only**; seed rows are marked DEMO and the banner is shown when `is_demo` is true.
 - No analytics or third-party trackers.
 - Before any real resident data is entered: complete an ethics and legal review (consent, who may access, retention, and the applicability of India's Digital Personal Data Protection Act 2023), set `is_demo` to false deliberately, and review hosting region and backups. v1 is not approved for real health data.

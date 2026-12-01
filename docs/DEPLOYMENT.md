@@ -15,7 +15,7 @@ The commands that change the hosted project are run by the owner, not by an AI a
 
 1. **Demo Supabase project:** the second free project (ENVIRONMENT_SETUP section 3). In Auth settings disable public sign-ups and keep email and password.
 2. **Migrate:** `npx supabase db push --remote=<demo-ref>`. At the confirmation prompt, check which project it names before agreeing. Verify tables, RLS, functions and cron jobs exist (`select * from cron.job`).
-3. **Seed:** run the synthetic seed through the SQL editor or a one-off command; never seed real data.
+3. **No seed:** never run `supabase/seed.sql` on a hosted project, by hand or with `db push --include-seed` (D-038). The migrations create the settings row. The first admin is made by hand (step 6); other staff and the round times are entered in the app (T-030, T-031). Use synthetic data only.
 4. **Secrets:** `npx supabase secrets set VAPID_PRIVATE_KEY=... VAPID_SUBJECT=... SEND_PUSH_SECRET=... --remote=<demo-ref>`; store the same push secret in Vault under `send_push_secret`; store the Edge Function URL where `dispatch_notifications()` reads it.
 5. **Edge Functions:** `npx supabase functions deploy send-push --no-verify-jwt --remote=<demo-ref>` (it verifies the shared secret itself) and `npx supabase functions deploy admin-create-staff --remote=<demo-ref>` (verifies the JWT).
 6. **Create the first admin:** through the Supabase dashboard create an auth user, then insert its `staff_profiles` row with role `admin` using the SQL editor (one-time bootstrap, documented in DEVELOPMENT_LOG).

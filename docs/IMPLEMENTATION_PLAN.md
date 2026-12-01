@@ -89,8 +89,8 @@ Exit: AC-M02-4, AC-M02-5, AC-M02-7, AC-M05-6, AC-M05-7, AC-M05-8 (slot edit part
 
 1. SC-10 thresholds editing screen (keep slot editing). If cut, keep the `update_settings` function and call it with an admin session (a minimal page or an API client); never edit `app_settings` directly in SQL, which would skip the event update and the audit row.
 2. (FR-25 supervisor dashboard counts is already moved to FUTURE_SCOPE.) Next cut: the report-style polish in M09.
-3. FR-04 forced password change (use seeded passwords for the demo; do not ship to real users).
-4. `admin-create-staff` (create demo staff with a seed script or the Supabase dashboard; keep the screen as read-only list).
+3. FR-04 forced password change (give demo accounts strong passwords; the seed's passwords are for local and CI only, D-038; do not ship to real users).
+4. `admin-create-staff` (make demo staff by hand in the Supabase dashboard and SQL editor, as for the first admin; never with the seed on a hosted project, D-038; keep the screen as read-only list).
 
 Never cut: duplicate-proof recording, system-set Missed, notifications without names, append-only records, RLS.
 

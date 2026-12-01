@@ -46,7 +46,7 @@ caredose-mini/
 ├── e2e/                          # Playwright specs and fixtures
 └── supabase/
     ├── config.toml
-    ├── seed.sql                  # synthetic data only, marked DEMO
+    ├── seed.sql                  # synthetic data only, marked DEMO; local and CI only (D-038)
     ├── migrations/               # timestamped, one concern each
     ├── tests/                    # pgTAP files
     └── functions/
