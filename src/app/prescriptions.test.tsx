@@ -588,6 +588,30 @@ describe("waiting for confirmation (D-065)", () => {
     );
   });
 
+  test("ending today or stopping tomorrow, it still shows", async () => {
+    const edges = [
+      { id: ID(1), medicine_name: "DEMO Beta", end_date: day(0) },
+      {
+        id: ID(2),
+        medicine_name: "DEMO Gamma",
+        status: "stopped" as const,
+        stop_effective_on: day(1),
+        stop_reason: "DEMO reason waiting",
+      },
+    ].map((change) =>
+      demoPrescription({
+        resident_id: bala.id,
+        awaiting_confirmation_since: since,
+        ...change,
+      }),
+    );
+    await openWaiting({ prescriptions: edges });
+
+    expect(screen.getByText(`${words.awaitingCount} 2`)).toBeVisible();
+    expect(button(confirmName("DEMO Beta"))).toBeVisible();
+    expect(button(confirmName("DEMO Gamma"))).toBeVisible();
+  });
+
   test("nothing waiting, no notice", async () => {
     renderAt(DETAIL, { prescriptions: demo() });
     await heading("DEMO Beta", 4);
