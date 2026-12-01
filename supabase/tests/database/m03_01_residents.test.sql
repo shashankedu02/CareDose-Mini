@@ -150,9 +150,10 @@ select results_eq(
       order by id $$,
   $$ values
        ('resident.updated'::text, '{"active": true, "active_changed": false}'::jsonb),
-       ('resident.updated', '{"active": false, "active_changed": true}'::jsonb),
+       ('resident.updated',
+        '{"active": false, "active_changed": true, "events_cancelled": 0}'::jsonb),
        ('resident.updated', '{"active": true, "active_changed": true}'::jsonb) $$,
-  'each edit writes one audit row with the two flags only');
+  'each edit writes one audit row with the flags, and a deactivation the count too');
 
 -- ---------------------------------------------------------------------------
 -- TC-R-03: bad input is refused with VALIDATION_FAILED.
