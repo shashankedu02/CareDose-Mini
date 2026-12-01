@@ -138,3 +138,9 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: Milestone 0 setup (T-002, T-005).
 - Decision: add `.gitattributes` (`eol=lf`) so a checkout with `core.autocrlf=true` still matches `.editorconfig`, and `.prettierignore` so Prettier leaves the documents alone. Until T-010, the DEMO DATA banner shows unless `VITE_DEMO_MODE` is `false`, so a missing variable never hides it. The scaffold was written by hand, with one `tsconfig.json` for the app, service worker, tests and config files.
 - Consequences: with one config, the typechecker accepts both browser-page and service-worker globals in any file, and Node types are visible to app code. Split the config if that hides a mistake.
+
+## D-031 App shell choices (Accepted, 2026-12-01)
+- Context: T-010. The documents did not list screens per role or say how wrong a clock must be before a warning.
+- Decision (owner chose the screens): caregiver and supervisor see Today, Handover, Residents and Notifications; admin sees Staff and Settings. What each may do on a screen is set by that screen's task.
+- Decision (accepted by default; owner to review): the clock warning shows when the phone differs from the server by more than 2 minutes. Until T-011, a stub reads the role from browser storage (`caredose.stubRole`, signed out unless set) and the server time is reported as unavailable. The formatter uses `hourCycle: 'h12'` and upper-cases the `en-IN` "am"/"pm". The DEMO DATA banner keeps the D-030 rule until `app_settings.is_demo` can be read.
+- Consequences: the stub is in the production build and anyone can pick a role with it. It only chooses which empty screens show and there is no data. T-011 must delete it before any data is connected.

@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-001, T-010)
+
+- Changed: ticked T-001. App shell: router, providers, layout, role-aware navigation, "Not allowed", sign-in placeholder and "Page not found", offline and DEMO DATA banners, `mapRpcError` with all 18 codes, `formatTime`, clock warning, and a wording check on `en.ts`. Stub sign-in; no Supabase code. Added `react-router`, `@tanstack/react-query` and `lucide-react` (all listed in DEPENDENCIES).
+- Checks (shell commit): lint ✓, typecheck ✓, test ✓ (66/66), build ✓, e2e ✓ (9/9: axe, 360 px, link targets of 48 px, keyboard order, offline banner, no outside requests), Prettier check ✓, db:test not run (T-004). TC-S-03 and TC-S-04 passing; TC-S-06 unit part only; TC-S-02 banner only (no record buttons yet).
+- Decisions: D-031.
+- Open: T-010 pending items (see tracker). The manifest starts at `/today`, so an admin opening the installed app sees "Not allowed" with a link to their start screen. AC-M02-2 and TC-A-02 are completed with real sign-in in T-011.
+
 ## 2026-12-01 (T-005)
 
 - Changed: `vite-plugin-pwa` (`injectManifest`, `registerType: 'prompt'`), `src/sw.ts` (precache only), "CareDose" manifest, original ring-and-dot icons (192, 512, maskable 512) and favicon. Icons were drawn by a one-off script that is not in the repository.

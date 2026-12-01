@@ -2,4 +2,58 @@
 export const en = {
   appName: "CareDose",
   demoBanner: "DEMO DATA",
+  offlineBanner: "You are offline. Recording is not available.",
+  clockWarning:
+    "This phone's clock looks wrong. Turn on automatic date and time in the phone settings.",
+  navLabel: "Main",
+  screens: {
+    today: "Today",
+    handover: "Handover",
+    residents: "Residents",
+    notifications: "Notifications",
+    staff: "Staff",
+    settings: "Settings",
+  },
+  signIn: {
+    title: "Sign in",
+    unavailable: "Sign-in is not available yet.",
+  },
+  notAllowed: {
+    title: "Not allowed",
+    body: "Your role cannot open this screen.",
+  },
+  notFound: {
+    title: "Page not found",
+    body: "There is no screen at this address.",
+  },
+  goHome: "Go to the start screen",
+  // One message per code in API_DOCUMENTATION 1.2.
+  errors: {
+    NOT_AUTHENTICATED: "Please sign in again.",
+    FORBIDDEN: "Your account is not allowed to do this.",
+    VALIDATION_FAILED:
+      "Some details are not valid. Check what you entered and try again.",
+    NOT_FOUND: "This item could not be found. Reload and try again.",
+    REASON_REQUIRED: "Enter a reason to continue.",
+    DOSE_NOT_YET_DUE: "Recording for this dose has not opened yet.",
+    DOSE_ALREADY_RECORDED: "This dose is already recorded.",
+    RECORD_VOIDED:
+      "The earlier record was voided. A supervisor must enter this dose again.",
+    LATE_ENTRY_NOT_ALLOWED:
+      "This dose is Missed. A late entry is not allowed for your role or at this time.",
+    STALE_EVENT: "This dose is no longer on the schedule. Reload the list.",
+    STALE_RECORD:
+      "This record changed after you opened it. Reload it and check it before you try again.",
+    NOT_RECORDED: "There is no current record to void.",
+    PRESCRIPTION_INACTIVE: "This prescription is already stopped.",
+    SLOT_IN_USE:
+      "A prescription still uses this round time, so it cannot be turned off.",
+    IDEMPOTENCY_CONFLICT:
+      "The details changed after this was first sent. Close this form, check what was saved, then try again.",
+    EMAIL_EXISTS: "An account with this email already exists.",
+    STAFF_CREATE_FAILED:
+      "The staff account was not created. You can try again.",
+    APPEND_ONLY: "Saved records cannot be changed or deleted.",
+  },
+  genericError: "Something went wrong. Please try again.",
 } as const;

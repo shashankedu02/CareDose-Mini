@@ -4,8 +4,14 @@
 @theme {
   --color-surface: #ffffff;
   --color-ink: #17212b;
+  --color-line: #c9d1d9;
+  --color-accent: #0f5f5c;
   --color-banner: #ffe08a;
   --color-banner-ink: #3d2a00;
+  --color-offline: #7a1f1f;
+  --color-offline-ink: #ffffff;
+  --color-warning: #ffd7a8;
+  --color-warning-ink: #4a2400;
 }
 
 body {

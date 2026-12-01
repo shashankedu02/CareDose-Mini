@@ -7,7 +7,7 @@
 | `VITE_SUPABASE_URL` | `.env.local`, Cloudflare Pages | yes | Supabase API URL |
 | `VITE_SUPABASE_ANON_KEY` | `.env.local`, Cloudflare Pages | yes (public, RLS protects data) | Supabase anon key |
 | `VITE_VAPID_PUBLIC_KEY` | `.env.local`, Cloudflare Pages | yes | Public Web Push key used when subscribing |
-| `VITE_DEMO_MODE` | `.env.local`, Cloudflare Pages | yes | `true` shows the DEMO DATA banner; until T-010 it also shows when unset, and only `false` hides it (D-030). The authoritative flag is `app_settings.is_demo` |
+| `VITE_DEMO_MODE` | `.env.local`, Cloudflare Pages | yes | `true` shows the DEMO DATA banner; until `app_settings.is_demo` can be read it also shows when unset, and only `false` hides it (D-030, D-031). The authoritative flag is `app_settings.is_demo` |
 | `VAPID_PRIVATE_KEY` | Edge Function secrets | **no** | Signs Web Push |
 | `VAPID_SUBJECT` | Edge Function secrets | no | `mailto:` contact for push services |
 | `SEND_PUSH_SECRET` | Edge Function secrets and Vault (same value) | **no** | Shared secret `dispatch_notifications()` sends to `send-push` |
@@ -73,7 +73,7 @@ Table `app_settings` (single row). Defaults: recording opens 60 minutes early; r
 
 ## 7. Timezone and formatting
 
-Store UTC. Display with one formatter in `src/shared/lib/time.ts` using `Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })`, showing times like "8:00 AM". Slot times are interpreted in `Asia/Kolkata` when generating `scheduled_at`.
+Store UTC. Display with one formatter in `src/shared/lib/time.ts` using `Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hourCycle: 'h12' })` with "am"/"pm" upper-cased, showing times like "8:00 AM" (D-031). Slot times are interpreted in `Asia/Kolkata` when generating `scheduled_at`.
 
 ## 8. Linting and formatting
 

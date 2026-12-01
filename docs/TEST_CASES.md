@@ -95,11 +95,11 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-N-11 | FR-30 | Run `retention` with old and recent rows | Only finished rows older than 30 days are purged | DB | todo |
 | TC-N-12 | FR-30 | Crash repeatedly after claiming the same row | After 3 attempts the row is not claimed again, even when its lease has expired | DB | todo |
 | TC-S-01 | NFR-01 | Render all screens at 360 px | No overflow; targets at least 48 px | E2E | todo |
-| TC-S-02 | NFR-03 | Go offline on Today and the record sheet | Banner shown; record buttons disabled | E2E | todo |
-| TC-S-03 | FR-16 | Trigger every error code from API_DOCUMENTATION 1.2 | A catalogue message is shown; no internal text | UT | todo |
-| TC-S-04 | NFR-04 | Check times near midnight and across the UTC day | Asia/Kolkata, 12-hour | UT | todo |
+| TC-S-02 | NFR-03 | Go offline on Today and the record sheet | Banner shown; record buttons disabled | E2E | written |
+| TC-S-03 | FR-16 | Trigger every error code from API_DOCUMENTATION 1.2 | A catalogue message is shown; no internal text | UT | passing |
+| TC-S-04 | NFR-04 | Check times near midnight and across the UTC day | Asia/Kolkata, 12-hour | UT | passing |
 | TC-S-05 | NFR-12 | Install on Android; follow iPhone steps | Installs; steps are clear | MAN | todo |
-| TC-S-06 | NFR-04 | Phone clock 10 minutes wrong; call `get_server_time` at session start | A clock warning is shown | UT, E2E | todo |
+| TC-S-06 | NFR-04 | Phone clock 10 minutes wrong; call `get_server_time` at session start | A clock warning is shown | UT, E2E | written |
 | TC-X-01 | AC-M10-1 | `supabase db reset` | Demo staff, residents, slots, prescriptions loaded and marked DEMO | DB | todo |
 | TC-X-02 | AC-M10-2 | Run the demo script (section 4) on a phone | Every step works | MAN, E2E | todo |
 | TC-X-03 | AC-M10-3 | Run the pre-demo checklist in DEPLOYMENT | All items pass | MAN | todo |
