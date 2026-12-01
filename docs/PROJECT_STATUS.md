@@ -7,7 +7,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 | Item | State |
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
-| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 done; T-005 waiting for the Android install test; T-010 waiting for T-011 items) |
+| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test) |
 | Next task | Android install test for T-005; then T-004 in [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 

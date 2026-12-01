@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (tracker tidy, D-032)
+
+- Changed: T-010 marked done for what passed; the real `get_server_time` call and the TC-S-06 browser test moved to T-011, with stub removal and the admin start screen. Added D-032.
+- Checks: documents only.
+- Decisions: D-032.
+- Open: no earlier task creates the `get_server_time` database function, so T-011 now includes it.
+
 ## 2026-12-01 (T-001, T-010, offline fallback)
 
 - Offline fix: `sw.ts` now answers screen addresses with the cached `index.html` (`workbox-routing`; addresses ending in a file name are excluded). This closes the offline `/today` problem noted under T-005. The new tests were run first without the fix: 4 of 6 failed with `ERR_INTERNET_DISCONNECTED`.

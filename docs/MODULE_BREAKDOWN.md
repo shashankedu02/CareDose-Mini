@@ -132,7 +132,7 @@ Cross-module rule: a module changes another module's tables only through that mo
   - AC-M09-3: every error code in API_DOCUMENTATION 1.2 has a user message; internal error text never shows (TC-S-03).
   - AC-M09-4: all times show in Asia/Kolkata, 12-hour (TC-S-04).
   - AC-M09-5: install works on Android; iPhone Home Screen steps are shown (TC-S-05).
-  - AC-M09-6: `get_server_time` is called at session start and a wrong phone clock shows a warning (TC-S-06).
+  - AC-M09-6: `get_server_time` is called at session start and a wrong phone clock shows a warning (TC-S-06). The warning component is built in T-010; the real call and the browser test are in T-011.
 
 ## M10 Demo data and deployment
 

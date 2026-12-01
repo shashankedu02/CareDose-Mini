@@ -9,13 +9,13 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | done | 2026-12-01 |
 | T-004 | M01 | `supabase init`, `config.toml`, local stack up, trivial pgTAP test passes | T-001 | todo | |
 | T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | in_progress | |
-| T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus a hosted free Supabase dev project (or a tunnel to the local stack for both the app and the backend) | T-004, T-005 | todo | |
+| T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus the hosted free Supabase dev project (D-032) | T-004, T-005 | todo | |
 | T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
 | T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | todo | |
 | T-008 | M02 | pgTAP: RLS per role including reads of every table and view that exists so far, executable-function lists per role, anon and inactive denied, client writes denied, append-only (TC-A-03, TC-A-06, TC-A-07). Every later migration task re-runs TC-A-06 and TC-A-07 for the tables, views and functions it adds | T-007 | todo | |
 | T-009 | M02 | Seed: three demo staff (one per role), default settings, three slots | T-007 | todo | |
-| T-010 | M09 | Shell: router, providers, layout, role-aware navigation, "Not allowed", offline banner, DEMO banner, `mapRpcError`, `en.ts`, time formatter, `get_server_time` clock warning (TC-S-06) | T-003 | in_progress | |
-| T-011 | M02 | Sign-in, session, sign-out, role guard (TC-A-01, TC-A-02) | T-009, T-010 | todo | |
+| T-010 | M09 | Shell: router, providers, layout, role-aware navigation, "Not allowed", offline banner, DEMO banner, `mapRpcError`, `en.ts`, time formatter, clock-warning component with an injectable server time (TC-S-06 unit part) | T-003 | done | 2026-12-01 |
+| T-011 | M02 | Sign-in, session, sign-out, role guard (TC-A-01, TC-A-02); the real `get_server_time` call passed to `Providers`, adding the database function if no earlier migration has (TC-S-06 browser test); delete the `caredose.stubRole` stub (`stub-auth.ts`, `StubAuthProvider`) before any real data is connected; admins start on the Staff screen, not "Not allowed" | T-009, T-010 | todo | |
 | T-012 | M03 | Migration and functions: `residents`, `create_resident`, `update_resident` (no event logic yet) + pgTAP (TC-R-01 to TC-R-03) | T-008 | todo | |
 | T-013 | M03 | Residents screens SC-04 and detail shell of SC-05 with allergy note text (TC-R-05) | T-011, T-012 | todo | |
 | T-014 | M04 | Migration and functions: `prescriptions` (with idempotency key and request hash), `prescription_slots`, `create_prescription` (replace with first dose date), `stop_prescription` with effective date (no event logic yet) + pgTAP (TC-P-01 to TC-P-03, TC-P-07, TC-P-11) | T-012 | todo | |
@@ -44,8 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
-- T-010: the shell is built and passes its checks. **Pending, needs T-011:** the real `get_server_time` call and the end-to-end part of TC-S-06 (the unit part passes). The task stays `in_progress`; because T-011 depends on it, the owner decides whether to move these two items into T-011.
-- T-011 must delete the stub sign-in (`src/features/auth/stub-auth.ts`, `StubAuthProvider`) and pass the real `get_server_time` to `Providers`.
+- T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
 - T-005: plugin, manifest, icons and the `src/sw.ts` skeleton are built and checked locally. **Installs on Android: todo** (owner to test on a phone over HTTPS; TC-F-02). The task stays `in_progress` until then.
 - T-003: the `db:start`, `db:stop`, `db:reset`, `db:test` and `db:types` scripts are pending; add them with T-004 (`db:types` once there is a schema to generate from).
 - T-036 comes before T-006 because the push spike and the real-phone test need a phone to reach both the app and the backend over HTTPS.
