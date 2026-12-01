@@ -714,9 +714,20 @@ select lives_ok($$ select pg_temp.make('open') $$,
 -- Everyone else is refused. (14)
 -- ---------------------------------------------------------------------------
 set local role postgres;
+-- Audit rows tied to this test's prescriptions only. The half-hourly
+-- generation job commits its own audit row, which must not be counted.
+create temporary view pgtap_audit as
+  select a.id from public.audit_log as a
+   where a.entity = 'prescription'
+     and a.entity_id in (
+       select p.id from public.prescriptions as p
+        where p.resident_id in (
+          '00000000-0000-4000-b000-000000000001',
+          '00000000-0000-4000-b000-000000000002',
+          '00000000-0000-4000-b000-000000000003'));
 create temporary table pgtap_before as
   select (select count(*) from public.prescriptions) as prescriptions,
-         (select count(*) from public.audit_log) as audit_rows;
+         (select count(*) from pgtap_audit) as audit_rows;
 set local role authenticated;
 
 set local request.jwt.claims =
@@ -772,7 +783,7 @@ select throws_ok($$ select pg_temp.stop('open', 1, 'zzreason no') $$,
 set local role postgres;
 select results_eq(
   $$ select (select count(*) from public.prescriptions),
-            (select count(*) from public.audit_log) $$,
+            (select count(*) from pgtap_audit) $$,
   'select prescriptions, audit_rows from pgtap_before',
   'the refused callers added no prescription and no audit row');
 select is(
