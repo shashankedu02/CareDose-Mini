@@ -42,7 +42,8 @@ create temporary view pgtap_functions as
 select set_eq(
   'select name from pgtap_functions',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
-            ('write_audit'), ('forbid_update_delete') $$,
+            ('write_audit'), ('forbid_update_delete'),
+            ('create_resident'), ('update_resident') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -51,8 +52,9 @@ select is_empty(
 select set_eq(
   $$ select name from pgtap_functions
      where has_function_privilege('authenticated', oid, 'EXECUTE') $$,
-  $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff') $$,
-  'authenticated can execute only the three helpers');
+  $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
+            ('create_resident'), ('update_resident') $$,
+  'authenticated can execute only the helpers and the two resident functions');
 -- D-037: the functions Edge Functions may call arrive with later migrations,
 -- which then list them here.
 select is_empty(
@@ -62,8 +64,8 @@ select is_empty(
 select set_eq(
   'select name from pgtap_functions where prosecdef',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
-            ('write_audit') $$,
-  'the helpers and write_audit are security definer');
+            ('write_audit'), ('create_resident'), ('update_resident') $$,
+  'the helpers, write_audit and the resident functions are security definer');
 select is_empty(
   $$ select name from pgtap_functions
      where not coalesce(proconfig, '{}'::text[]) @> array['search_path=""'] $$,

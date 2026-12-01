@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-009, T-012: written, awaiting CI)
+
+- Changed: settings-row migration; `supabase/seed.sql` (three demo staff, three round times; local and CI only) with a CI step that runs it a second time; `residents` migration with `create_resident` and `update_resident` (no event logic; T-022 hook marked in the code); new tests `m02_06`, `m02_07`, `m03_01`; minimum counts raised in the catalogue tests; function list extended with the two new functions. The foundation migration was not edited, and no problem was found in it for these tasks.
+- Checks: lint ✓, typecheck ✓, test ✓ (66/66), build ✓ on this PC. SQL reviewed as text twice; plan counts checked by script (337 checks, plus the trivial test). Not run: any SQL, the seed, the changed workflow. No Supabase command was run.
+- Decisions: D-038, D-039.
+- Open: awaiting CI. A hosted project gets no staff or round times from the repository (D-038). `create_resident` has no idempotency key and `update_resident` no stale-screen check (D-039).
+
 ## 2026-12-01 (T-007, T-008: first CI run green)
 
 - Changed: marked T-007 and T-008 done; recorded the proven part of T-004; TC-A-03 and TC-A-06 marked passing. TC-A-07 stays `written`, because functions it names do not exist yet. Documents only.

@@ -44,7 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
-- T-012: **written, awaiting CI.** The event hooks in `update_resident` are T-022. The screen part of TC-R-01 and the form message of TC-R-03 come with T-013.
+- T-012: **written, awaiting CI.** Tests: `m03_01_residents` (55 checks). The event hooks in `update_resident` are T-022. The screen part of TC-R-01 and the form message of TC-R-03 come with T-013.
 - T-009: **written, awaiting CI.** The settings row is a migration (D-038); `supabase/seed.sql` (three demo staff, three round times) is for local and CI stacks only. CI runs the seed twice; `m02_06` and `m02_07` check the results.
 - **T-007 and T-008 done:** CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46651293535 (commit `2baf697`, 2026-12-01) passed both jobs. In the `database` job, `supabase start` (fresh local stack with the migration) and `supabase test db` succeeded. This was confirmed from step results; the test output was not read. The migration has not been applied to any hosted project. T-007 was finished while its dependency T-004 is still open.
 - T-008: five files in `supabase/tests/database/`, 246 planned checks with today's objects (two files take their lists, and so their plan, from the catalogue). Every later migration task must keep them passing in CI.
