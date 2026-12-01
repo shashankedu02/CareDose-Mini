@@ -9,6 +9,6 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 - App shell: a placeholder page with a DEMO DATA banner, set up as an installable web app (installation not yet tested on a phone).
 - Navigation for each staff role, a "Not allowed" screen, an offline banner and a wrong-clock warning.
 - Residents: a list, details with the allergy note as plain text, and for supervisors adding, editing, deactivating and reactivating (tested against a mocked server only).
-- Prescriptions: a list on each resident's screen, and for supervisors adding one (with a check of every entry before saving) and stopping one (tested against a mocked server only).
+- Prescriptions: a list on each resident's screen, and for supervisors adding one (with a check of every entry before saving) and stopping one; the stop screen says which doses will be cancelled (tested against a mocked server only).
 - The questions asked before deactivating or reactivating a resident now say what happens to their doses (tested against a mocked server only).
 - Sign-in with email and password, sign-out, and screens for a deactivated account or one that cannot be loaded (tested against a mocked server only).

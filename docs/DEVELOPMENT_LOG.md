@@ -12,6 +12,12 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-015: main merged in, stop screen sentence)
+
+- Seen in git after `git fetch`: pull request #5 (engine) is merged into `main` (`47e6eec`). Its CI run was not checked here.
+- Changed (branch `feat/t-015-prescription-screens`): `origin/main` merged in (`9ea2ade`). The conflicts in CHANGELOG, this log and TEST_CASES were resolved by keeping both sides; TC-P-05 stays `passing`. The stop screen now shows, on the form and on the confirmation, the owner's sentence on what a stop does to doses. This replaces the T-015 note below that the stop screen says nothing about doses; the list and add form still say nothing.
+- Checks: lint and typecheck on the merged tree; with the sentence: lint, typecheck, unit tests 230/230, build, browser tests 30/30 with a mocked network, Prettier. The new assertions failed before the sentence was added. By script, the pgTAP files plan 732 checks in 15 files, and `supabase/` is the same as on `main`. **pgTAP was not run here.**
+
 ## 2026-12-01 (T-021, T-022: written, awaiting CI)
 
 - Changed (branch `feat/t-021-engine`): `advance_dose_states` and the `tick_minute` job (state part); `m05_cancel_events` and `m05_recompute_event` as in D-059; the hooks in `update_resident`, `stop_prescription` and `create_prescription` (the three functions copied by script and compared line by line); `events_cancelled` added to the exact audit checks in `m03_01` and `m04_01`; the missing `NOT_AUTHENTICATED` test of `record_dose`; the two confirmation questions on the residents screens.
