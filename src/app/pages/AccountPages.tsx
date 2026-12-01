@@ -1,7 +1,7 @@
 import { SignOutButton, useAuth } from "../../features/auth";
 import { en } from "../../shared/i18n/en";
 import { button } from "../../shared/ui/classes";
-import { Page } from "./Page";
+import { Page } from "../../shared/ui/Page";
 
 /** Signed in, but row level security shows this person nothing. */
 export function AccountInactivePage() {

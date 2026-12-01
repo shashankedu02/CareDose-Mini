@@ -2,7 +2,7 @@ import { Navigate } from "react-router";
 import { SignInForm, useAuth } from "../../features/auth";
 import { en } from "../../shared/i18n/en";
 import { homePath } from "../screens";
-import { Page } from "./Page";
+import { Page } from "../../shared/ui/Page";
 
 export function SignInPage() {
   const { auth, configured } = useAuth();
