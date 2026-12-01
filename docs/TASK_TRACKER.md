@@ -4,7 +4,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 | ID | Module | Task | Depends on | Status | Done on |
 |---|---|---|---|---|---|
-| T-001 | M01 | Copy docs to a no-space path, `git init`, set Git identity, first commit by the owner | none | todo | |
+| T-001 | M01 | Copy docs to a no-space path, `git init`, set Git identity, first commit by the owner | none | done | 2026-12-01 |
 | T-002 | M01 | Vite + React + TypeScript project, Tailwind, ESLint, Prettier, `.editorconfig` check | T-001 | done | 2026-12-01 |
 | T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | done | 2026-12-01 |
 | T-004 | M01 | `supabase init`, `config.toml`, local stack up, trivial pgTAP test passes | T-001 | todo | |
