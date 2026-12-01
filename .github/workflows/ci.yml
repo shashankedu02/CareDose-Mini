@@ -41,8 +41,15 @@ jobs:
         with:
           # Keep in step with the supabase version in package-lock.json.
           version: "3.4.0"
-      # Starts a fresh local stack and applies supabase/migrations.
+      # Starts a fresh local stack, applies supabase/migrations, then seed.sql.
       - run: supabase start
+      - name: Run the seed again (it must be safe to run twice)
+        env:
+          # The built-in password of this temporary local stack, not a secret.
+          PGPASSWORD: postgres
+        run: >-
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres
+          -v ON_ERROR_STOP=1 --single-transaction -f supabase/seed.sql
       - run: supabase test db
       - if: always()
         run: supabase stop

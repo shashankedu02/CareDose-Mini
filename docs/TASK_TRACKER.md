@@ -13,7 +13,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
 | T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | done | 2026-12-01 |
 | T-008 | M02 | pgTAP: RLS per role including reads of every table and view that exists so far, executable-function lists per role, anon and inactive denied, client writes denied, append-only (TC-A-03, TC-A-06, TC-A-07). Every later migration task re-runs TC-A-06 and TC-A-07 for the tables, views and functions it adds | T-007 | done | 2026-12-01 |
-| T-009 | M02 | Seed: three demo staff (one per role), default settings, three slots | T-007 | todo | |
+| T-009 | M02 | Seed: three demo staff (one per role), default settings, three slots | T-007 | in_progress | |
 | T-010 | M09 | Shell: router, providers, layout, role-aware navigation, "Not allowed", offline banner, DEMO banner, `mapRpcError`, `en.ts`, time formatter, clock-warning component with an injectable server time (TC-S-06 unit part) | T-003 | done | 2026-12-01 |
 | T-011 | M02 | Sign-in, session, sign-out, role guard (TC-A-01, TC-A-02); the real `get_server_time` call passed to `Providers`, adding the database function if no earlier migration has (TC-S-06 browser test); delete the `caredose.stubRole` stub (`stub-auth.ts`, `StubAuthProvider`) before any real data is connected; admins start on the Staff screen, not "Not allowed" | T-009, T-010 | todo | |
 | T-012 | M03 | Migration and functions: `residents`, `create_resident`, `update_resident` (no event logic yet) + pgTAP (TC-R-01 to TC-R-03) | T-008 | todo | |
@@ -44,6 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
+- T-009: **written, awaiting CI.** The settings row is a migration (D-038); `supabase/seed.sql` (three demo staff, three round times) is for local and CI stacks only. CI runs the seed twice; `m02_06` and `m02_07` check the results.
 - **T-007 and T-008 done:** CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46651293535 (commit `2baf697`, 2026-12-01) passed both jobs. In the `database` job, `supabase start` (fresh local stack with the migration) and `supabase test db` succeeded. This was confirmed from step results; the test output was not read. The migration has not been applied to any hosted project. T-007 was finished while its dependency T-004 is still open.
 - T-008: five files in `supabase/tests/database/`, 246 planned checks with today's objects (two files take their lists, and so their plan, from the catalogue). Every later migration task must keep them passing in CI.
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
