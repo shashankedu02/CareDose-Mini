@@ -12,6 +12,17 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-02 (T-019, T-020: stopped before any code)
+
+- Changed (docs only, branch `feat/t-019-today-screen`, from `main` at `6d2c3c9`): T-016 and T-017 marked `done`; T-011 stays `in_progress` (no real sign-in yet; CI covers only its database function). CI being green is as reported by the owner.
+- **T-019 and T-020 are not started.** Open, for the owner:
+  1. **`v_dose_board` does not exist.** T-019 begins with it, and SC-02 and SC-03 read it (API_DOCUMENTATION sections 2 and 6, DATABASE_SCHEMA section 6). It needs a new migration and pgTAP (TC-A-06 and TC-A-07 for the new view, TC-V-08 database part), so the database test count would rise. The task allowed no migration change and expected `Files=16, Tests=764`.
+  2. **Grouping.** The task says by resident. FR-22, AC-M07-1 and TC-V-01 say by round slot, with what needs action first.
+  3. **Cancelled.** The task lists it as a status on Today. DATABASE_SCHEMA section 6 says `v_dose_board` excludes cancelled doses.
+  4. **Stopped notice.** API_DOCUMENTATION section 2 puts it on rows of a stopped prescription; DATABASE_SCHEMA 5.3 and TC-V-09 speak of kept doses. Neither says what a stop with a date still ahead shows, when "stopped on" would name a future date.
+- Also to settle with the above: the task names today's doses only. FR-22 and DATA_FLOW also require doses open for recording whatever their date, and the "Earlier" group of Overdue and Missed doses from the last 24 hours. Waiting prescriptions are not in the view (they have no new dose); they can be read from `prescriptions` without a database change.
+- Checks: lint, typecheck, unit tests, build; Prettier on the changed documents.
+
 ## 2026-12-02 (docs: warnings and tracker after the engine and confirmation merges)
 
 - Changed (docs only, branch `docs/post-engine-warnings`): the "nothing cancels a dose" warnings in PROJECT_STATUS and ENVIRONMENT_SETUP rewritten, with open items and the next task in PROJECT_STATUS (`608ee68`); in TASK_TRACKER, T-015, T-021 and T-022 marked `done`, T-039 added as `done` for the confirmation after reactivation (D-065), and the old warning line removed.
