@@ -1,5 +1,6 @@
 -- Recording a dose (T-017): TC-D-01 to TC-D-04, the database part of TC-D-05,
--- TC-D-07, TC-D-10, TC-D-14 and TC-D-15 (without was_missed, which is a view).
+-- TC-D-07, TC-D-08, TC-D-10, TC-D-14, TC-D-15 (without was_missed, which is a
+-- view), and the refusals of record_dose in API_DOCUMENTATION.
 -- Everything is rolled back. All people, medicines and values are made up.
 -- Reasons carry "zz" markers, so the audit log can be searched for them.
 begin;
@@ -8,14 +9,19 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(27);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com'),
-  ('00000000-0000-4000-a000-000000000051', 'pgtap-supervisor@example.com');
-insert into public.staff_profiles (id, full_name, role) values
-  ('00000000-0000-4000-a000-0000000000c1', 'DEMO Caregiver', 'caregiver'),
-  ('00000000-0000-4000-a000-000000000051', 'DEMO Supervisor', 'supervisor');
+  ('00000000-0000-4000-a000-000000000051', 'pgtap-supervisor@example.com'),
+  ('00000000-0000-4000-a000-0000000000a1', 'pgtap-admin@example.com'),
+  ('00000000-0000-4000-a000-0000000000d1', 'pgtap-deactivated@example.com');
+insert into public.staff_profiles (id, full_name, role, active) values
+  ('00000000-0000-4000-a000-0000000000c1', 'DEMO Caregiver', 'caregiver', true),
+  ('00000000-0000-4000-a000-000000000051', 'DEMO Supervisor', 'supervisor', true),
+  ('00000000-0000-4000-a000-0000000000a1', 'DEMO Admin', 'admin', true),
+  ('00000000-0000-4000-a000-0000000000d1', 'DEMO Deactivated', 'supervisor',
+   false);
 
 -- The documented default settings: a late entry is open for 12 hours.
 delete from public.app_settings;
@@ -74,7 +80,7 @@ begin
     a ->> 'outcome',
     (a ->> 'qty')::numeric,
     a ->> 'reason',
-    now(),
+    coalesce((a ->> 'reported')::timestamptz, now()),
     (a ->> 'client')::timestamptz,
     case
       when not a ? 'key' then gen_random_uuid()
@@ -124,6 +130,33 @@ select pg_temp.dose('retry', 30);
 select pg_temp.dose('other', 30);
 select pg_temp.dose('direct', 30);
 select pg_temp.dose('late', -121);
+select pg_temp.dose('cancelled', 30);
+select pg_temp.dose('voided', 30);
+select pg_temp.dose('limits', 30);
+-- Missed 59 and 61 minutes ago: 179 and 181 minutes after the dose time.
+select pg_temp.dose('late_before', -179);
+select pg_temp.dose('late_after', -181);
+
+update public.dose_events
+   set state = 'cancelled', cancelled_at = now(),
+       cancel_reason = 'prescription_stopped'
+ where id = pg_temp.id('cancelled');
+
+-- A voided dose, written by hand until void_dose_record exists (T-027): the
+-- original and the void that points to it. The event has no current record.
+insert into public.dose_records (
+  id, dose_event_id, resident_id, sequence_no, entry_type, supersedes_id,
+  outcome, quantity_given, reason, reported_at, recorded_by, idempotency_key,
+  request_hash)
+values
+  (pg_temp.id('voided-1'), pg_temp.id('voided'),
+   '00000000-0000-4000-b000-000000000001', 1, 'original', null, 'given', 1,
+   null, now(), '00000000-0000-4000-a000-000000000051', gen_random_uuid(),
+   'raw'),
+  (pg_temp.id('voided-2'), pg_temp.id('voided'),
+   '00000000-0000-4000-b000-000000000001', 2, 'void', pg_temp.id('voided-1'),
+   null, null, 'DEMO zzreason void', null,
+   '00000000-0000-4000-a000-000000000051', gen_random_uuid(), 'raw');
 
 -- ---------------------------------------------------------------------------
 -- TC-D-01: a caregiver records Given on a due dose, as planned. (4)
@@ -333,6 +366,85 @@ select results_eq(
            and actor_id is null) $$,
   $$ values (true, 'recorded'::text, true, true, 1::bigint) $$,
   'it stamps Missed, audits it once and marks the record as late');
+
+-- ---------------------------------------------------------------------------
+-- TC-D-08: late entry, with a limit of 1 hour. Missed comes 2 hours after the
+-- dose time, so the limit must be counted from missed_at (D-036). (4)
+-- ---------------------------------------------------------------------------
+update public.app_settings set late_entry_limit_hours = 1;
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}';
+select throws_ok(
+  $$ select pg_temp.rec('late_before', '{"reason":"zzreason late"}') $$,
+  'P0001', 'LATE_ENTRY_NOT_ALLOWED', 'a caregiver cannot record a Missed dose');
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-000000000051","role":"authenticated"}';
+select lives_ok(
+  $$ select pg_temp.rec('late_before', '{"reason":"zzreason late"}') $$,
+  'a supervisor can, just before the limit');
+select results_eq(
+  $$ select recorded_after_missed, reason from public.dose_records
+      where dose_event_id = pg_temp.id('late_before') $$,
+  $$ values (true, 'zzreason late'::text) $$,
+  'it is saved with the reason and marked as late');
+select throws_ok(
+  $$ select pg_temp.rec('late_after', '{"reason":"zzreason late"}') $$,
+  'P0001', 'LATE_ENTRY_NOT_ALLOWED', 'just after the limit it is refused');
+
+-- ---------------------------------------------------------------------------
+-- Refusals of record_dose (API_DOCUMENTATION 1.2, 3 and 3.1). (12)
+-- ---------------------------------------------------------------------------
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}';
+select throws_ok($$ select pg_temp.rec('cancelled') $$,
+  'P0001', 'STALE_EVENT', 'a cancelled dose');
+select throws_ok($$ select pg_temp.rec('voided') $$,
+  'P0001', 'RECORD_VOIDED', 'a voided dose, by a caregiver');
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-000000000051","role":"authenticated"}';
+select throws_ok($$ select pg_temp.rec('voided') $$,
+  'P0001', 'RECORD_VOIDED', 'a voided dose, by a supervisor');
+select throws_ok($$ select pg_temp.rec('no_such_dose') $$,
+  'P0001', 'NOT_FOUND', 'an unknown dose');
+
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000a1","role":"authenticated"}';
+select throws_ok($$ select pg_temp.rec('limits') $$,
+  'P0001', 'FORBIDDEN', 'an admin may not record');
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000d1","role":"authenticated"}';
+select throws_ok($$ select pg_temp.rec('limits') $$,
+  'P0001', 'FORBIDDEN', 'deactivated staff may not record');
+
+-- A reason is given, so only the limit can be what refuses these.
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}';
+select throws_ok(
+  $$ select pg_temp.rec('limits', '{"qty":0,"reason":"zzreason limit"}') $$,
+  'P0001', 'VALIDATION_FAILED', 'quantity 0');
+select throws_ok(
+  $$ select pg_temp.rec('limits', '{"qty":999.01,"reason":"zzreason limit"}') $$,
+  'P0001', 'VALIDATION_FAILED', 'a quantity above 999');
+select throws_ok(
+  $$ select pg_temp.rec('limits', '{"qty":0.333,"reason":"zzreason limit"}') $$,
+  'P0001', 'VALIDATION_FAILED', 'three decimals are refused, not rounded');
+select throws_ok(
+  $$ select pg_temp.rec('limits', jsonb_build_object(
+       'reported', now() + interval '5 minutes 1 second')) $$,
+  'P0001', 'VALIDATION_FAILED', 'reported more than 5 minutes ahead');
+-- This dose is 30 minutes from now, so recording opened 30 minutes ago.
+select throws_ok(
+  $$ select pg_temp.rec('limits', jsonb_build_object(
+       'reported', now() - interval '30 minutes 1 second')) $$,
+  'P0001', 'VALIDATION_FAILED', 'reported before recording opened');
+
+set local role postgres;
+select is_empty(
+  $$ select id from public.dose_records
+      where dose_event_id in (pg_temp.id('cancelled'), pg_temp.id('limits'),
+        pg_temp.id('no_such_dose'), pg_temp.id('late_after')) $$,
+  'the refused calls saved no record');
 
 select * from finish();
 rollback;
