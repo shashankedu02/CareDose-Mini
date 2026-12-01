@@ -163,7 +163,8 @@ test("TC-S-06: a right clock shows no warning, asked once", async ({
   const answered = page.waitForResponse((response) =>
     response.url().endsWith(SERVER_TIME),
   );
-  await page.goto("/today");
+  // Starts on Residents: Today reads the server time itself.
+  await page.goto("/residents");
   await answered;
 
   await page.getByRole("link", { name: "Handover" }).click();

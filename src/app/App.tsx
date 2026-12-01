@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import type { Role } from "../features/auth";
-import { TodayScreen } from "../features/doses";
+import { RecordSheetScreen, TodayScreen } from "../features/doses";
 import {
   AddPrescriptionScreen,
   StopPrescriptionScreen,
@@ -31,6 +31,12 @@ const supervisors: readonly Role[] = ["supervisor"];
 const careStaff: readonly Role[] = ["caregiver", "supervisor"];
 
 const residentScreens = [
+  // The record sheet opens from a row of Today (D-068).
+  {
+    path: "/today/:doseEventId",
+    roles: careStaff,
+    page: <RecordSheetScreen />,
+  },
   { path: "/residents/new", roles: supervisors, page: <AddResidentScreen /> },
   {
     path: "/residents/:residentId",

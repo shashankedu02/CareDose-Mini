@@ -203,7 +203,7 @@ export const en = {
     earlierTitle: "Earlier",
     earlierHelp:
       "Overdue and Missed doses from the last 24 hours that nobody has recorded.",
-    todayTitle: "Rounds today",
+    todayTitle: "Rounds",
     recordedBy: "by",
     differentQuantity: "Different quantity given",
     afterMissed: "Recorded after it was Missed",
@@ -295,6 +295,8 @@ export const en = {
         notYetDue: "Recording has not opened for this dose. Nothing was saved.",
         reasonNeeded:
           "A reason is needed now. This dose may have just become Missed. Nothing was saved.",
+        savedAfterLoss:
+          "The connection dropped, but this dose was saved. Check the record below.",
         unsure:
           "We could not tell if this was saved. Check the dose above. If it still shows as not recorded, press the same button again. It cannot be recorded twice.",
       },
