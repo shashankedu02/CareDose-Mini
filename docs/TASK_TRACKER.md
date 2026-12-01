@@ -44,7 +44,10 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
-- T-011 database part: **written, awaiting CI.** Migration `20261201190000_server_time.sql`, tests `m02_08_server_time` (13 checks), and `get_server_time` added to the function lists in `m02_03`. The SQL has not run anywhere.
+- T-011 is **built on branch `auto/while-away`, not pushed.** It stays `in_progress`.
+  - Passed on this PC (2026-12-01): lint, typecheck, unit tests (100/100), build, browser tests (25/25, 360 px Chromium), Prettier check. Axe found no violations on the sign-in screen at 360 px, also with its error messages showing. **Every network response was mocked.** CI does not run the browser tests.
+  - Database part: **written, awaiting CI.** Migration `20261201190000_server_time.sql`, tests `m02_08_server_time` (13 checks), and `get_server_time` added to the function lists in `m02_03`. The SQL has not run anywhere. Expected in CI: `Files=10, Tests=351`.
+  - Not done: no sign-in against a real Supabase project, local or hosted; nothing tried on a phone or as an installed app. Needs a green CI `database` job and an owner sign-in on the dev project (T-004) before `done`.
 - **T-009 and T-012 done:** CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`, 2026-12-01) passed both jobs. In the `database` job, `supabase start` (migrations and seed on a fresh local stack), the second seed run and `supabase test db` succeeded. This was confirmed from step results; the test output was not read. Nothing has been applied to any hosted project.
 - T-012: tests are in `m03_01_residents` (55 checks). TC-R-02 passes. TC-R-01 stays `written` until its screen part, and TC-R-03 until the form message (both T-013). The event hooks in `update_resident` are T-022.
 - T-009: the settings row is a migration (D-038); `supabase/seed.sql` (three demo staff, three round times) is for local and CI stacks only. `m02_06` and `m02_07` check the results. Sign-in with the seeded accounts has not been tried.

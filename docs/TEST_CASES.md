@@ -9,8 +9,8 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-F-01 | AC-M01-1 | Fresh clone, `npm install`, `npm run check` | All pass | MAN | todo |
 | TC-F-02 | AC-M01-3 | Build, deploy preview, install on Android Chrome | Installs; opens standalone | MAN | todo |
 | TC-F-03 | AC-M01-4 | Send test push from an Edge Function to Android and iPhone Home Screen app | Notification appears with app closed; decision recorded in D-008 | MAN | todo |
-| TC-A-01 | FR-01 | Sign in, reload, sign out | Session persists; sign-out returns to sign-in | E2E | todo |
-| TC-A-02 | FR-02 | Each role opens the menu and tries a forbidden URL | Only allowed items shown; forbidden URL shows "Not allowed" | E2E | todo |
+| TC-A-01 | FR-01 | Sign in, reload, sign out | Session persists; sign-out returns to sign-in | E2E | written |
+| TC-A-02 | FR-02 | Each role opens the menu and tries a forbidden URL | Only allowed items shown; forbidden URL shows "Not allowed" | E2E | written |
 | TC-A-03 | NFR-06 | Anonymous and inactive user select from every table | Anonymous: permission denied. Inactive: zero rows (D-034) | DB | passing |
 | TC-A-04 | FR-03, FR-04 | Admin creates a caregiver; first sign-in | Temporary password shown once; password change forced | E2E | todo |
 | TC-A-05 | FR-13, FR-31 | Admin sets missed <= overdue; admin edits a slot | Validation error; valid change saved and audited | DB, E2E | todo |
