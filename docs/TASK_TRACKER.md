@@ -1,0 +1,50 @@
+# Task tracker
+
+Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only when its checks pass and documents are updated (IMPLEMENTATION_PLAN section 5). Work the first `todo` task whose dependencies are all `done`. Update this file in the same change as the work. Dependencies here are the only gates; a module is done when all its tasks are done.
+
+| ID | Module | Task | Depends on | Status | Done on |
+|---|---|---|---|---|---|
+| T-001 | M01 | Copy docs to a no-space path, `git init`, set Git identity, first commit by the owner | none | todo | |
+| T-002 | M01 | Vite + React + TypeScript project, Tailwind, ESLint, Prettier, `.editorconfig` check | T-001 | todo | |
+| T-003 | M01 | npm scripts from CONFIGURATION; Vitest, Playwright configs with one trivial test each | T-002 | todo | |
+| T-004 | M01 | `supabase init`, `config.toml`, local stack up, trivial pgTAP test passes | T-001 | todo | |
+| T-005 | M01 | PWA plugin, manifest, icons, `src/sw.ts` skeleton; installs on Android | T-002 | todo | |
+| T-036 | M01 | HTTPS reach for real phones: a Cloudflare Pages preview deploy of the app plus a hosted free Supabase dev project (or a tunnel to the local stack for both the app and the backend) | T-004, T-005 | todo | |
+| T-006 | M01 | Web Push spike in an Edge Function on Android and iPhone; record D-008 | T-004, T-005, T-036 | todo | |
+| T-007 | M02 | Migration: enums, `app_settings`, `round_slots`, `staff_profiles`, `audit_log`, security-definer helpers with `EXECUTE` to `authenticated`, `v_staff_names`, `write_audit`, triggers, grants, RLS | T-004 | todo | |
+| T-008 | M02 | pgTAP: RLS per role including reads of every table and view, executable-function lists per role, anon and inactive denied, client writes denied, append-only (TC-A-03, TC-A-06, TC-A-07) | T-007 | todo | |
+| T-009 | M02 | Seed: three demo staff (one per role), default settings, three slots | T-007 | todo | |
+| T-010 | M09 | Shell: router, providers, layout, role-aware navigation, "Not allowed", offline banner, DEMO banner, `mapRpcError`, `en.ts`, time formatter, `get_server_time` clock warning (TC-S-06) | T-003 | todo | |
+| T-011 | M02 | Sign-in, session, sign-out, role guard (TC-A-01, TC-A-02) | T-009, T-010 | todo | |
+| T-012 | M03 | Migration and functions: `residents`, `create_resident`, `update_resident` (no event logic yet) + pgTAP (TC-R-01 to TC-R-03) | T-008 | todo | |
+| T-013 | M03 | Residents screens SC-04 and detail shell of SC-05 with allergy note text (TC-R-05) | T-011, T-012 | todo | |
+| T-014 | M04 | Migration and functions: `prescriptions` (with idempotency key and request hash), `prescription_slots`, `create_prescription` (replace with first dose date), `stop_prescription` with effective date (no event logic yet) + pgTAP (TC-P-01 to TC-P-03, TC-P-07) | T-012 | todo | |
+| T-015 | M04 | Prescription form SC-06 (replace flow with first dose date and the old prescription's recorded and open doses) and prescription list in SC-05; wording check (TC-P-05) | T-013, T-014 | todo | |
+| T-016 | M05 | Migration: `dose_events` with `local_date` and stored times, `dose_effective_state`, `m05_*` functions, advisory lock, generation, cron `generate_events`; hook generation into `create_prescription` + pgTAP (TC-E-01 to TC-E-03) | T-014 | todo | |
+| T-017 | M06 | Migration: `dose_records`, `record_dose` with lock, idempotency and request hash, chain rules, Missed stamping + pgTAP (TC-D-01 to TC-D-05, TC-D-07, TC-D-10, TC-D-14, TC-D-15) | T-016 | todo | |
+| T-018 | M06 | Concurrency integration test (TC-D-06) | T-017 | todo | |
+| T-019 | M07 | Views `v_dose_board`; Today screen SC-02 with the "Earlier" group; names via `v_staff_names` (TC-V-01, TC-V-06, TC-V-07) | T-007, T-016, T-017 | todo | |
+| T-020 | M06 | Record sheet SC-03 with required sentence, allergy and instruction notes, idempotency key, disabled while pending, "already recorded" display (TC-D-11) | T-017, T-019 | todo | |
+| T-021 | M05 | `advance_dose_states` with row locks, cron `tick_minute` (state part), audit rows (TC-E-04, TC-E-05, TC-E-09) | T-017 | todo | |
+| T-022 | M05 | Integration: event hooks for resident deactivation, prescription stop and replace (cancel rules, no double prompt) and the generator-versus-stop race test (TC-R-04, TC-P-04, TC-P-06, TC-E-06) | T-012, T-014, T-016 | todo | |
+| T-023 | M08 | Migration: `push_subscriptions`, `notification_log`, `save/remove_push_subscription`, `plan_notifications` with bounded windows, `claim_notifications`, `complete_notification` + pgTAP (TC-N-04, TC-N-05, TC-N-08 to TC-N-10) | T-021 | todo | |
+| T-024 | M08 | Edge Function `send-push`, `dispatch_notifications`, cron `retry_push` and `retention`, dead-subscription handling (TC-N-06, TC-N-11) | T-006, T-023 | todo | |
+| T-025 | M08 | Service worker push handlers, SC-08 enable and disable, tap-through with date and slot (TC-N-01, TC-N-07) | T-005, T-024 | todo | |
+| T-026 | M08 | Real-phone test of reminder, overdue, missed alerts (TC-N-02, TC-N-03) | T-025, T-036 | todo | |
+| T-027 | M06 | `correct_dose_record`, `void_dose_record`, expected-head check, re-entry after a void, late entry rules + pgTAP (TC-D-08, TC-D-09, TC-D-12, TC-D-13) | T-017 | todo | |
+| T-028 | M07 | Views `v_handover`, `v_dose_history`, `v_dose_record_chain`; Handover SC-07 and history in SC-05 (TC-V-02, TC-V-03) | T-019, T-027 | todo | |
+| T-029 | M07 | Correction, void and re-entry UI for supervisors; chain display; open the record sheet from Handover | T-020, T-027, T-028 | todo | |
+| T-030 | M02 | `admin-create-staff` (with compensation), `create_staff_profile`, `set_staff_active`, `complete_password_change`, staff screen SC-09 (TC-A-04, TC-A-08, TC-A-10) | T-011 | todo | |
+| T-031 | M02 | `update_settings`, `create_round_slot`, `update_round_slot` and their effect on events, SC-10 (TC-A-05, TC-A-09, TC-E-07, TC-E-08) | T-011, T-016 | todo | |
+| T-032 | M09 | Accessibility pass, 360 px layout, install help, update prompt (TC-S-01 to TC-S-05, TC-V-04, TC-V-05) | T-028, T-029 | todo | |
+| T-033 | M10 | Final seed (6 to 8 residents, prescriptions, demo staff), demo procedure with short thresholds and a fresh demo slot (TC-X-01) | T-022, T-026, T-029, T-030, T-031, T-032, T-037 | todo | |
+| T-034 | M10 | Hosted production setup and deploy per DEPLOYMENT; smoke test | T-033 | todo | |
+| T-035 | M10 | Rehearse demo script twice; recording and screenshots as backup (TC-X-02, TC-X-03, TC-X-04) | T-034 | todo | |
+| T-037 | M02 | Audit sweep: call every write function once and check one audit row each, ids only (TC-A-11) | T-027, T-030, T-031 | todo | |
+
+## Notes
+
+- T-036 comes before T-006 because the push spike and the real-phone test need a phone to reach both the app and the backend over HTTPS.
+- T-022 follows T-016 because it needs events to exist; T-012 and T-014 deliberately contain no event logic.
+- If time runs short, use the cut list in IMPLEMENTATION_PLAN section 4.
+- New tasks get the next free ID; never reuse IDs.

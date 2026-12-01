@@ -1,0 +1,116 @@
+# Test cases
+
+Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT = integration (Vitest against local stack). Status column is updated as tests are written and pass (use: todo, written, passing).
+
+## 1. Foundation and access
+
+| ID | Covers | Case | Expected | Level | Status |
+|---|---|---|---|---|---|
+| TC-F-01 | AC-M01-1 | Fresh clone, `npm install`, `npm run check` | All pass | MAN | todo |
+| TC-F-02 | AC-M01-3 | Build, deploy preview, install on Android Chrome | Installs; opens standalone | MAN | todo |
+| TC-F-03 | AC-M01-4 | Send test push from an Edge Function to Android and iPhone Home Screen app | Notification appears with app closed; decision recorded in D-008 | MAN | todo |
+| TC-A-01 | FR-01 | Sign in, reload, sign out | Session persists; sign-out returns to sign-in | E2E | todo |
+| TC-A-02 | FR-02 | Each role opens the menu and tries a forbidden URL | Only allowed items shown; forbidden URL shows "Not allowed" | E2E | todo |
+| TC-A-03 | NFR-06 | Anonymous and inactive user select from every table | Zero rows | DB | todo |
+| TC-A-04 | FR-03, FR-04 | Admin creates a caregiver; first sign-in | Temporary password shown once; password change forced | E2E | todo |
+| TC-A-05 | FR-13, FR-31 | Admin sets missed <= overdue; admin edits a slot | Validation error; valid change saved and audited | DB, E2E | todo |
+| TC-A-06 | NFR-06 | As authenticated, attempt insert, update, delete on each table | Permission denied on all | DB | todo |
+| TC-A-07 | AC-M02-3 | List `EXECUTE` privileges per role; read every table and view as caregiver, supervisor and admin | Helpers and `dose_effective_state` executable by `authenticated`; internal functions not; every permitted read works, none fails with "permission denied for function" | DB | todo |
+| TC-A-08 | FR-03 | Deactivate a staff member who is signed in | All reads return nothing, all writes give `FORBIDDEN`, no new notification rows are claimed for them | DB | todo |
+| TC-A-09 | FR-31 | Create a slot; deactivate a slot used by an active prescription; change a slot time | Created; `SLOT_IN_USE`; today's events untouched and later unrecorded events regenerated at the new time | DB | todo |
+| TC-A-10 | FR-03 | `admin-create-staff` with a taken email; with `create_staff_profile` forced to fail | `EMAIL_EXISTS`; no orphan auth user is left and a retry succeeds | INT | todo |
+| TC-A-11 | FR-32 | Call every write function once as an allowed role | One audit row per call with ids and codes only; no resident or medicine names in `details` | DB | todo |
+
+## 2. Residents and prescriptions
+
+| ID | Covers | Case | Expected | Level | Status |
+|---|---|---|---|---|---|
+| TC-R-01 | FR-05 | Supervisor creates and edits a resident | Saved; audit rows written | DB, E2E | todo |
+| TC-R-02 | FR-05 | Caregiver calls `create_resident` | `FORBIDDEN` | DB | todo |
+| TC-R-03 | FR-05 | Name of 1 character; name of 101 characters | `VALIDATION_FAILED`; message shown | DB, UT | todo |
+| TC-R-04 | FR-06 | Deactivate a resident with scheduled, due, overdue, missed and recorded events (after T-022) | Scheduled and due unrecorded events cancelled; overdue, missed, recorded and history stay | DB | todo |
+| TC-R-05 | FR-05 | Resident with an allergy note | Note shown as text on resident and record screens; no code reads it | E2E | todo |
+| TC-P-01 | FR-07 | Create a valid prescription with two slots | Prescription and two slot links saved; idempotency key and request hash stored; events are generated once T-016 exists | DB | todo |
+| TC-P-02 | FR-07 | Quantity 0, end before start, no slot, future prescribed-on | Each gives `VALIDATION_FAILED` | DB, UT | todo |
+| TC-P-03 | FR-08 | Replace a prescription with a chosen first dose date | Old stopped from that date, new active, in one transaction; both visible | DB | todo |
+| TC-P-04 | FR-09 | Stop a prescription from a date with scheduled, due, overdue, missed and recorded events (after T-022) | Only later scheduled or due unrecorded events cancelled | DB | todo |
+| TC-P-05 | FR-10, FR-21 | Scan all UI strings and screens for dose suggestions or forbidden words | None found | UT | todo |
+| TC-P-06 | FR-08 | Old dose recorded early at 07:15 for the 08:00 slot; replacement entered at 07:30 starting today | No new event for that slot and date; no second prompt | DB | todo |
+| TC-P-07 | FR-08 | Retry `create_prescription` for a replacement with the same key | First result returned with `replayed: true`, not `PRESCRIPTION_INACTIVE`; a different payload gives `IDEMPOTENCY_CONFLICT` | DB | todo |
+
+## 3. Events, recording, views, notifications, shell, demo
+
+| ID | Covers | Case | Expected | Level | Status |
+|---|---|---|---|---|---|
+| TC-E-01 | FR-11 | Generate for 48 h with start and end dates and 3 slots | Exactly the expected events | DB | todo |
+| TC-E-02 | FR-11 | Run generation twice | No duplicates | DB | todo |
+| TC-E-03 | FR-12 | Effective state at -61, -60, 29, 30, 119, 120 minutes, using the event's stored times | scheduled, due, due, overdue, overdue, missed | DB | todo |
+| TC-E-04 | FR-14 | Run `advance_dose_states` repeatedly | Stamps set once; `dose.overdue` and `dose.missed` audited once each | DB | todo |
+| TC-E-05 | FR-14 | Try to set state `missed` through any function or client write | Not possible; permission denied or no such path | DB | todo |
+| TC-E-06 | FR-11 | Two sessions: the generator runs while `stop_prescription`, `update_resident` (deactivate) or `update_round_slot` runs | No live event remains for a stopped prescription, inactive resident or old slot time | INT | todo |
+| TC-E-07 | FR-31 | Move 08:00 to 07:00 at 07:30; 08:00 to 09:00 at 08:30; 08:00 to 09:00 after an early record at 07:45 | Today's events untouched, no duplicate and no lost dose; later days regenerated at the new time | DB | todo |
+| TC-E-08 | FR-13, FR-14 | Set demo thresholds (2 and 4 minutes) while a 20-minute-old unrecorded dose exists; then restore 30 and 120 | The started dose keeps its stored times and is not suddenly Missed; unstarted events regenerate with the new values; Missed stays Missed once stamped | DB | todo |
+| TC-E-09 | FR-14 | `advance_dose_states` runs while a record is being committed for the same event | The record is never overwritten; `dose_events_recorded_chk` never fails | INT | todo |
+| TC-D-01 | FR-15 | Record Given on a due dose with planned quantity | Record saved; event recorded | DB, E2E | todo |
+| TC-D-02 | FR-15 | Skipped and Refused without a reason; with a reason | `REASON_REQUIRED`; saved with reason | DB | todo |
+| TC-D-03 | FR-17 | Given with a different quantity, no reason; with a reason | `REASON_REQUIRED`; saved with `quantity_differs` | DB | todo |
+| TC-D-04 | FR-18 | Record 61 minutes before the time | `DOSE_NOT_YET_DUE` | DB | todo |
+| TC-D-05 | FR-16 | Record the same dose twice with different keys | Second gives `DOSE_ALREADY_RECORDED` with the saved record id; the screen shows the saved record | DB, E2E | todo |
+| TC-D-06 | FR-16 | Two parallel `record_dose` calls | Exactly one record; the other gets `DOSE_ALREADY_RECORDED` | INT | todo |
+| TC-D-07 | NFR-07 | Retry with the same key and data; same key different data | First result with `replayed: true`; `IDEMPOTENCY_CONFLICT` | DB | todo |
+| TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry within and after the limit | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed`; after limit refused | DB | todo |
+| TC-D-09 | FR-20 | Correct then void a record | New rows appended; original unchanged; head moves; event state recomputed after void | DB | todo |
+| TC-D-10 | NFR-06 | Update or delete a `dose_records` row as superuser through SQL | `APPEND_ONLY` | DB | todo |
+| TC-D-11 | FR-21 | Open the record sheet | Required sentence visible | E2E | todo |
+| TC-D-12 | FR-20 | Record, void, then try to record again as caregiver and as supervisor | Caregiver gets `RECORD_VOIDED`; supervisor re-enters with `correct_dose_record` superseding the void; chain shows all rows | DB | todo |
+| TC-D-13 | FR-20 | Two supervisors open the same record; one corrects; the other voids using the old head id | Second gets `STALE_RECORD`; nothing is changed | DB, INT | todo |
+| TC-D-14 | NFR-06 | Insert a `given` record with a null quantity directly in SQL | Rejected by `dr_given_chk` | DB | todo |
+| TC-D-15 | FR-14 | Supervisor late entry after the Missed time but before the next tick | `missed_marked_at` stamped, `dose.missed` audited, `recorded_after_missed` true, `was_missed` true | DB | todo |
+| TC-V-01 | FR-22 | Open Today with mixed states; record a dose | Grouped by slot; action-needed first; list refreshes | E2E | todo |
+| TC-V-02 | FR-23 | Open Handover with due, overdue, missed and recorded-after-missed doses | All listed for the last 24 h; older items absent; a supervisor can open the record sheet from a row | DB, E2E | todo |
+| TC-V-03 | FR-24 | Open a resident's history with a correction and a missed dose | Chain, who, when and "was missed" shown; date filter works | E2E | todo |
+| TC-V-04 | NFR-05 | axe on Today, Handover, History; check states without colour | No violations; text plus icon on every state | E2E | todo |
+| TC-V-05 | NFR-02 | Inspect the build for the doses feature chunk | No animation or chart library; size within budget | UT | todo |
+| TC-V-06 | FR-22, FR-24 | A caregiver views a record made by another person; open the record sheet of a resident with allergy and instruction notes | Recorder's name is shown; both notes are shown as text | E2E, DB | todo |
+| TC-V-07 | FR-22 | Open Today at 00:30 with an unrecorded 8 PM dose from the previous day | The dose appears in the "Earlier" group | E2E | todo |
+| TC-N-01 | FR-26 | Enable and disable push on a device | Subscription saved and removed | MAN, DB | todo |
+| TC-N-02 | FR-27 | A round with unrecorded doses reaches T minus 10 minutes | One reminder row per active caregiver; push arrives | DB, MAN | todo |
+| TC-N-03 | FR-28 | Leave the round unrecorded to +30 min and +2 h | One overdue alert and one missed alert per supervisor | DB, MAN | todo |
+| TC-N-04 | FR-29 | Inspect planned payloads and the received notification | No resident or medicine names | DB, MAN | todo |
+| TC-N-05 | FR-30 | Run `plan_notifications` repeatedly | No second row for a dedupe key | DB | todo |
+| TC-N-06 | FR-30 | Subscription returns 410; no subscription; transient failure | Disabled; `no_subscription`; retried up to 3 times | INT, DB | todo |
+| TC-N-07 | FR-29 | Tap a notification | App opens on Today for that round | MAN | todo |
+| TC-N-08 | FR-30 | Two workers call `claim_notifications` at once; crash after claiming | Each row claimed once; stale lease reclaimed after expiry; attempts counted at claim | DB, INT | todo |
+| TC-N-09 | FR-28, FR-30 | Rows past `expires_at`; recipient deactivated before sending | Rows become `expired` and are never sent; inactive recipient skipped | DB | todo |
+| TC-N-10 | FR-30 | Planner across midnight and after a retention purge with an old Missed dose | Key uses the dose's local date; no alert for old doses; no repeat after purge | DB | todo |
+| TC-N-11 | FR-30 | Run `retention` with old and recent rows | Only finished rows older than 30 days are purged | DB | todo |
+| TC-S-01 | NFR-01 | Render all screens at 360 px | No overflow; targets at least 48 px | E2E | todo |
+| TC-S-02 | NFR-03 | Go offline on Today and the record sheet | Banner shown; record buttons disabled | E2E | todo |
+| TC-S-03 | FR-16 | Trigger every error code from API_DOCUMENTATION 1.1 | A catalogue message is shown; no internal text | UT | todo |
+| TC-S-04 | NFR-04 | Check times near midnight and across the UTC day | Asia/Kolkata, 12-hour | UT | todo |
+| TC-S-05 | NFR-12 | Install on Android; follow iPhone steps | Installs; steps are clear | MAN | todo |
+| TC-S-06 | NFR-04 | Phone clock 10 minutes wrong; call `get_server_time` at session start | A clock warning is shown | UT, E2E | todo |
+| TC-X-01 | AC-M10-1 | `supabase db reset` | Demo staff, residents, slots, prescriptions loaded and marked DEMO | DB | todo |
+| TC-X-02 | AC-M10-2 | Run the demo script (section 4) on a phone | Every step works | MAN, E2E | todo |
+| TC-X-03 | AC-M10-3 | Run the pre-demo checklist in DEPLOYMENT | All items pass | MAN | todo |
+| TC-X-04 | NFR-08 | Search the repository and build for secrets and real personal data | None | UT, MAN | todo |
+
+## 4. Demo script (about 5 minutes)
+
+**Setup (before the demo, as admin, in this order; all with synthetic data):**
+
+1. Set short thresholds in settings: Overdue after 2 minutes, Missed after 4 minutes (`update_settings` regenerates unstarted events with the new values).
+2. Create a fresh future demo slot about 12 minutes ahead (for example "Demo round", 9:20 AM for a 9:00 AM start) so no existing dedupe key or event blocks it. Use a new slot time for every rehearsal.
+3. Check the demo staff phones are signed in and notifications are enabled.
+
+**Script:**
+
+1. As the **supervisor**, show the resident list (synthetic) and add a prescription that uses the demo slot (events are generated at once).
+2. On the **caregiver** phone the reminder arrives 10 minutes before the demo slot time; open Today from it.
+3. When the round is due, record one dose as **Given** and another as **Refused** with a reason; show that a second tap cannot create a second record.
+4. Leave one dose unrecorded. It becomes **Overdue** after 2 minutes and **Missed** after 4; the supervisor phone gets the overdue and missed alerts. Say that the real defaults are 30 minutes and 2 hours.
+5. Open **Handover** (as supervisor); show the Missed dose; record a late entry with a reason.
+6. Open the resident's **history**; show the correction chain beside the original entry.
+7. Close with the safety boundary: the app records what staff report and cannot prove a medicine was swallowed.
+
+**After the demo:** restore the defaults (30 and 120 minutes). Started events keep their stored times, so nothing is rewritten.

@@ -1,0 +1,80 @@
+# Configuration
+
+## 1. Environment variables
+
+| Variable | Where | Browser safe | Purpose |
+|---|---|---|---|
+| `VITE_SUPABASE_URL` | `.env.local`, Cloudflare Pages | yes | Supabase API URL |
+| `VITE_SUPABASE_ANON_KEY` | `.env.local`, Cloudflare Pages | yes (public, RLS protects data) | Supabase anon key |
+| `VITE_VAPID_PUBLIC_KEY` | `.env.local`, Cloudflare Pages | yes | Public Web Push key used when subscribing |
+| `VITE_DEMO_MODE` | `.env.local`, Cloudflare Pages | yes | `true` shows the DEMO DATA banner. The authoritative flag is `app_settings.is_demo` |
+| `VAPID_PRIVATE_KEY` | Edge Function secrets | **no** | Signs Web Push |
+| `VAPID_SUBJECT` | Edge Function secrets | no | `mailto:` contact for push services |
+| `SEND_PUSH_SECRET` | Edge Function secrets and Vault (same value) | **no** | Shared secret `dispatch_notifications()` sends to `send-push` |
+| Service-role key | Supabase-provided to Edge Functions only | **no** | Never copied anywhere else |
+
+Only `VITE_` variables may reach the browser. A check script (`npm run check:secrets`, optional) greps the build output for the private names. Never commit `.env`, `.env.local`, `supabase/functions/.env` or dumps.
+
+## 2. npm scripts (defined in Milestone 0)
+
+| Script | Action |
+|---|---|
+| `dev` | Vite dev server |
+| `build` | Typecheck, then production build |
+| `preview` | Serve the build locally |
+| `lint` | ESLint |
+| `typecheck` | `tsc --noEmit` |
+| `test` | Vitest run |
+| `test:watch` | Vitest watch |
+| `test:e2e` | Playwright (mobile viewport) |
+| `check` | `lint`, `typecheck`, `test` |
+| `db:start`, `db:stop` | `supabase start`, `supabase stop` |
+| `db:reset` | `supabase db reset` (migrations plus seed) |
+| `db:test` | `supabase test db` (pgTAP) |
+| `db:types` | Generate `src/shared/supabase/database.types.ts` |
+
+## 3. Application settings (database, editable by admin)
+
+Table `app_settings` (single row). Defaults: recording opens 60 minutes early; reminder 10 minutes before; Overdue after 30 minutes; Missed after 120 minutes; late entries within 12 hours; events generated 48 hours ahead. Schedule times (`round_slots`) are `time` values read as `Asia/Kolkata`.
+
+## 4. Supabase configuration
+
+| Setting | Value |
+|---|---|
+| Local ports and project id | `supabase/config.toml` (committed) |
+| Auth | Email and password only; email confirmation off for local and demo; no sign-ups from the app (admin creates staff); sign-up disabled in the hosted project |
+| Extensions | `pg_cron`, `pg_net`, `supabase_vault`, `pgcrypto` through migrations |
+| Cron | Jobs are created by migration (`cron.schedule`), UTC schedules, listed in DATABASE_SCHEMA 5.4 |
+| Vault | Secret `send_push_secret` read by `dispatch_notifications()`; and the Edge Function URL stored as a setting or Vault value, not hard coded in git for hosted projects |
+| Edge Functions | `send-push` (verify secret header, no JWT), `admin-create-staff` (verify JWT) |
+| Storage | Not used in v1 |
+
+## 5. PWA configuration
+
+| Item | Value |
+|---|---|
+| Name and short name | "CareDose" |
+| Display | `standalone` |
+| Start URL | `/today` |
+| Theme and background colour | Chosen in the design tokens; must meet contrast rules |
+| Icons | 192 px, 512 px, and a maskable icon in `public/` |
+| Service worker | `src/sw.ts` with `injectManifest`; precache build assets; handle `push` and `notificationclick`; update prompt (`registerType: 'prompt'`) |
+| Scope of caching | App shell only; never cache API responses with resident data |
+
+## 6. Hosting configuration (Cloudflare Pages)
+
+| Item | Value |
+|---|---|
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Environment variables | The `VITE_` variables for the hosted Supabase project |
+| SPA fallback | All routes serve `index.html` (a `_redirects` file with `/* /index.html 200`) |
+| Headers | `Cache-Control` no-cache for `sw.js` and `index.html`; immutable for hashed assets |
+
+## 7. Timezone and formatting
+
+Store UTC. Display with one formatter in `src/shared/lib/time.ts` using `Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour12: true })`, showing times like "8:00 AM". Slot times are interpreted in `Asia/Kolkata` when generating `scheduled_at`.
+
+## 8. Linting and formatting
+
+ESLint with typescript-eslint, react-hooks and jsx-a11y; rule `no-restricted-imports` bans animation and chart libraries under `src/features/doses/**` and bans direct `supabase.from(...).insert|update|delete`; Prettier with defaults plus the `.editorconfig` settings.

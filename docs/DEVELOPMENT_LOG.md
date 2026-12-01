@@ -1,0 +1,27 @@
+# Development log
+
+Newest entry first. Add an entry at the end of each working session or finished task: what changed, checks run (with real results), decisions, open points. Keep entries short. Do not paste secrets or real personal data.
+
+Entry format:
+
+```
+## YYYY-MM-DD (task IDs)
+- Changed: ...
+- Checks: lint ✓/✗, typecheck ✓/✗, test ✓/✗, db:test ✓/✗, e2e ✓/✗/not run
+- Decisions: D-0xx or none
+- Open: ...
+```
+
+## 2026-12-01 (design audit fixes)
+
+- Changed: resolved the 25 findings of the independent audit in DATABASE_SCHEMA, API_DOCUMENTATION, DATA_FLOW, REQUIREMENTS, MODULE_BREAKDOWN, TASK_TRACKER (new task T-036, reordered dependencies), TEST_CASES (new cases and a new demo procedure), SECURITY, CODING_STANDARDS, SYSTEM_ARCHITECTURE, IMPLEMENTATION_PLAN, TESTING_STRATEGY, DEPLOYMENT, TROUBLESHOOTING, FUTURE_SCOPE and CLAUDE.md.
+- Checks: ID and link cross-check script only; nothing was run against a database.
+- Decisions: D-017 to D-024 (owner decisions A-03, A-04, A-05, A-07, A-12 were given sensible defaults; the owner can change any of them before the affected migrations are written).
+- Open: the audit's unverified items (Auth ban, push libraries, iPhone delivery, hosted extension grants, and the permission, constraint and race findings) must become tests when each migration is written.
+
+## 2026-12-01 (documentation)
+
+- Changed: wrote the full documentation and AI instruction set for the simplified one-loop CareDose (Mini): README, docs/ (25 files), CLAUDE.md, AGENTS.md, `.claude/` settings and commands, `.gitignore`, `.env.example`, `.editorconfig`.
+- Checks: none (documentation only; no application code exists yet).
+- Decisions: D-001 to D-016 recorded in DECISIONS.md. D-008 (Web Push library) remains open pending the Milestone 0 spike.
+- Open: choose a licence (D-014); confirm Vishwas KR's college name wording ("BMC College" or BMCRI); confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.

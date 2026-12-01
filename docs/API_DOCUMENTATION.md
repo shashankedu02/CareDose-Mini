@@ -1,0 +1,153 @@
+# API documentation
+
+The "API" is: (a) read-only table and view queries through PostgREST, (b) database functions called with `supabase.rpc(...)` for every write, (c) two Edge Functions. Names here are the contract; changes need a DECISIONS entry.
+
+## 1. Conventions
+
+- Browser calls always carry the signed-in user's JWT. The database derives caller, role and activity itself; never trust IDs sent by the client for authority.
+- Function parameters are prefixed `p_`. Functions are `security definer` with `set search_path = ''`.
+- Success returns JSON `{ "ok": true, ... }`. Failure raises `P0001` with `message` = an error code below and `detail` = human text; extra keys (for example `record_id`) are returned in `hint` as JSON. The client maps codes to user text in the message catalogue and never shows internal text. Raw unique-violation or check-violation errors must never reach the client: functions catch them and raise the documented code.
+- Every write function calls `write_audit(...)` in the same transaction.
+- Functions that change who has dose events (`create_prescription`, `stop_prescription`, `update_resident` when `active` changes, `update_round_slot`, `update_settings`) first take the shared advisory lock described in DATABASE_SCHEMA 5.3.
+
+### 1.1 Idempotency
+
+- `record_dose`, `correct_dose_record`, `void_dose_record` and `create_prescription` take `p_idempotency_key uuid`, created when the user opens the action and reused on retry.
+- The function stores the key with a `request_hash` of: function name, caller id, target ids (for example the dose event and expected head), outcome, quantity, trimmed reason and `reported_at` (not `client_recorded_at`).
+- Same key and same hash returns the stored result with `"replayed": true`. Same key with a different hash, caller, function or target raises `IDEMPOTENCY_CONFLICT`.
+- If a response was lost and the user reopens the screen, a new key is created. If the first attempt did save, the function raises `DOSE_ALREADY_RECORDED` with `record_id` in the details, and the screen shows the saved record ("Already recorded by ... at ...") instead of an error.
+- For `create_prescription` the key is checked **before** the replaced-prescription status check, so a retry of a replacement returns the first result rather than `PRESCRIPTION_INACTIVE`.
+
+### 1.2 Error codes
+
+| Code | Meaning |
+|---|---|
+| `NOT_AUTHENTICATED` | No valid session |
+| `FORBIDDEN` | Role not allowed, or staff inactive |
+| `VALIDATION_FAILED` | A parameter failed a rule; `detail` names the field |
+| `NOT_FOUND` | Row missing or not visible |
+| `REASON_REQUIRED` | A reason is needed for this action |
+| `DOSE_NOT_YET_DUE` | Recording window has not opened |
+| `DOSE_ALREADY_RECORDED` | The event already has a record; `record_id` in the details |
+| `RECORD_VOIDED` | The record was voided; a supervisor must re-enter the dose with `correct_dose_record` |
+| `LATE_ENTRY_NOT_ALLOWED` | Event is Missed and the caller or time is not allowed |
+| `STALE_EVENT` | Event was cancelled |
+| `STALE_RECORD` | The record changed since the screen was loaded (`p_expected_head_id` no longer matches) |
+| `NOT_RECORDED` | Void requested on an event with no valid record |
+| `PRESCRIPTION_INACTIVE` | Prescription already stopped |
+| `SLOT_IN_USE` | Slot cannot be deactivated while active prescriptions use it |
+| `IDEMPOTENCY_CONFLICT` | Key reused with different parameters |
+| `EMAIL_EXISTS` | `admin-create-staff`: an account with this email already exists |
+| `APPEND_ONLY` | Attempt to update or delete an append-only row |
+
+## 2. Reads (PostgREST, RLS filtered)
+
+| Screen need | Query |
+|---|---|
+| Today list | `from('v_dose_board')` where `local_date` = today (local) **plus** an "Earlier" group: rows from the last 24 hours with `effective_state` overdue or missed and no valid record. Ordered by `scheduled_at`, `display_name` |
+| Record sheet | the selected `v_dose_board` row (it carries `allergy_note`, `instruction_note`, `has_voided_record`) |
+| Handover | `from('v_handover')` |
+| Residents | `from('residents')` (active filter) |
+| Resident history | `from('v_dose_history')` where `resident_id` = ..., range by `scheduled_at`; chain of one event: `from('v_dose_record_chain')` where `dose_event_id` = ... |
+| Prescriptions of a resident | `from('prescriptions')` where `resident_id` = ..., with `prescription_slots` |
+| Slots and settings | `from('round_slots')`, `from('app_settings')` |
+| Staff list (admin) | `from('staff_profiles')` |
+| Server time | `rpc('get_server_time')` returns `{ now, timezone }` (any active staff; used to detect a wrong phone clock) |
+
+## 3. Write functions (RPC)
+
+| Function | Parameters | Roles | Effects and errors |
+|---|---|---|---|
+| `create_resident` | `p_display_name`, `p_room`, `p_allergy_note` | supervisor | Insert resident. `VALIDATION_FAILED` |
+| `update_resident` | `p_resident_id`, `p_display_name`, `p_room`, `p_allergy_note`, `p_active` | supervisor | Update. If `p_active` becomes false: take the advisory lock and cancel events from today with no record whose effective state is scheduled or due (`resident_inactive`); overdue and missed stay |
+| `create_prescription` | `p_resident_id`, `p_medicine_name`, `p_strength_text`, `p_dose_quantity`, `p_dose_unit`, `p_instruction_note`, `p_doctor_name`, `p_prescribed_on`, `p_start_date`, `p_end_date`, `p_slot_ids uuid[]`, `p_replaces_id`, `p_idempotency_key` | supervisor | Idempotency check first. Insert prescription and slot links. If `p_replaces_id` is set, `p_start_date` must be today or later and is the first dose date chosen by the supervisor; the old prescription is stopped with `stop_effective_on = p_start_date` in the same transaction. Events are generated through `m05_generate_events` (which skips any slot and date where the replaced prescription already has a record). `VALIDATION_FAILED`, `PRESCRIPTION_INACTIVE`, `IDEMPOTENCY_CONFLICT` |
+| `stop_prescription` | `p_prescription_id`, `p_effective_on date` (today or later), `p_reason` | supervisor | Mark stopped with `stop_effective_on`; cancel events from that date with no record whose effective state is scheduled or due. `REASON_REQUIRED`, `PRESCRIPTION_INACTIVE`, `VALIDATION_FAILED` |
+| `record_dose` | `p_dose_event_id`, `p_outcome`, `p_quantity_given`, `p_reason`, `p_reported_at`, `p_client_recorded_at`, `p_idempotency_key` | caregiver, supervisor | Lock the event. Replay check. Refuse if any record exists in the chain (`DOSE_ALREADY_RECORDED` or `RECORD_VOIDED`). Check state by time (DATABASE_SCHEMA 5.2); stamp Missed if due. Insert the original; call `m05_attach_record`. `DOSE_NOT_YET_DUE`, `DOSE_ALREADY_RECORDED`, `RECORD_VOIDED`, `LATE_ENTRY_NOT_ALLOWED`, `STALE_EVENT`, `REASON_REQUIRED`, `VALIDATION_FAILED`, `IDEMPOTENCY_CONFLICT` |
+| `correct_dose_record` | `p_dose_event_id`, `p_expected_head_id`, `p_outcome`, `p_quantity_given`, `p_reason`, `p_reported_at`, `p_idempotency_key` | supervisor | Lock the event; require the current head to equal `p_expected_head_id` (else `STALE_RECORD`). The head may be a valid record or a void (re-entry after a void). Append a `correction` superseding it. `REASON_REQUIRED`, `STALE_RECORD`, `VALIDATION_FAILED` |
+| `void_dose_record` | `p_dose_event_id`, `p_expected_head_id`, `p_reason`, `p_idempotency_key` | supervisor | Lock the event; head must equal `p_expected_head_id` and be a valid record. Append a `void`; the event returns to the state time implies (Missed stays Missed). `NOT_RECORDED`, `REASON_REQUIRED`, `STALE_RECORD` |
+| `save_push_subscription` | `p_endpoint`, `p_p256dh`, `p_auth`, `p_user_agent` | any active staff | Upsert by endpoint for the caller and clear `disabled_at` |
+| `remove_push_subscription` | `p_endpoint` | any active staff | Delete the caller's subscription (the only function that deletes a row, other than retention) |
+| `create_round_slot` | `p_label`, `p_slot_time`, `p_sort_order` | admin | Insert; events for it appear when prescriptions use it. `VALIDATION_FAILED` |
+| `update_round_slot` | `p_slot_id`, `p_label`, `p_slot_time`, `p_sort_order`, `p_active` | admin | Takes the lock. Time change or deactivation applies **from the next local day**: today's events are untouched; unrecorded events with `local_date` after today are cancelled (`slot_changed`) and regenerated. `SLOT_IN_USE` when deactivating a slot used by active prescriptions |
+| `update_settings` | `p_home_name`, `p_early_record_minutes`, `p_notify_before_minutes`, `p_overdue_after_minutes`, `p_missed_after_minutes`, `p_late_entry_limit_hours`, `p_event_horizon_hours`, `p_is_demo` | admin | Takes the lock. Minute values at least 1 (a demo can use short thresholds). New values apply to events not yet started: those are cancelled (`settings_changed`) and regenerated; started events keep their stored times. `VALIDATION_FAILED` if missed <= overdue |
+| `set_staff_active` | `p_staff_id`, `p_active` | admin | Activate or deactivate (cannot deactivate self). A deactivated person's every read and write is denied by RLS and the functions, so they see nothing even if sign-in succeeds; no new notifications are sent to them (v1 does not ban the Auth user) |
+| `complete_password_change` | none | any active staff | Clears `must_change_password` after the client has updated the password through Auth. This is a **UI-level control only** in v1 (the server does not block other calls while the flag is set) |
+
+### 3.1 Validation rules (database enforces; client mirrors with Zod)
+
+| Field | Rule |
+|---|---|
+| Names | 2 to 100 chars after trimming |
+| `p_dose_quantity`, `p_quantity_given` | greater than 0, at most 2 decimals, at most 999 |
+| `p_reason` | 3 to 500 chars after trimming |
+| `p_prescribed_on` | not in the future |
+| `p_end_date` | not before `p_start_date` |
+| `p_start_date` (replacement) | today or later (local) |
+| `p_effective_on` | today or later (local) |
+| `p_slot_ids` | at least one active slot |
+| `p_outcome` | one of given, skipped, refused |
+| `p_reported_at` | not more than 5 minutes in the future; not before the event's `opens_at` |
+
+## 4. Internal functions
+
+### 4.1 Client-executable helpers
+
+`current_staff_id()`, `current_staff_role()`, `is_active_staff()` (all `security definer`) and `dose_effective_state(...)`: `EXECUTE` granted to `authenticated`, because RLS policies and invoker views call them as the caller. They return no data beyond the caller's own identity or a state value.
+
+### 4.2 Internal only (`revoke execute ... from public, anon, authenticated`)
+
+| Function | Purpose |
+|---|---|
+| `m05_generate_events()` | Generation per DATABASE_SCHEMA 5.3; idempotent; audit `events.generated` with a count |
+| `m05_cancel_events(...)` | Cancel events for stop, replace, deactivate, slot change, settings change under the rules in 5.3 |
+| `m05_attach_record(...)` | Set `current_record_id`, `state` and `recorded_at` for `record_dose` and corrections; clear them on a void and recompute |
+| `m05_recompute_event(...)` | Recompute and persist `state` after a void |
+| `advance_dose_states()` | Persist `due`, `overdue`, `missed` and stamps; locks rows; audit once per event |
+| `plan_notifications()` | Insert `notification_log` rows inside the planning windows (DATABASE_SCHEMA 5.5); skip if `dedupe_key` exists or `dose_count` is zero |
+| `claim_notifications(p_limit)` | Atomically select claimable rows (`pending`; `failed` with attempts < 3; `sending` with expired lease; not expired; recipient active) with `for update skip locked`, set `status = 'sending'`, `lease_until = now() + 2 minutes`, `attempts = attempts + 1`, and return them. Rows past `expires_at` become `expired` |
+| `complete_notification(p_id, p_status, p_error)` | Set `sent` (with `sent_at`), `failed` or `no_subscription` |
+| `dispatch_notifications()` | `pg_net` POST (no ids) to `send-push` with the shared secret from Vault |
+| `create_staff_profile(p_user_id, p_full_name, p_role, p_actor)` | Service-role only: insert the profile row and audit `staff.created` in one transaction |
+| `write_audit(actor, action, entity, entity_id, details)` | Insert into `audit_log` |
+| `forbid_update_delete()` | Trigger function for append-only tables |
+
+## 5. Edge Functions
+
+### 5.1 `admin-create-staff`
+
+`POST` with the admin's JWT. Body `{ "email", "full_name", "role" }`. Steps: verify the caller is an active admin (re-check `staff_profiles`); check the email is free (`EMAIL_EXISTS`); create the auth user with a generated temporary password using the service role; call `create_staff_profile`. **If the RPC fails, the function deletes the new auth user (compensation) and returns an error**, so no orphan account is left and a retry works. Returns `{ "user_id", "temporary_password" }` once. This is the one allowed two-step Edge Function (Auth admin API, then one RPC).
+
+### 5.2 `send-push`
+
+Called only by `dispatch_notifications()` with header `x-send-push-secret`; no body ids. Steps: call `claim_notifications(50)`; for each claimed row load the recipient's active subscriptions; send an encrypted Web Push with payload `{ title, body, url, tag }`; call `complete_notification`. The row is `sent` if at least one device accepted it; failures on other devices are not retried (documented limitation: delivery is not tracked per subscription in v1). On HTTP 404 or 410 set the subscription's `disabled_at`. No subscription gives `no_subscription`. A crash after sending but before `complete_notification` can repeat a push once the lease expires; the shared `tag` makes the phone replace the earlier one. Never log payload contents beyond the row id.
+
+## 6. Screens to calls
+
+| Screen | Reads | Writes |
+|---|---|---|
+| SC-01 Sign in | Auth | Auth sign-in |
+| SC-02 Today | `v_dose_board`, `app_settings` | none |
+| SC-03 Record sheet (from Today or, for supervisors, from Handover) | the selected `v_dose_board` row | `record_dose`; supervisors also `correct_dose_record` |
+| SC-04 Residents | `residents` | `create_resident`, `update_resident` |
+| SC-05 Resident detail and history | `residents`, `prescriptions`, `v_dose_history`, `v_dose_record_chain` | `correct_dose_record`, `void_dose_record`, `stop_prescription` |
+| SC-06 Prescription form | `residents`, `round_slots`, the old prescription's recorded and open doses (for a replacement) | `create_prescription` |
+| SC-07 Handover | `v_handover` | none (opens SC-03 for supervisors) |
+| SC-08 Notifications | `push_subscriptions` (own) | `save_push_subscription`, `remove_push_subscription` |
+| SC-09 Admin staff | `staff_profiles` | `admin-create-staff`, `set_staff_active` |
+| SC-10 Admin settings and slots | `app_settings`, `round_slots` | `update_settings`, `create_round_slot`, `update_round_slot` |
+
+Every session start also calls `get_server_time` once to warn about a wrong phone clock (M09).
+
+## 7. Examples
+
+`record_dose` request:
+
+```json
+{ "p_dose_event_id": "00000000-0000-0000-0000-000000000001", "p_outcome": "given",
+  "p_quantity_given": 1, "p_reason": null, "p_reported_at": "2026-12-17T02:35:00Z",
+  "p_client_recorded_at": "2026-12-17T02:35:02Z",
+  "p_idempotency_key": "11111111-1111-1111-1111-111111111111" }
+```
+
+Success: `{ "ok": true, "record_id": "...", "state": "recorded", "replayed": false }`.
+Failure: error `DOSE_ALREADY_RECORDED`, `detail` "This dose was already recorded.", hint `{ "record_id": "..." }`.

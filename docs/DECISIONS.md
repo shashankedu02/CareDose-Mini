@@ -1,0 +1,109 @@
+# Decisions
+
+A short record of why things are the way they are. Locked decisions (CLAUDE.md section 3) change only through a new entry here approved by the owner. Status: Accepted, Open, Superseded.
+
+Entry format: ID, date, status, context, decision, consequences.
+
+## D-001 One problem only (Accepted, 2026-11-30)
+- Context: judges asked for one exact problem; December is academically loaded; the earlier design was too large.
+- Decision: v1 is one loop: prescribe, notify, record once, flag Overdue and Missed, handover and history. Stock, CDSCO alerts, resident devices, follow-ups, reports are deferred (FUTURE_SCOPE).
+- Consequences: smaller schema (11 tables), two Edge Functions, a demo that can be finished.
+
+## D-002 All writes through database functions (Accepted)
+- Decision: browser has `select` only; every write is an RPC (or the `admin-create-staff` Edge Function). Role check, idempotency, locking, validation and audit happen in one transaction.
+- Consequences: rules cannot be bypassed from the client; tests are mostly pgTAP.
+
+## D-003 Materialised dose events (Accepted)
+- Decision: generate a row per expected dose ahead of time (48 hours).
+- Consequences: Missed, handover and notifications are simple queries; a generation job and cancellation rules are needed.
+
+## D-004 Effective state computed at read time and persisted by a job (Accepted)
+- Decision: one SQL formula (`dose_effective_state`) used by views and functions; a minute job persists states and stamps.
+- Consequences: screens are exact between ticks; recording uses the formula, never the stored state.
+
+## D-005 Append-only `dose_records` with corrections (Accepted)
+- Decision: one original per event; corrections and voids append rows that point to the original; update and delete are forbidden by trigger.
+- Consequences: honest history; slightly more complex queries (head of chain).
+
+## D-006 Online first (Accepted)
+- Decision: no offline logging; show a clear offline banner and disable recording.
+- Consequences: no sync conflicts in v1. Offline queueing is future scope.
+
+## D-007 No custom JWT role hook (Accepted)
+- Decision: role is looked up in `staff_profiles` by database helper functions on each call.
+- Consequences: fewer moving parts; one extra lookup per call (acceptable at this scale).
+
+## D-008 Web Push sender library (Open)
+- Context: libraries differ in Edge Function compatibility; reports of crypto errors exist.
+- Decision: spike in Milestone 0 on `jsr:@negrel/webpush`, `npm:@pushforge/builder`, `npm:web-push`; fallback FCM HTTP v1. Record the winner here.
+- Consequences: notification work (M08) waits for the result.
+
+## D-009 Prescriptions are stop-and-replace (Accepted)
+- Decision: no in-place edits; replacing stops the old prescription and creates a new one linked by `replaces_prescription_id`.
+- Consequences: simple history without a versions table.
+
+## D-010 Hosting on free plans (Accepted)
+- Decision: Supabase free project and Cloudflare Pages free; one hosted environment.
+- Consequences: project may pause when idle; pre-demo checklist handles it.
+
+## D-011 Three roles, admin separate from supervisor (Accepted)
+- Decision: caregiver, supervisor, admin, as shown in the MedCypher deck. Admin manages staff, slots and thresholds; supervisor manages residents, prescriptions and corrections; both caregiver and supervisor can record doses.
+- Consequences: admin cannot record doses; a single person may need two accounts in a tiny demo.
+
+## D-012 Notification content and recipients (Accepted)
+- Decision: caregivers get a reminder 10 minutes before each round; supervisors get overdue and missed alerts; text has counts, times and an in-app link only; one per person per kind per round per day.
+- Consequences: no personal data on lock screens; planner is deduped by key.
+
+## D-013 Round screens stay light (Accepted)
+- Decision: no animation or chart libraries in `src/features/doses/**`.
+- Consequences: speed on budget phones; polish happens elsewhere.
+
+## D-014 Licence (Open)
+- Decision pending from the owner. Until then, all rights reserved. Do not add a licence file or author fields on the owner's behalf.
+
+## D-015 No AI attribution in the repository (Accepted, 2026-12-01)
+- Decision: commits are authored by the owner. No `Co-Authored-By`, "Generated with" or session trailers; no AI tool listed as author, contributor or maintainer in any file. `.claude/settings.json` blanks the attribution; CLAUDE.md and AGENTS.md repeat the rule.
+- Consequences: the repository's contributor list shows only the owner and team members who commit.
+
+## D-016 Documentation layout (Accepted, 2026-12-01)
+- Decision: README, CLAUDE.md, AGENTS.md, CHANGELOG at the root; all other documents in `docs/`; FUTURE_SCOPE.md holds everything deferred; DOCUMENTATION_INDEX lists every file and its owner.
+- Consequences: one place for each fact; changes to a contract file must be made in its owning document only.
+
+## D-017 Voided doses are re-entered by a supervisor (Accepted by default, 2026-12-01)
+- Context: audit A-03. After a void the one-original rule blocked any new record and the dose ended Missed.
+- Decision: `record_dose` is only for events with no record in the chain; after a void a supervisor re-enters the dose with `correct_dose_record`, which supersedes the void. Caregivers get `RECORD_VOIDED`.
+- Consequences: no schema change to the chain; one extra error code. Owner may change who can re-enter.
+
+## D-018 Slot changes apply from the next local day (Accepted by default, 2026-12-01)
+- Context: audit A-04. Moving a slot mid-day could drop or duplicate today's dose.
+- Decision: today's events are never changed; later unrecorded events are cancelled and regenerated; one live event per prescription, slot and local date.
+- Consequences: `local_date` column; a slot change does not help today.
+
+## D-019 Replacement and stop use a supervisor-chosen effective date (Accepted by default, 2026-12-01)
+- Context: audit A-05, A-12. A replacement could prompt twice for a round that was already recorded.
+- Decision: the supervisor enters the first dose date; the old prescription stops from that date; only scheduled or due unrecorded events are cancelled; overdue and missed events stay until recorded; any slot and date already recorded by the old prescription gets no new event.
+- Consequences: `stop_effective_on`; the replacement screen shows the old prescription's recorded and open doses.
+
+## D-020 Per-event stored thresholds and sticky Missed (Accepted by default, 2026-12-01)
+- Context: audit A-07, A-13. Changing thresholds rewrote history.
+- Decision: each dose event stores `opens_at`, `overdue_at`, `missed_at` at generation; settings changes affect only unstarted events (regenerated); `missed_marked_at` makes Missed sticky; `record_dose` stamps Missed when it applies.
+- Consequences: demo uses short thresholds set before generating a fresh demo slot.
+
+## D-021 One advisory lock and an M05-only writer for dose events (Accepted by default, 2026-12-01)
+- Context: audit A-06, A-10. Races between the generator and stop, deactivate or slot edits; circular module writes.
+- Decision: `m05_*` functions are the only writers; every function that changes who has events takes the same advisory lock first; M03 and M04 contain no event logic until integration task T-022.
+- Consequences: build order changed; extra two-session tests.
+
+## D-022 Notification claim, lease, expiry and bounded windows (Accepted by default, 2026-12-01)
+- Context: audit A-08, A-09. Duplicate pushes, endless retries, old doses alerting again after a purge.
+- Decision: `send-push` claims rows atomically (`sending`, 2-minute lease, attempts at claim), rows expire, planning happens only in bounded windows, the dedupe key uses the dose's local date, push `tag` replaces repeats; delivery is not tracked per device in v1.
+- Consequences: new statuses and columns; a crash after sending can repeat a push once.
+
+## D-023 Staff deactivation and password flag in v1 (Accepted by default, 2026-12-01)
+- Context: audit A-20, A-21.
+- Decision: deactivation is enforced by RLS and the functions and stops notifications (no Auth ban); the forced password change is a screen control only; `admin-create-staff` compensates by deleting the auth user if the profile RPC fails.
+- Consequences: documented limitations in SECURITY and FUTURE_SCOPE.
+
+## D-024 FR-25 moved to future scope (Accepted by default, 2026-12-01)
+- Context: audit A-22. Dashboard counts had no task or test and duplicate Handover.
+- Decision: remove from v1; recorded in FUTURE_SCOPE item 10.

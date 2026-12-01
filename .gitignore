@@ -1,0 +1,39 @@
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# secrets and local configuration (never commit)
+.env
+.env.local
+.env.*.local
+supabase/functions/.env
+.claude/settings.local.json
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# tests
+playwright-report/
+test-results/
+blob-report/
+
+# database dumps and backups
+*.dump
+*.sql.gz
+*.bak
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Block every env file except the example
+.env*
+!.env.example
