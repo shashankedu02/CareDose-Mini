@@ -7,8 +7,8 @@ Update at the end of every working session. Last updated: 2026-12-01.
 | Item | State |
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
-| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Real sign-in and `get_server_time` (T-011) are on branch `auto/while-away`, passing locally against mocks only and awaiting CI. Nothing applied to the hosted dev project |
-| Next task | Owner: review `auto/while-away` and open a pull request so CI runs (T-011); create and link the dev project (T-004); try a real sign-in; Android install test for T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Real sign-in and `get_server_time` (T-011) are on branch `auto/while-away`, passing locally against mocks only and awaiting CI. Residents screens (T-013) are on `feat/t-013-residents`, also against mocks only. Nothing applied to the hosted dev project |
+| Next task | Owner: merge pull request 1 once CI passes, then review and push `feat/t-013-residents`; create and link the dev project (T-004); try a real sign-in and the residents screens; Android install test for T-005. See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines

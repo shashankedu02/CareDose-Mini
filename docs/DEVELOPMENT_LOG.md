@@ -12,6 +12,17 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-011 cache check, T-013)
+
+- Changed (branch `feat/t-013-residents`, from `2f2520b`; nothing pushed; `main` and `auto/while-away` untouched):
+  - Offline role cache (D-042): two gaps found and fixed (D-044). A profile reply arriving after sign-out stored the id and role again; a reply that broke off part way counted as no reply. Both new tests failed before the fix. `25a09c5`.
+  - Residents screens: list, detail with the allergy note, add, edit, deactivate and reactivate. No SQL and no new package. `d3c85c6` (screens), `f88feeb` (tests); then the docs commit that adds this entry.
+- The cache fix is only on this branch. Pull request 1 (`auto/while-away`) does not have it.
+- Checks: lint ✓, typecheck ✓, test ✓ (157/157), build ✓, e2e ✓ (29/29), Prettier ✓, db:test not run (no SQL changed). One gate failed once: at 360 px a long unbroken name widened the detail page, because the page title did not wrap; fixed on the first attempt.
+- Decisions: D-044; D-045 (the owner's three answers: supervisors manage and caregivers read, confirm with reactivate, only supervisors show inactive); D-046.
+- Open: two supervisors can still overwrite each other when they change the same field (D-039, D-046). Hiding inactive residents from caregivers is done by the screens; row level security allows the read. The deactivation question must change with T-022. The build still warns about a file over 500 kB.
+- Unverified: the screens against a real Supabase project (queries, function calls, row level security from the app); phones and the installed app; the look of the screens by eye; the two cache fixes outside tests.
+
 ## 2026-12-01 (T-011, final report for the unattended session)
 
 - CI result: run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`) passed both jobs on the first check. No annotations. Read from step results; the test output was not read. T-009 and T-012 marked done.
