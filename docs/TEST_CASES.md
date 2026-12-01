@@ -26,7 +26,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | ID | Covers | Case | Expected | Level | Status |
 |---|---|---|---|---|---|
 | TC-R-01 | FR-05 | Supervisor creates and edits a resident | Saved; audit rows written | DB, E2E | written |
-| TC-R-02 | FR-05 | Caregiver calls `create_resident` | `FORBIDDEN` | DB | written |
+| TC-R-02 | FR-05 | Caregiver calls `create_resident` | `FORBIDDEN` | DB | passing |
 | TC-R-03 | FR-05 | Name of 1 character; name of 101 characters | `VALIDATION_FAILED`; message shown | DB, UT | written |
 | TC-R-04 | FR-06 | Deactivate a resident with scheduled, due, overdue, missed and recorded events (after T-022) | Scheduled and due unrecorded events cancelled; overdue, missed, recorded and history stay | DB | todo |
 | TC-R-05 | FR-05 | Resident with an allergy note | Note shown as text on resident and record screens; no code reads it | E2E | todo |

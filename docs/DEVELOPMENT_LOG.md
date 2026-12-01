@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-009, T-012 done)
+
+- Changed: tracker, TC-R-02 (passing) and project status. Work from here on is on branch `auto/while-away`.
+- Checks: CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`): `checks` passed, `database` passed (`supabase start`, the second seed run, `supabase test db`). Read from step results through the public API; there were no annotations and the test output was not read.
+- Decisions: none.
+- Open: TC-R-01 (screen part) and TC-R-03 (form message) wait for T-013. Nothing has been applied to a hosted project.
+
 ## 2026-12-01 (T-009, T-012: written, awaiting CI)
 
 - Changed: settings-row migration; `supabase/seed.sql` (three demo staff, three round times; local and CI only) with a CI step that runs it a second time; `residents` migration with `create_resident` and `update_resident` (no event logic; T-022 hook marked in the code); new tests `m02_06`, `m02_07`, `m03_01`; minimum counts raised in the catalogue tests; function list extended with the two new functions. The foundation migration was not edited, and no problem was found in it for these tasks.
