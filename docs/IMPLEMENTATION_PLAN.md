@@ -57,7 +57,7 @@ Exit: AC-M03-1 to AC-M03-3, AC-M04-1 to AC-M04-3 (no event logic in these functi
 ### Milestone 3: events and recording (M05 part, M06 part)
 
 1. Migration for `dose_events`, `dose_records`, `dose_effective_state`, `m05_generate_events`; view `v_dose_board`.
-2. `record_dose` with locking, idempotency and the state rules; concurrency test.
+2. `record_dose` with locking, idempotency, the state rules and the late entry rules (TC-D-08, D-058); concurrency test.
 3. SC-02 Today and SC-03 record sheet; the "cannot check" sentence.
 
 Exit: AC-M05-1 to AC-M05-3, AC-M06-1 to AC-M06-4, AC-M06-7, AC-M06-10, AC-M07-1.
@@ -72,7 +72,7 @@ Exit: AC-M05-4, AC-M05-5, AC-M05-8 (stop and deactivation part), AC-M08-1 to AC-
 
 ### Milestone 5: handover, history, corrections (M06 rest, M07)
 
-1. `correct_dose_record`, `void_dose_record`, late entry rules.
+1. `correct_dose_record`, `void_dose_record`.
 2. `v_handover`, `v_dose_history`, SC-07 and history in SC-05.
 
 Exit: AC-M06-5, AC-M06-6, AC-M06-8, AC-M06-9, AC-M07-2 to AC-M07-6.

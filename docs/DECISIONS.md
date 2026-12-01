@@ -351,4 +351,11 @@ Entry format: ID, date, status, context, decision, consequences.
   - The request hash is SHA-256 over the function name, caller, event, outcome, quantity, trimmed reason and `reported_at` as seconds since 1970, so the session's time zone cannot change it. A replay returns `ok`, `record_id`, `state` `recorded` and `replayed` true.
   - Audit: `dose.recorded` has entity `dose_record` and holds the event id and the outcome, never the reason. `dose.missed` has entity `dose_event` and no actor, and is written only when this call sets the stamp. A late entry therefore leaves two rows.
   - Who may record depends on the event's state by time only (DATABASE_SCHEMA 5.2, D-025). The prescription's status and the resident's active flag are not checked. The answer to D-052 may change this.
-  - `dose_records` has the documented update and delete trigger only. No `TRUNCATE` trigger was added (open question in DEVELOPMENT_LOG).
+  - `dose_records` has the documented update and delete trigger only. No `TRUNCATE` trigger was added (open question in DEVELOPMENT_LOG). Changed by D-058.
+
+## D-058 `dose_records` refuses TRUNCATE; TC-D-08 moves to T-017 (Accepted by owner, 2026-12-01)
+- Context: both were open questions after T-017.
+- Decision:
+  - `dose_records` gets a statement-level `before truncate` trigger with `forbid_update_delete()`, as `audit_log` has (D-034). It is in its own migration, so it applies also where the T-017 migration already ran.
+  - TC-D-08 (a caregiver refused after Missed; a late entry just before and just after the limit) belongs to T-017, with the late entry rules, because `record_dose` holds that logic. It leaves T-027. No task dependency changes: T-027 already depends on T-017.
+- Consequences: the trigger also stops `truncate public.dose_events cascade`. A plain `truncate public.dose_records` was already refused by the foreign key from `dose_events`, so the test uses `cascade` to reach the trigger. AC-M06-5 stays in Milestone 5, because its `was_missed` part is T-028.

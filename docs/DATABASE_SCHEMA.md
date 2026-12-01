@@ -216,7 +216,7 @@ Action codes: `staff.created`, `staff.updated`, `resident.created`, `resident.up
 
 ## 4. Append-only enforcement
 
-Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. `audit_log` also has a `before truncate` trigger (D-034), and `service_role` has no privilege on it, as on every table (D-037). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
+Triggers `forbid_update_delete()` on `dose_records` and `audit_log` raise `APPEND_ONLY` for any update or delete. Both also have a `before truncate` trigger (D-034, D-058), and `service_role` has no privilege on it, as on every table (D-037). The one controlled exception: `dose_events.current_record_id`, `state` and stamps are updated by functions, not by clients.
 
 ## 5. Behaviour in the database
 

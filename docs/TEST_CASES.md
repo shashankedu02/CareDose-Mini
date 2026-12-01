@@ -64,7 +64,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-D-05 | FR-16 | Record the same dose twice with different keys | Second gives `DOSE_ALREADY_RECORDED` with the saved record id (database part, task T-017); the screen shows the saved record (task T-020) | DB, E2E | written |
 | TC-D-06 | FR-16 | Two parallel `record_dose` calls | Exactly one record; the other gets `DOSE_ALREADY_RECORDED` | INT | todo |
 | TC-D-07 | NFR-07 | Retry with the same key and data; same key different data | First result with `replayed: true`; `IDEMPOTENCY_CONFLICT` | DB | written |
-| TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry just before and just after `missed_at` + the limit, including a dose whose stored `missed_at` is later than the limit counted from `scheduled_at` | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed` up to `missed_at` + the limit; after that refused | DB | todo |
+| TC-D-08 | FR-19 | Missed dose: caregiver tries; supervisor adds a late entry just before and just after `missed_at` + the limit, including a dose whose stored `missed_at` is later than the limit counted from `scheduled_at` | Caregiver `LATE_ENTRY_NOT_ALLOWED`; supervisor saved with reason and `recorded_after_missed` up to `missed_at` + the limit; after that refused | DB | written |
 | TC-D-09 | FR-20 | Correct then void a record | New rows appended; original unchanged; head moves; event state recomputed after void | DB | todo |
 | TC-D-10 | NFR-06 | Update or delete a `dose_records` row as superuser through SQL | `APPEND_ONLY` | DB | written |
 | TC-D-11 | FR-21 | Open the record sheet | Required sentence visible | E2E | todo |
