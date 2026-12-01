@@ -39,9 +39,10 @@ Versions are not pinned in this file. Install the current stable release at setu
 | `vite-plugin-pwa`, `workbox-precaching`, `workbox-core`, `workbox-routing` | PWA and service worker |
 | `tailwindcss`, `@tailwindcss/vite` | Styling |
 | `eslint`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `prettier` | Lint and format |
-| `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` | Unit and component tests |
+| `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom` | Unit and component tests |
 | `@playwright/test`, `@axe-core/playwright` | End to end and accessibility |
 | `supabase` | CLI (local stack, `db reset`, `test db`, `gen types`) |
+| `@eslint/js`, `@types/react`, `@types/react-dom`, `@types/node` | ESLint base rules and type definitions (D-029) |
 
 ## 4. Edge Function dependencies (Deno)
 

@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Design tokens. Text pairs must meet WCAG 2.2 AA contrast (NFR-05). */
+@theme {
+  --color-surface: #ffffff;
+  --color-ink: #17212b;
+  --color-banner: #ffe08a;
+  --color-banner-ink: #3d2a00;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}

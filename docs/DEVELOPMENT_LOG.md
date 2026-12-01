@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-002)
+
+- Changed: Vite + React + TypeScript (strict) scaffold with Tailwind, ESLint and Prettier; one placeholder page and the DEMO DATA banner area. Files were written by hand (no generator).
+- Checks: typecheck ✓, lint ✓, build ✓, Prettier check ✓, `.editorconfig` check ✓ (line endings, final newline, trailing space, tab indent on new files), lint rule probes ✓. db:test not run (T-004).
+- Decisions: D-029.
+- Open: T-001 is still marked todo in the tracker, although the repository and first commits exist; the owner can tick it.
+
 ## 2026-12-02 (second audit)
 
 - Changed: fixed the 26 findings of the second independent audit (7 blockers). Decisions D-025 to D-028 record the owner-level choices taken by default: replacement keeps past-due events, a pending stop keeps generating, settings update stored times in place, "today" is the Asia/Kolkata date, send-push exception.

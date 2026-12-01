@@ -77,4 +77,4 @@ Store UTC. Display with one formatter in `src/shared/lib/time.ts` using `Intl.Da
 
 ## 8. Linting and formatting
 
-ESLint with typescript-eslint, react-hooks and jsx-a11y; rule `no-restricted-imports` bans animation and chart libraries under `src/features/doses/**` and bans direct `supabase.from(...).insert|update|delete`; Prettier with defaults plus the `.editorconfig` settings.
+ESLint with typescript-eslint, react-hooks and jsx-a11y; rule `no-restricted-imports` bans animation and chart libraries under `src/features/doses/**`, and `no-restricted-syntax` bans direct `supabase.from(...).insert|update|upsert|delete` (D-029); Prettier with defaults plus the `.editorconfig` settings.

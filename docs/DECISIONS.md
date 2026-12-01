@@ -128,3 +128,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: second audit finding 22. `send-push` claims, sends, completes and updates subscription rows.
 - Decision: allowed, with `service_role` granted `EXECUTE` on `claim_notifications` and `complete_notification` only; `admin-create-staff` also needs `create_staff_profile`.
 - Consequences: grants tested with that role (TC-A-07).
+
+## D-029 Toolchain versions and supporting packages (Accepted, 2026-12-01)
+- Context: Milestone 0 setup. TypeScript 7.0.2 and ESLint 10 were current. `typescript-eslint` 8.74.0 supports TypeScript below 6.1.0 only. `eslint-plugin-jsx-a11y` 6.10.2 declares ESLint up to 9, and npm marks ESLint 9 as no longer supported. Neither conflict comes from Node 26.
+- Decision (owner chose the two versions): TypeScript `~6.0.3`. ESLint 10 with an npm `overrides` entry that lets `eslint-plugin-jsx-a11y` use it. Add `@types/react`, `@types/react-dom`, `@types/node` (types), `@eslint/js` (base rules) and `@testing-library/dom` (required peer of React Testing Library). The direct-table-write ban uses `no-restricted-syntax`, because `no-restricted-imports` cannot match method calls.
+- Consequences: the jsx-a11y pairing is outside what its authors declare; it was checked with sample violations, so re-check it after upgrading either package. Remove the override and the TypeScript pin when upstream support arrives.

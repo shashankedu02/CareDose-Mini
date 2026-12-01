@@ -1,0 +1,11 @@
+# Documentation is written by hand; do not reformat it.
+*.md
+.claude/
+
+# Build and test output
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+package-lock.json
