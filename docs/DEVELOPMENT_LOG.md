@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-03 (T-028: Handover screen, written, awaiting CI, against mocks)
+
+- Built overnight on branch `feat/t-028-handover`, from `origin/main` (T-019 and T-020 were already merged there). Read-only: no migration, no database function, no SQL test.
+- Changed: `HandoverScreen` at `/handover` (three parts and the waiting prescriptions), `handover.ts` (the window and the parts), `useHandover.ts` (the query); D-072; the `doses.handover` strings; unit tests (`handover.test.ts`, `handover.test.tsx`); one 360 px browser test with axe (`handover.spec.ts`).
+- Checks: lint, typecheck, unit tests (346) and build passed; the browser test for Handover passed. **No SQL has run.** The query (a `lte`, a `gte` and an `or` with nested `and`) has only met a mock.
+- Difference from the tracker: T-028 asks for the views `v_handover`, `v_dose_history`, `v_dose_record_chain`. They need a migration and T-027, so they are not built (D-072). The history part of SC-05 is T-029 in the overnight queue.
+- Open for the medical reviewer: the part "Recorded with a different quantity" is more than FR-23 lists (D-072).
+
 ## 2026-12-02 (T-019, T-020: written, awaiting CI, against mocks)
 
 - Approved by the owner (D-068): the answers to the four blockers recorded in the entry below. Built on branch `feat/t-019-today-screen`.

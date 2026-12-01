@@ -140,7 +140,7 @@ Called only by `dispatch_notifications()` with header `x-send-push-secret`; no b
 | SC-04 Residents | `residents` | `create_resident`, `update_resident` |
 | SC-05 Resident detail and history | `residents`, `prescriptions`, `v_dose_history`, `v_dose_record_chain` | `correct_dose_record`, `void_dose_record`, `stop_prescription` |
 | SC-06 Prescription form | `residents`, `round_slots`, the old prescription's recorded and open doses (for a replacement) | `create_prescription` |
-| SC-07 Handover | `v_handover` | none (opens SC-03 for supervisors) |
+| SC-07 Handover | `v_dose_board` (the rows `v_handover` will hold, D-072), `get_server_time`; `prescriptions` for those awaiting confirmation | none (opens SC-03 for supervisors) |
 | SC-08 Notifications | `push_subscriptions` (own) | `save_push_subscription`, `remove_push_subscription` |
 | SC-09 Admin staff | `staff_profiles` | `admin-create-staff`, `set_staff_active` |
 | SC-10 Admin settings and slots | `app_settings`, `round_slots` | `update_settings`, `create_round_slot`, `update_round_slot` |
