@@ -8,7 +8,7 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com'),
@@ -279,7 +279,7 @@ select results_eq(
   'one record and one audit row came of it all');
 
 -- ---------------------------------------------------------------------------
--- TC-D-10: records cannot be changed or removed, even by the owner. (2)
+-- TC-D-10: records cannot be changed or removed, even by the owner. (3)
 -- ---------------------------------------------------------------------------
 select throws_ok(
   $$ update public.dose_records set reason = 'zzreason changed'
@@ -289,6 +289,10 @@ select throws_ok(
   $$ delete from public.dose_records
       where id = pg_temp.record_of('given') $$,
   'P0001', 'APPEND_ONLY', 'the owner cannot delete a record');
+-- With CASCADE, because dose_events points here: without it Postgres refuses
+-- for that reason before any trigger runs (D-058).
+select throws_ok('truncate public.dose_records cascade',
+  'P0001', 'APPEND_ONLY', 'the owner cannot truncate the records');
 
 -- ---------------------------------------------------------------------------
 -- TC-D-14: the table itself refuses Given without a quantity. (1)
