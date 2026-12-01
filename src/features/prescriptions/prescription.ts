@@ -14,6 +14,7 @@ export interface Prescription {
   status: "active" | "stopped";
   stop_effective_on: string | null;
   stop_reason: string | null;
+  awaiting_confirmation_since: string | null;
   prescription_slots: { round_slot_id: string }[];
 }
 
@@ -32,7 +33,8 @@ export type Unit = (typeof UNITS)[number];
 export const PRESCRIPTION_COLUMNS =
   "id, resident_id, medicine_name, strength_text, dose_quantity, dose_unit, " +
   "instruction_note, doctor_name, prescribed_on, start_date, end_date, " +
-  "status, stop_effective_on, stop_reason, prescription_slots(round_slot_id)";
+  "status, stop_effective_on, stop_reason, awaiting_confirmation_since, " +
+  "prescription_slots(round_slot_id)";
 
 export interface RoundSlot {
   id: string;
@@ -50,3 +52,15 @@ export const prescriptionsKey = ["prescriptions"] as const;
 export const canStop = (prescription: Prescription, today: string) =>
   prescription.status === "active" ||
   (prescription.stop_effective_on ?? "") > today;
+
+/**
+ * Waiting for a supervisor after a reactivation, so no new dose is created
+ * (D-065). An old mark means nothing once the prescription has stopped or ended.
+ */
+export const isAwaitingConfirmation = (
+  { awaiting_confirmation_since, stop_effective_on, end_date }: Prescription,
+  today: string,
+) =>
+  awaiting_confirmation_since !== null &&
+  (stop_effective_on === null || stop_effective_on > today) &&
+  (end_date === null || end_date >= today);

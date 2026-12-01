@@ -1,7 +1,9 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import {
+  confirmFakePrescription,
   createFakePrescription,
   demoSlots,
+  holdFakePrescriptions,
   selectPrescriptions,
   stopFakePrescription,
   type KeyStore,
@@ -134,15 +136,25 @@ async function answer(route: Route, backend: Backend) {
           request.postDataJSON() as Record<string, unknown>,
         ),
       });
-    case "/rest/v1/rpc/create_resident":
-    case "/rest/v1/rpc/update_resident":
+    case "/rest/v1/rpc/confirm_prescription":
       return reply(200, {
         ok: true,
-        resident_id: writeResident(
-          backend.residents,
+        prescription_id: confirmFakePrescription(
+          backend.prescriptions,
           request.postDataJSON() as Record<string, unknown>,
         ),
       });
+    case "/rest/v1/rpc/create_resident":
+    case "/rest/v1/rpc/update_resident": {
+      const args = request.postDataJSON() as Record<string, unknown>;
+      if (args.p_active === false) {
+        holdFakePrescriptions(backend.prescriptions, args.p_resident_id);
+      }
+      return reply(200, {
+        ok: true,
+        resident_id: writeResident(backend.residents, args),
+      });
+    }
     default:
       return reply(404, { message: "not part of the fake backend" });
   }

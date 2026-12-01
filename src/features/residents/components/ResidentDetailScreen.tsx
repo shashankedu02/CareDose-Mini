@@ -3,7 +3,7 @@ import { en } from "../../../shared/i18n/en";
 import { linkButton, textLink } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
-import { PrescriptionSection } from "../../prescriptions";
+import { AwaitingNotice, PrescriptionSection } from "../../prescriptions";
 import { useResidents } from "../hooks/useResidents";
 import { ActiveToggle } from "./ActiveToggle";
 import { LoadProblem } from "./LoadProblem";
@@ -31,6 +31,7 @@ export function ResidentDetailScreen() {
     <Page title={resident?.display_name ?? en.residents.detailTitle}>
       {resident ? (
         <>
+          <AwaitingNotice residentId={resident.id} />
           <dl className="mt-3 flex flex-col gap-3">
             <Detail
               label={en.residents.allergyNote}

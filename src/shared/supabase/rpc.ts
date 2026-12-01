@@ -110,6 +110,18 @@ export async function stopPrescription(
   return prescriptionId(data);
 }
 
+/** Lets doses be created again for one waiting prescription (D-065). */
+export async function confirmPrescription(
+  client: SupabaseClient,
+  id: string,
+): Promise<string> {
+  const { data, error } = await client.rpc("confirm_prescription", {
+    p_prescription_id: id,
+  });
+  if (error) throw error;
+  return prescriptionId(data);
+}
+
 /** Replaces every field, so the caller must pass all of them as they should be. */
 export async function updateResident(
   client: SupabaseClient,

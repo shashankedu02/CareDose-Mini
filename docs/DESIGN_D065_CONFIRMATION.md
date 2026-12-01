@@ -44,10 +44,10 @@ Action `prescription.confirmed`, entity `prescription`, entity id the prescripti
 
 ## Screens
 
-- Resident page (SC-05), near the top, for supervisors and caregivers: how many prescriptions are waiting, and that no doses are created for them.
-- Prescription list: each waiting one shows "Awaiting supervisor confirmation" and says that no doses are created for it.
+- Resident page (SC-05), near the top, for supervisors and caregivers: how many prescriptions are waiting, and that no new doses are created for them.
+- Prescription list: each waiting one shows "Awaiting supervisor confirmation" and says that no new doses are created for it.
 - Supervisors, while the resident is active: a "Confirm" button, then a second tap on a question. Disabled offline; no retry and no queue.
-- Reactivation question: "Reactivate this resident? Doses do not restart on their own. A supervisor must confirm each prescription on this screen. Until a prescription is confirmed, no doses are created for it, so none will be shown as due, Overdue or Missed for it. The resident returns to the active list."
+- Reactivation question: "Reactivate this resident? Doses do not restart on their own. A supervisor must confirm each prescription on this screen. Until a prescription is confirmed, no new doses are created for it, so no new dose will show as due, Overdue or Missed. The resident returns to the active list." ("New", because Overdue and Missed doses from before the deactivation stay.)
 - Deactivating or reactivating also reloads the prescription list.
 
 **Handover list: not part of this change.** It does not exist yet: `/handover` is a placeholder and the list is T-028. T-028 must show waiting prescriptions.

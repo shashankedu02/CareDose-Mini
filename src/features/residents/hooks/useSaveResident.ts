@@ -5,9 +5,14 @@ import {
   updateResident,
   type ResidentFields,
 } from "../../../shared/supabase/rpc";
+import { prescriptionsKey } from "../../prescriptions";
 import { readResident, residentsKey, type Resident } from "../resident";
 
-function useResidentWrite<Input>(write: (input: Input) => Promise<string>) {
+function useResidentWrite<Input>(
+  write: (input: Input) => Promise<string>,
+  /** What else the write changes, to be read again with the residents. */
+  alsoChanges: readonly (readonly string[])[] = [],
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -16,7 +21,12 @@ function useResidentWrite<Input>(write: (input: Input) => Promise<string>) {
     networkMode: "always",
     retry: false,
     // Also after a failure: the change may have been saved and the reply lost.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: residentsKey }),
+    onSettled: () =>
+      Promise.all(
+        [residentsKey, ...alsoChanges].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 }
 
@@ -63,8 +73,12 @@ export function useEditResident(id: string) {
 
 export function useSetResidentActive(id: string) {
   const client = useSupabase();
-  return useResidentWrite(async (active: boolean) => {
-    const current = await readResident(client, id);
-    return updateResident(client, id, stored(current), active);
-  });
+  return useResidentWrite(
+    async (active: boolean) => {
+      const current = await readResident(client, id);
+      return updateResident(client, id, stored(current), active);
+    },
+    // Deactivating makes prescriptions wait for confirmation (D-065).
+    [prescriptionsKey],
+  );
 }
