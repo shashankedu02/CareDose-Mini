@@ -1,4 +1,6 @@
 export type { AuthContextValue, AuthState, Role } from "./auth-context";
-export { StubAuthProvider } from "./components/StubAuthProvider";
+export { AuthProvider } from "./components/AuthProvider";
+export { SignInForm } from "./components/SignInForm";
+export { SignOutButton } from "./components/SignOutButton";
 export { useAuth } from "./hooks/useAuth";
-export type { StubRole } from "./stub-auth";
+export { KNOWN_ROLE_KEY } from "./known-role";

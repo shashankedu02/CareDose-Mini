@@ -215,3 +215,16 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: T-011. API_DOCUMENTATION gave the result and who may call it, not the errors or the time zone's source.
 - Decision: it raises `NOT_AUTHENTICATED` without a user and `FORBIDDEN` for anyone who is not active staff. It returns `{ now, timezone }` without an `ok` key, as documented for this read. `timezone` is the fixed `Asia/Kolkata`. It writes no audit row.
 - Consequences: a deactivated person's clock check fails quietly in the app.
+
+## D-042 Sign-in choices the documents did not cover (Accepted by default, 2026-12-01)
+- Context: T-011. The stub of D-031 is deleted.
+- Decision:
+  - Sign-out signs out this phone only (`scope: 'local'`), not the person's other devices. It also works offline, and everything the app had loaded for that person is dropped from memory.
+  - The app keeps the signed-in person's id and role in browser storage (`caredose.knownRole`). It is used only when the profile request gets no answer at all, so that the app still opens offline (NFR-03). Any answer from the server wins, and sign-out or an empty profile removes it. It holds no name and no resident data, and it only chooses which screens show; the database enforces access.
+  - Row level security gives a deactivated person and a signed-in person without a profile the same empty result, so one "Account deactivated" screen covers both and says so. Telling them apart would need a new database rule.
+  - The profile is read again when the app returns to the front or back online. If it cannot be read at all, the person sees "Could not load your account" with Try again and Sign out.
+  - Of Supabase Auth's errors only a wrong email or password has its own message; the rest show the general one. `mapRpcError` does this.
+  - The sign-in form only checks that both fields are filled and that the email looks complete. It has no password rule.
+  - Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` the sign-in screen says that sign-in is not set up.
+  - The browser tests build the app against a `.invalid` address and mock every request.
+- Consequences: amends D-031 (the stub). Offline, a person whose sign-in token has expired sees the sign-in screen until the phone is online again (read from the library code, not tried). The forced password change is still T-030.

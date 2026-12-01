@@ -68,7 +68,7 @@ A free project pauses after a week without activity: resume it in the dashboard 
 | Check | Expected |
 |---|---|
 | `npx supabase --version` | A 3.x version number |
-| `npm run dev` | App opens on the sign-in placeholder (real sign-in comes with T-011) |
+| `npm run dev` | App opens on the sign-in screen. Without the two Supabase values in `.env.local` it says sign-in is not set up. Signing in needs the dev project to have the migrations and a staff account |
 | `npm run check` | Lint, typecheck and unit tests pass |
 | `git status --short` | `.env.local` is not listed |
 | GitHub Actions, after a push | The `checks` and `database` jobs pass |

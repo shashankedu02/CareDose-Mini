@@ -1,0 +1,133 @@
+import { vi } from "vitest";
+import type { Role } from "../features/auth";
+import { createSupabaseClient } from "../shared/supabase/client";
+
+// A pretend Supabase project at the network level: the real client library runs
+// against it. Nothing here is a real address, key, token or person.
+
+export const FAKE_URL = "https://caredose-test.invalid";
+export const FAKE_USER_ID = "00000000-0000-4000-a000-0000000000c1";
+export const FAKE_EMAIL = "demo-staff@example.test";
+
+export interface FakeBackendOptions {
+  /** Start with a stored session, as after an earlier sign-in. */
+  signedIn?: boolean;
+  /** `null`: row level security returns no profile row. */
+  role?: Role | null;
+  /** What the profile request does instead of answering with the role. */
+  profile?: "no-answer" | "server-error";
+  /** The code Supabase Auth refuses the sign-in with. */
+  signInError?: string;
+  /** The server clock minus the phone clock, in milliseconds. */
+  clockOffsetMs?: number;
+}
+
+export interface FakeRequest {
+  method: string;
+  path: string;
+  search: string;
+  body: string;
+}
+
+const user = {
+  id: FAKE_USER_ID,
+  aud: "authenticated",
+  role: "authenticated",
+  email: FAKE_EMAIL,
+  app_metadata: {},
+  user_metadata: {},
+  created_at: "2026-12-01T00:00:00Z",
+};
+
+function session() {
+  return {
+    access_token: "not-a-real-token",
+    refresh_token: "not-a-real-token",
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user,
+  };
+}
+
+function reply(status: number, body: unknown): Response {
+  return new Response(body === null ? null : JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+let nextClient = 0;
+
+export function fakeBackend(options: FakeBackendOptions = {}) {
+  // Each test changes this object to change the server's answers.
+  const server: FakeBackendOptions = { role: "caregiver", ...options };
+  const requests: FakeRequest[] = [];
+
+  const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    requests.push({
+      method: request.method,
+      path: url.pathname,
+      search: url.search,
+      body: await request.text(),
+    });
+
+    switch (url.pathname) {
+      case "/auth/v1/token":
+        return server.signInError
+          ? reply(400, {
+              code: server.signInError,
+              error_code: server.signInError,
+              msg: "internal auth text",
+            })
+          : reply(200, session());
+      case "/auth/v1/logout":
+        return reply(204, null);
+      case "/rest/v1/staff_profiles":
+        if (server.profile === "no-answer") throw new TypeError("offline");
+        if (server.profile === "server-error") {
+          return reply(500, { message: "internal database text" });
+        }
+        return reply(
+          200,
+          server.role ? [{ role: server.role, active: true }] : [],
+        );
+      case "/rest/v1/rpc/get_server_time":
+        return reply(200, {
+          now: new Date(Date.now() + (server.clockOffsetMs ?? 0)).toISOString(),
+          timezone: "Asia/Kolkata",
+        });
+      default:
+        return reply(404, { message: "not part of the fake backend" });
+    }
+  });
+
+  // A name of its own, so clients from different tests never hear each other.
+  const storageKey = `caredose.test.${(nextClient += 1)}`;
+  const stored = new Map<string, string>();
+  if (server.signedIn) stored.set(storageKey, JSON.stringify(session()));
+
+  const client = createSupabaseClient(FAKE_URL, "not-a-real-key", {
+    fetch,
+    auth: {
+      storageKey,
+      autoRefreshToken: false,
+      storage: {
+        getItem: (key) => stored.get(key) ?? null,
+        setItem: (key, value) => void stored.set(key, value),
+        removeItem: (key) => void stored.delete(key),
+      },
+    },
+  });
+
+  return {
+    client,
+    server,
+    requests,
+    /** The requests made to one address. */
+    calls: (path: string) => requests.filter((item) => item.path === path),
+    hasStoredSession: () => stored.has(storageKey),
+  };
+}

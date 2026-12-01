@@ -12,6 +12,7 @@ interface Props {
 export function RoleGuard({ roles, children }: Props) {
   const { auth } = useAuth();
 
-  if (auth.status === "signed-out") return <Navigate to="/sign-in" replace />;
+  // AccountGate has already handled loading, deactivated and unreadable accounts.
+  if (auth.status !== "signed-in") return <Navigate to="/sign-in" replace />;
   return roles.includes(auth.role) ? children : <NotAllowedPage />;
 }

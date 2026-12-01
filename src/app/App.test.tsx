@@ -1,24 +1,35 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, test, vi } from "vitest";
-import type { StubRole } from "../features/auth";
+import type { Role } from "../features/auth";
 import { en } from "../shared/i18n/en";
 import type { GetServerTime } from "../shared/lib/server-time";
+import { fakeBackend } from "../test/fake-backend";
 import { App } from "./App";
 import { Providers } from "./Providers";
 
-function renderApp(
-  role: StubRole,
+/** Renders and waits until it is known who is signed in. */
+async function renderApp(
+  role: Role | "signed-out",
   path: string,
   getServerTime?: GetServerTime,
 ) {
+  const backend = fakeBackend(
+    role === "signed-out" ? {} : { signedIn: true, role },
+  );
   render(
-    <Providers role={role} getServerTime={getServerTime}>
+    <Providers
+      supabase={backend.client}
+      // The clock tests have their own; elsewhere the real call is used.
+      getServerTime={getServerTime}
+    >
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </Providers>,
   );
+  await screen.findByRole("heading", { level: 1 });
+  return backend;
 }
 
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
@@ -35,8 +46,8 @@ describe("role-aware navigation (FR-02)", () => {
     ["caregiver", careStaffScreens, "Today"],
     ["supervisor", careStaffScreens, "Today"],
     ["admin", ["Staff", "Settings"], "Staff"],
-  ] as const)("%s sees only its screens", (role, labels, home) => {
-    renderApp(role, "/");
+  ] as const)("%s sees only its screens", async (role, labels, home) => {
+    await renderApp(role, "/");
 
     expect(navLabels()).toEqual(labels);
     expect(heading()).toBe(home);
@@ -49,30 +60,30 @@ describe("role-aware navigation (FR-02)", () => {
     ["admin", "/handover"],
     ["admin", "/residents"],
     ["admin", "/notifications"],
-  ] as const)("%s opening %s sees Not allowed", (role, path) => {
-    renderApp(role, path);
+  ] as const)("%s opening %s sees Not allowed", async (role, path) => {
+    await renderApp(role, path);
 
     expect(heading()).toBe(en.notAllowed.title);
   });
 
   test.each(["/", "/today", "/admin/staff"])(
     "signed out, %s shows sign-in with no navigation",
-    (path) => {
-      renderApp("signed-out", path);
+    async (path) => {
+      await renderApp("signed-out", path);
 
       expect(heading()).toBe(en.signIn.title);
       expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     },
   );
 
-  test("signed in, the sign-in address goes to the start screen", () => {
-    renderApp("caregiver", "/sign-in");
+  test("signed in, the sign-in address goes to the start screen", async () => {
+    await renderApp("caregiver", "/sign-in");
 
     expect(heading()).toBe("Today");
   });
 
-  test("an unknown address shows Page not found", () => {
-    renderApp("caregiver", "/nowhere");
+  test("an unknown address shows Page not found", async () => {
+    await renderApp("caregiver", "/nowhere");
 
     expect(heading()).toBe(en.notFound.title);
   });
@@ -94,7 +105,7 @@ describe("clock warning (TC-S-06)", () => {
     ["10 minutes behind the phone", -10 * minute],
     ["just over the limit", 2 * minute + 5_000],
   ])("warns when the server is %s", async (_label, offset) => {
-    renderApp("caregiver", "/today", serverClock(offset));
+    await renderApp("caregiver", "/today", serverClock(offset));
 
     expect(await screen.findByText(en.clockWarning)).toBeInTheDocument();
   });
@@ -104,7 +115,7 @@ describe("clock warning (TC-S-06)", () => {
     ["is just within the limit", 2 * minute - 5_000],
   ])("stays quiet when the server clock %s", async (_label, offset) => {
     const getServerTime = serverClock(offset);
-    renderApp("caregiver", "/today", getServerTime);
+    await renderApp("caregiver", "/today", getServerTime);
     await settle();
 
     expect(getServerTime).toHaveBeenCalledTimes(1);
@@ -119,7 +130,7 @@ describe("clock warning (TC-S-06)", () => {
       () => Promise.resolve({ now: "soon", timezone: "Asia/Kolkata" }),
     ],
   ])("stays quiet when the server time %s", async (_label, getServerTime) => {
-    renderApp("caregiver", "/today", getServerTime);
+    await renderApp("caregiver", "/today", getServerTime);
     await settle();
 
     expect(screen.queryByText(en.clockWarning)).not.toBeInTheDocument();
@@ -127,7 +138,7 @@ describe("clock warning (TC-S-06)", () => {
 
   test("asks once per session, not once per screen", async () => {
     const getServerTime = serverClock(0);
-    renderApp("caregiver", "/today", getServerTime);
+    await renderApp("caregiver", "/today", getServerTime);
     await settle();
     fireEvent.click(screen.getByRole("link", { name: "Handover" }));
     await settle();
@@ -138,7 +149,7 @@ describe("clock warning (TC-S-06)", () => {
 
   test("does not ask when signed out", async () => {
     const getServerTime = serverClock(10 * minute);
-    renderApp("signed-out", "/", getServerTime);
+    await renderApp("signed-out", "/", getServerTime);
     await settle();
 
     expect(getServerTime).not.toHaveBeenCalled();
