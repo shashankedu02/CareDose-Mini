@@ -21,8 +21,9 @@ select throws_ok(
   'truncate public.audit_log',
   'P0001', 'APPEND_ONLY', 'the owner cannot truncate the audit log');
 select ok(
-  not has_table_privilege('service_role', 'public.audit_log', 'INSERT, UPDATE, DELETE, TRUNCATE'),
-  'service_role has no insert, update, delete or truncate on audit_log');
+  not has_table_privilege('service_role', 'public.audit_log',
+    'SELECT, INSERT, UPDATE, DELETE, TRUNCATE'),
+  'service_role has no privilege on audit_log');
 select results_eq(
   $$ select action from public.audit_log where entity = 'pgtap_append_only' $$,
   $$ values ('events.generated'::text) $$,

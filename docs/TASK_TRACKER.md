@@ -44,7 +44,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
-- T-008: **written, not yet run.** Five files in `supabase/tests/database/` with 207 planned checks. Running them may need Docker (D-033).
+- T-008: **written, not yet run.** Five files in `supabase/tests/database/`, 246 planned checks with today's objects (two files take their lists, and so their plan, from the catalogue). **The first CI run is what verifies them** (D-035). Do not mark it done before the `database` job passes.
 - T-007: **written, not yet run.** Review findings are applied; reviewed as text only. It was written before its dependency T-004 is done, at the owner's request. **The first CI run is what verifies it** (the `database` job applies the migration to a fresh local stack and runs the tests). Do not mark it done before that job passes.
 - T-010 is done for what passed. Its two backend items moved to T-011. TC-S-06 stays `written` until the browser test passes.
 - T-005: plugin, manifest, icons and the `src/sw.ts` skeleton are built and checked locally. **Installs on Android: todo** (owner to test on a phone over HTTPS; TC-F-02). The task stays `in_progress` until then.

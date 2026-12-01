@@ -8,7 +8,7 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(33);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com'),
@@ -23,18 +23,22 @@ insert into public.staff_profiles (id, full_name, role, active) values
   ('00000000-0000-4000-a000-0000000000a1', 'DEMO Admin', 'admin', true),
   ('00000000-0000-4000-a000-0000000000d1', 'DEMO Deactivated', 'admin', false);
 
--- Every function in public that no extension owns.
+-- Every function in public that no extension owns. Event trigger functions are
+-- left out: they cannot be called, and a project may add one to switch row level
+-- security on automatically. Any other unexpected function still fails the list
+-- below: find out what it is before changing this test.
 create temporary view pgtap_functions as
   select p.oid, p.proname::text as name, p.prosecdef, p.proconfig
   from pg_catalog.pg_proc as p
   join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
   where n.nspname = 'public'
+    and p.prorettype <> 'pg_catalog.event_trigger'::pg_catalog.regtype
     and not exists (
       select 1 from pg_catalog.pg_depend as d
       where d.classid = 'pg_catalog.pg_proc'::regclass
         and d.objid = p.oid and d.deptype = 'e');
 
--- Catalogue checks. (7)
+-- Catalogue checks. (6)
 select set_eq(
   'select name from pgtap_functions',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
@@ -49,13 +53,12 @@ select set_eq(
      where has_function_privilege('authenticated', oid, 'EXECUTE') $$,
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff') $$,
   'authenticated can execute only the three helpers');
-select ok(
-  not has_function_privilege('service_role',
-    'public.write_audit(uuid, text, text, uuid, jsonb)', 'EXECUTE'),
-  'service_role cannot execute write_audit');
-select ok(
-  not has_function_privilege('service_role', 'public.forbid_update_delete()', 'EXECUTE'),
-  'service_role cannot execute forbid_update_delete');
+-- D-037: the functions Edge Functions may call arrive with later migrations,
+-- which then list them here.
+select is_empty(
+  $$ select name from pgtap_functions
+     where has_function_privilege('service_role', oid, 'EXECUTE') $$,
+  'service_role can execute none of them');
 select set_eq(
   'select name from pgtap_functions where prosecdef',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),

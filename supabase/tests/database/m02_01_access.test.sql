@@ -1,4 +1,5 @@
 -- TC-A-03: who can read what. Also the "permitted reads work" part of TC-A-07.
+-- Which relations are read comes from the catalogue, so new ones are included.
 -- Everything is rolled back. All people and values are made up.
 begin;
 -- Name the owner role: the CLI may sign in with a different login role.
@@ -6,9 +7,38 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(31);
+-- One read per table or view in public that no extension owns, with the exact
+-- refusal Postgres gives a caller who has no privilege on it.
+create temporary table pgtap_reads as
+  select row_number() over (order by c.relname) as n,
+         c.relname::text as name,
+         format('select * from public.%I', c.relname) as stmt,
+         format('permission denied for %s %s',
+           case c.relkind
+             when 'v' then 'view'
+             when 'm' then 'materialized view'
+             when 'f' then 'foreign table'
+             else 'table'
+           end, c.relname) as refusal
+  from pg_catalog.pg_class as c
+  join pg_catalog.pg_namespace as ns on ns.oid = c.relnamespace
+  where ns.nspname = 'public'
+    and c.relkind in ('r', 'p', 'v', 'm', 'f')
+    and not exists (
+      select 1 from pg_catalog.pg_depend as d
+      where d.classid = 'pg_catalog.pg_class'::regclass
+        and d.objid = c.oid and d.deptype = 'e');
 
--- Fixtures (as the connecting owner role).
+grant select on pgtap_reads to anon, authenticated;
+
+-- 6 checks for every relation, and 17 others.
+select plan((select 6 * count(*)::integer from pgtap_reads) + 17);
+
+-- (1) The catalogue query must not come back short.
+select ok((select count(*) from pgtap_reads) >= 5,
+  'the catalogue lists at least the five known relations');
+
+-- Fixtures.
 -- c1 caregiver, 51 supervisor, a1 admin, d1 deactivated admin, e1 not staff.
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com'),
@@ -34,56 +64,32 @@ select public.write_audit(
   null, 'settings.updated', 'pgtap_fixture',
   '00000000-0000-4000-b000-000000000002');
 
--- Anonymous: no privilege at all, so every read is refused. (5)
+-- Anonymous: no privilege at all, so every read is refused, and for exactly
+-- that reason (not because some function behind a view refused). (per relation)
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
+select throws_ok(stmt, '42501', refusal, 'anon cannot read ' || name)
+  from pgtap_reads order by n;
 
-select throws_ok('select * from public.app_settings', '42501', null::text,
-  'anon cannot read app_settings');
-select throws_ok('select * from public.round_slots', '42501', null::text,
-  'anon cannot read round_slots');
-select throws_ok('select * from public.staff_profiles', '42501', null::text,
-  'anon cannot read staff_profiles');
-select throws_ok('select * from public.audit_log', '42501', null::text,
-  'anon cannot read audit_log');
-select throws_ok('select * from public.v_staff_names', '42501', null::text,
-  'anon cannot read v_staff_names');
-
--- A deactivated admin reads nothing, not even their own row. (5)
+-- A deactivated admin reads nothing, not even their own row. (per relation)
 set local role postgres;
 set local role authenticated;
 set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-0000000000d1","role":"authenticated"}';
+select is_empty(stmt, 'deactivated staff read nothing from ' || name)
+  from pgtap_reads order by n;
 
-select is_empty('select * from public.app_settings',
-  'deactivated staff: no app_settings');
-select is_empty('select * from public.round_slots',
-  'deactivated staff: no round_slots');
-select is_empty('select * from public.staff_profiles',
-  'deactivated staff: no staff_profiles');
-select is_empty('select * from public.audit_log',
-  'deactivated staff: no audit_log');
-select is_empty('select * from public.v_staff_names',
-  'deactivated staff: no v_staff_names');
-
--- Signed in without a staff profile: nothing. (5)
+-- Signed in without a staff profile: nothing. (per relation)
 set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-0000000000e1","role":"authenticated"}';
+select is_empty(stmt, 'a signed-in non-staff user reads nothing from ' || name)
+  from pgtap_reads order by n;
 
-select is_empty('select * from public.app_settings',
-  'not staff: no app_settings');
-select is_empty('select * from public.round_slots',
-  'not staff: no round_slots');
-select is_empty('select * from public.staff_profiles',
-  'not staff: no staff_profiles');
-select is_empty('select * from public.audit_log',
-  'not staff: no audit_log');
-select is_empty('select * from public.v_staff_names',
-  'not staff: no v_staff_names');
-
--- Caregiver. (5)
+-- Caregiver. (per relation, then 5)
 set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}';
+select lives_ok(stmt, 'caregiver may query ' || name)
+  from pgtap_reads order by n;
 
 select is((select count(*) from public.app_settings), 1::bigint,
   'caregiver reads app_settings');
@@ -102,9 +108,11 @@ select is(
     where id::text like '00000000-0000-4000-a000-%'),
   4::bigint, 'caregiver sees every staff name, including a deactivated one');
 
--- Supervisor. (5)
+-- Supervisor. (per relation, then 5)
 set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-000000000051","role":"authenticated"}';
+select lives_ok(stmt, 'supervisor may query ' || name)
+  from pgtap_reads order by n;
 
 select is((select count(*) from public.app_settings), 1::bigint,
   'supervisor reads app_settings');
@@ -123,9 +131,11 @@ select is(
     where id::text like '00000000-0000-4000-a000-%'),
   4::bigint, 'supervisor reads v_staff_names');
 
--- Admin. (5)
+-- Admin. (per relation, then 5)
 set local request.jwt.claims =
   '{"sub":"00000000-0000-4000-a000-0000000000a1","role":"authenticated"}';
+select lives_ok(stmt, 'admin may query ' || name)
+  from pgtap_reads order by n;
 
 select is((select count(*) from public.app_settings), 1::bigint,
   'admin reads app_settings');

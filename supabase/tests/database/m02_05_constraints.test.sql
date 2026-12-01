@@ -6,7 +6,7 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(30);
+select plan(51);
 
 -- Replace any settings row so the test does not depend on seed data.
 delete from public.app_settings;
@@ -68,6 +68,12 @@ select lives_ok(
        notify_before_minutes = 1, overdue_after_minutes = 1,
        missed_after_minutes = 2 $$,
   'short demo thresholds are allowed');
+select results_eq(
+  $$ select early_record_minutes, notify_before_minutes,
+            overdue_after_minutes, missed_after_minutes
+       from public.app_settings where id = 1 $$,
+  $$ values (1, 1, 1, 2) $$,
+  'the short thresholds were saved');
 
 -- Late-entry limit: 1 to 72 hours. (4)
 select throws_ok(
@@ -83,9 +89,15 @@ select throws_ok(
 select lives_ok(
   'update public.app_settings set late_entry_limit_hours = 1',
   'late-entry limit 1 is allowed');
+select is(
+  (select late_entry_limit_hours from public.app_settings where id = 1), 1,
+  'late-entry limit 1 was saved');
 select lives_ok(
   'update public.app_settings set late_entry_limit_hours = 72',
   'late-entry limit 72 is allowed');
+select is(
+  (select late_entry_limit_hours from public.app_settings where id = 1), 72,
+  'late-entry limit 72 was saved');
 
 -- Event horizon: 24 to 96 hours. (4)
 select throws_ok(
@@ -101,9 +113,15 @@ select throws_ok(
 select lives_ok(
   'update public.app_settings set event_horizon_hours = 24',
   'horizon 24 is allowed');
+select is(
+  (select event_horizon_hours from public.app_settings where id = 1), 24,
+  'horizon 24 was saved');
 select lives_ok(
   'update public.app_settings set event_horizon_hours = 96',
   'horizon 96 is allowed');
+select is(
+  (select event_horizon_hours from public.app_settings where id = 1), 96,
+  'horizon 96 was saved');
 
 -- round_slots: one active slot per time. 03:07 is unlikely to be in use. (5)
 select lives_ok(
@@ -158,6 +176,101 @@ select throws_ok(
   $$ insert into public.staff_profiles (id, full_name, role)
      values ('00000000-0000-4000-a000-0000000000f9', 'DEMO Ghost', 'caregiver') $$,
   '23503', null::text, 'a profile needs an existing auth user');
+
+-- round_slots.slot_time: before 24:00, whole minutes only. Inactive rows, so the
+-- one-active-slot-per-time index plays no part. (5)
+select throws_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values ('DEMO late', '24:00', false) $$,
+  '23514',
+  'new row for relation "round_slots" violates check constraint "round_slots_slot_time_whole_minute"',
+  '24:00 is refused');
+select throws_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values ('DEMO seconds', '08:00:30', false) $$,
+  '23514',
+  'new row for relation "round_slots" violates check constraint "round_slots_slot_time_whole_minute"',
+  'a time with seconds is refused');
+select throws_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values ('DEMO fraction', '08:00:00.5', false) $$,
+  '23514',
+  'new row for relation "round_slots" violates check constraint "round_slots_slot_time_whole_minute"',
+  'a time with a fraction of a second is refused');
+select lives_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values ('DEMO midnight', '00:00', false) $$,
+  '00:00 is allowed');
+select lives_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values ('DEMO last minute', '23:59', false) $$,
+  '23:59 is allowed');
+
+-- Name rules: not blank once spaces, tabs and line breaks are trimmed, and at
+-- most 200 characters as stored.
+
+-- round_slots.label (3)
+select throws_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values (E' \t\r\n ', '04:11', false) $$,
+  '23514',
+  'new row for relation "round_slots" violates check constraint "round_slots_label_valid"',
+  'a blank slot label is refused');
+select throws_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values (repeat('x', 201), '04:11', false) $$,
+  '23514',
+  'new row for relation "round_slots" violates check constraint "round_slots_label_valid"',
+  'a 201 character slot label is refused');
+select lives_ok(
+  $$ insert into public.round_slots (label, slot_time, active)
+     values (repeat('x', 200), '04:11', false) $$,
+  'a 200 character slot label is allowed');
+
+-- app_settings.home_name (4)
+select throws_ok(
+  $$ update public.app_settings set home_name = E' \t\r\n ' $$,
+  '23514',
+  'new row for relation "app_settings" violates check constraint "app_settings_home_name_valid"',
+  'a blank home name is refused');
+select throws_ok(
+  $$ update public.app_settings set home_name = repeat('h', 201) $$,
+  '23514',
+  'new row for relation "app_settings" violates check constraint "app_settings_home_name_valid"',
+  'a 201 character home name is refused');
+select lives_ok(
+  $$ update public.app_settings set home_name = repeat('h', 200) $$,
+  'a 200 character home name is allowed');
+select is(
+  (select home_name from public.app_settings where id = 1), repeat('h', 200),
+  'the 200 character home name was saved');
+
+-- staff_profiles.full_name (4)
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-a000-0000000000f3', 'pgtap-name-three@example.com');
+
+select throws_ok(
+  $$ insert into public.staff_profiles (id, full_name, role)
+     values ('00000000-0000-4000-a000-0000000000f3', E'\t\r\n\t', 'caregiver') $$,
+  '23514',
+  'new row for relation "staff_profiles" violates check constraint "staff_profiles_full_name_length"',
+  'a name of only tabs and line breaks is refused');
+select throws_ok(
+  $$ insert into public.staff_profiles (id, full_name, role)
+     values ('00000000-0000-4000-a000-0000000000f3', E'\tA\r\n', 'caregiver') $$,
+  '23514',
+  'new row for relation "staff_profiles" violates check constraint "staff_profiles_full_name_length"',
+  'tabs and line breaks do not make a name long enough');
+select throws_ok(
+  $$ insert into public.staff_profiles (id, full_name, role)
+     values ('00000000-0000-4000-a000-0000000000f3', 'Al' || repeat(' ', 199), 'caregiver') $$,
+  '23514',
+  'new row for relation "staff_profiles" violates check constraint "staff_profiles_full_name_length"',
+  'padding cannot take the stored name past 200 characters');
+select lives_ok(
+  $$ insert into public.staff_profiles (id, full_name, role)
+     values ('00000000-0000-4000-a000-0000000000f3', 'Al' || repeat(' ', 198), 'caregiver') $$,
+  'a stored name of exactly 200 characters is allowed');
 
 select * from finish();
 rollback;
