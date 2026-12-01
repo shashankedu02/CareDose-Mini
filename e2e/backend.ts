@@ -1,4 +1,10 @@
 import type { BrowserContext, Route } from "@playwright/test";
+import {
+  demoResidents,
+  selectResidents,
+  writeResident,
+  type ResidentRow,
+} from "../src/test/fake-residents";
 
 // A pretend Supabase project for the browser tests. The address ends in
 // `.invalid`, which can never resolve, so a request that is not mocked fails
@@ -18,6 +24,7 @@ export interface Backend {
   clockOffsetMs: number;
   /** Set together with `context.setOffline`: routes answer even offline. */
   offline: boolean;
+  residents: ResidentRow[];
   /** Paths asked for, in order. */
   paths: string[];
 }
@@ -84,6 +91,20 @@ async function answer(route: Route, backend: Backend) {
         now: new Date(Date.now() + backend.clockOffsetMs).toISOString(),
         timezone: "Asia/Kolkata",
       });
+    case "/rest/v1/residents":
+      return reply(
+        200,
+        selectResidents(backend.residents, new URL(request.url()).searchParams),
+      );
+    case "/rest/v1/rpc/create_resident":
+    case "/rest/v1/rpc/update_resident":
+      return reply(200, {
+        ok: true,
+        resident_id: writeResident(
+          backend.residents,
+          request.postDataJSON() as Record<string, unknown>,
+        ),
+      });
     default:
       return reply(404, { message: "not part of the fake backend" });
   }
@@ -99,6 +120,7 @@ export async function mockBackend(
     clockOffsetMs: 0,
     offline: false,
     paths: [],
+    residents: demoResidents(),
     ...options,
   };
   await context.route(`${BACKEND_URL}/**`, (route) => answer(route, backend));

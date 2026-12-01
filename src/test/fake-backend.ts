@@ -1,6 +1,12 @@
 import { vi } from "vitest";
 import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
+import {
+  demoResidents,
+  selectResidents,
+  writeResident,
+  type ResidentRow,
+} from "./fake-residents";
 
 // A pretend Supabase project at the network level: the real client library runs
 // against it. Nothing here is a real address, key, token or person.
@@ -28,6 +34,15 @@ export interface FakeBackendOptions {
   clockOffsetMs?: number;
   /** The sign-out request never reaches the server. */
   signOutUnreachable?: boolean;
+  residents?: ResidentRow[];
+  /** Reading residents is refused with a server error. */
+  residentsDown?: boolean;
+  /** The resident functions refuse with this error code. */
+  writeError?: string;
+  /** The resident functions get no answer. */
+  writeUnreachable?: boolean;
+  /** The resident functions are not answered until this settles. */
+  holdWrite?: Promise<void>;
   /** Sign-in is not answered until this settles. */
   holdSignIn?: Promise<void>;
 }
@@ -82,17 +97,22 @@ let nextClient = 0;
 
 export function fakeBackend(options: FakeBackendOptions = {}) {
   // Each test changes this object to change the server's answers.
-  const server: FakeBackendOptions = { role: "caregiver", ...options };
+  const server: FakeBackendOptions & { residents: ResidentRow[] } = {
+    role: "caregiver",
+    residents: demoResidents(),
+    ...options,
+  };
   const requests: FakeRequest[] = [];
 
   const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
+    const sent = await request.text();
     requests.push({
       method: request.method,
       path: url.pathname,
       search: url.search,
-      body: await request.text(),
+      body: sent,
     });
 
     switch (url.pathname) {
@@ -128,6 +148,27 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
           now: new Date(Date.now() + (server.clockOffsetMs ?? 0)).toISOString(),
           timezone: "Asia/Kolkata",
         });
+      case "/rest/v1/residents":
+        return server.residentsDown
+          ? reply(500, { message: "internal database text" })
+          : reply(200, selectResidents(server.residents, url.searchParams));
+      case "/rest/v1/rpc/create_resident":
+      case "/rest/v1/rpc/update_resident": {
+        await server.holdWrite;
+        if (server.writeUnreachable) throw new TypeError("offline");
+        if (server.writeError) {
+          return reply(400, {
+            code: "P0001",
+            message: server.writeError,
+            details: "internal detail text",
+          });
+        }
+        const id = writeResident(
+          server.residents,
+          JSON.parse(sent) as Record<string, unknown>,
+        );
+        return reply(200, { ok: true, resident_id: id });
+      }
       default:
         return reply(404, { message: "not part of the fake backend" });
     }
