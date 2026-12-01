@@ -79,7 +79,7 @@ The "API" is: (a) read-only table and view queries through PostgREST, (b) databa
 
 | Field | Rule |
 |---|---|
-| Names | 2 to 100 chars after trimming |
+| Names | 2 to 100 chars after trimming. Staff names, the home name and slot labels also follow DATABASE_SCHEMA "Name rules": trimming covers spaces, tabs, carriage returns and newlines, and at most 200 characters are stored |
 | `p_dose_quantity`, `p_quantity_given` | greater than 0, at most 2 decimals, at most 999 |
 | `p_reason` | 3 to 500 chars after trimming |
 | `p_prescribed_on` | not in the future |

@@ -173,6 +173,7 @@ Entry format: ID, date, status, context, decision, consequences.
   - Only the `user_role` type is created now; other types come with their tables. No extension is created (`gen_random_uuid()` is built in). The migration inserts no settings row (T-009 seeds it).
   - pgTAP files for the database go in `supabase/tests/database/`, with the module prefix in the name. Each starts by setting the role to `postgres`.
 - Left as documented, for the owner to consider: no check on `round_slots.label` or `app_settings.home_name`, no upper limit on the minute values, and no check on audit action codes.
+- Amended after the migration review (2026-12-01): all three name columns reject text that is blank after trimming spaces, tabs, carriage returns and newlines, and store at most 200 characters (`full_name` keeps 2 to 100 after trimming). This replaces the "no check" note above for `label` and `home_name`. `slot_time` must be before 24:00 with zero seconds. `service_role` is covered by D-037.
 
 ## D-035 Database tests run in GitHub Actions on a temporary local stack (Accepted by default, 2026-12-01)
 - Context: this PC has no Docker, and `supabase test db` runs `pg_prove` in a container, also for a remote database (read from the CLI 3.4.0 code, not tried).

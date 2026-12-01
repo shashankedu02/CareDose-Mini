@@ -28,7 +28,7 @@ Conventions: `snake_case`; plural table names; `id uuid primary key default gen_
 | Column | Type | Notes |
 |---|---|---|
 | `id` | smallint PK | `check (id = 1)` |
-| `home_name` | text NN | display name |
+| `home_name` | text NN | display name; not blank after trimming, at most 200 characters stored (see Name rules, 3.3) |
 | `is_demo` | boolean NN default true | shows DEMO DATA banner |
 | `early_record_minutes` | int NN default 60 | recording opens this long before the time |
 | `notify_before_minutes` | int NN default 10 | caregiver reminder lead time |
@@ -45,8 +45,8 @@ All minute values must be at least 1 (so a demo can use short thresholds). Each 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | |
-| `label` | text NN | for example "Morning" |
-| `slot_time` | time NN | for example 08:00 |
+| `label` | text NN | for example "Morning"; not blank after trimming, at most 200 characters stored (see Name rules, 3.3) |
+| `slot_time` | time NN | for example 08:00; `check` before 24:00 with zero seconds (Postgres would otherwise accept `24:00`) |
 | `sort_order` | int NN default 0 | |
 | `active` | boolean NN default true | |
 | `created_at` | timestamptz NN | |
@@ -58,11 +58,13 @@ Unique `(slot_time) where active`.
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | FK `auth.users(id)` |
-| `full_name` | text NN | 2 to 100 chars |
+| `full_name` | text NN | 2 to 100 chars after trimming, at most 200 characters stored (see Name rules below) |
 | `role` | user_role NN | exactly one role |
 | `active` | boolean NN default true | inactive staff are denied everywhere |
 | `must_change_password` | boolean NN default true | |
 | `created_at` | timestamptz NN | |
+
+**Name rules (foundation tables).** "Trimming" removes spaces, tabs, carriage returns and newlines from both ends. `staff_profiles.full_name` must be 2 to 100 characters after trimming; `app_settings.home_name` and `round_slots.label` must not be blank after trimming. All three are at most 200 characters as stored. Other kinds of whitespace are not trimmed.
 
 ### 3.4 `residents`
 

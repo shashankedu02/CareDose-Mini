@@ -1,5 +1,5 @@
 -- Foundation (T-007): staff, home settings, round times and the audit log.
--- Contract: docs/DATABASE_SCHEMA.md. Choices not spelled out there: DECISIONS D-034.
+-- Contract: docs/DATABASE_SCHEMA.md. Choices not spelled out there: DECISIONS D-034, D-037.
 -- No extension is created: gen_random_uuid() is built into Postgres 13 and later.
 
 -- ---------------------------------------------------------------------------
@@ -14,9 +14,14 @@ create type public.user_role as enum ('caregiver', 'supervisor', 'admin');
 
 create table public.staff_profiles (
   id uuid primary key references auth.users (id),
+  -- 2 to 100 characters once spaces, tabs and line breaks are trimmed from the
+  -- ends, and at most 200 as stored.
   full_name text not null
     constraint staff_profiles_full_name_length
-    check (char_length(btrim(full_name)) between 2 and 100),
+    check (
+      char_length(btrim(full_name, E' \t\r\n')) between 2 and 100
+      and char_length(full_name) <= 200
+    ),
   role public.user_role not null,
   active boolean not null default true,
   must_change_password boolean not null default true,
@@ -27,7 +32,9 @@ alter table public.staff_profiles enable row level security;
 create table public.app_settings (
   id smallint primary key
     constraint app_settings_single_row check (id = 1),
-  home_name text not null,
+  home_name text not null
+    constraint app_settings_home_name_valid
+    check (btrim(home_name, E' \t\r\n') <> '' and char_length(home_name) <= 200),
   is_demo boolean not null default true,
   early_record_minutes integer not null default 60
     constraint app_settings_early_record_minutes_min check (early_record_minutes >= 1),
@@ -52,8 +59,14 @@ alter table public.app_settings enable row level security;
 
 create table public.round_slots (
   id uuid primary key default gen_random_uuid(),
-  label text not null,
-  slot_time time not null, -- read as Asia/Kolkata
+  label text not null
+    constraint round_slots_label_valid
+    check (btrim(label, E' \t\r\n') <> '' and char_length(label) <= 200),
+  -- Read as Asia/Kolkata. Postgres also accepts '24:00', which would move a dose
+  -- to the next day, and seconds, which the screens would not show.
+  slot_time time not null
+    constraint round_slots_slot_time_whole_minute
+    check (slot_time < time '24:00' and extract(second from slot_time) = 0),
   sort_order integer not null default 0,
   active boolean not null default true,
   created_at timestamptz not null default now()
@@ -77,13 +90,14 @@ create table public.audit_log (
 alter table public.audit_log enable row level security;
 
 -- ---------------------------------------------------------------------------
--- Table privileges: nothing for anon, read only for signed-in staff.
--- Supabase may grant everything on new objects by default, so revoke first.
+-- Table privileges: read only for signed-in staff, nothing for anyone else.
+-- Supabase's default grants differ between projects, so revoke first. The
+-- service role gets no table or sequence privilege at all (D-037).
 -- ---------------------------------------------------------------------------
 
 revoke all on table
   public.staff_profiles, public.app_settings, public.round_slots, public.audit_log
-  from public, anon, authenticated;
+  from public, anon, authenticated, service_role;
 
 revoke insert, update, delete, truncate on all tables in schema public
   from anon, authenticated;
@@ -92,11 +106,9 @@ grant select on table
   public.staff_profiles, public.app_settings, public.round_slots, public.audit_log
   to authenticated;
 
--- The audit log's identity sequence is not for client roles either.
-revoke all on sequence public.audit_log_id_seq from public, anon, authenticated;
-
--- The service role may not change the log, or add rows around write_audit.
-revoke insert, update, delete, truncate on table public.audit_log from service_role;
+-- Nor may anyone but the owner use the audit log's identity sequence.
+revoke all on sequence public.audit_log_id_seq
+  from public, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- Helpers used by RLS and views. Security definer, so reading staff_profiles
@@ -144,7 +156,7 @@ $$;
 
 revoke execute on function
   public.current_staff_id(), public.current_staff_role(), public.is_active_staff()
-  from public, anon;
+  from public, anon, service_role;
 
 grant execute on function
   public.current_staff_id(), public.current_staff_role(), public.is_active_staff()
@@ -240,5 +252,5 @@ as
   from public.staff_profiles as s
   where public.is_active_staff();
 
-revoke all on public.v_staff_names from public, anon, authenticated;
+revoke all on public.v_staff_names from public, anon, authenticated, service_role;
 grant select on public.v_staff_names to authenticated;
