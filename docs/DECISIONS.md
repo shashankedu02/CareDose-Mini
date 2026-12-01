@@ -133,3 +133,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: Milestone 0 setup. TypeScript 7.0.2 and ESLint 10 were current. `typescript-eslint` 8.74.0 supports TypeScript below 6.1.0 only. `eslint-plugin-jsx-a11y` 6.10.2 declares ESLint up to 9, and npm marks ESLint 9 as no longer supported. Neither conflict comes from Node 26.
 - Decision (owner chose the two versions): TypeScript `~6.0.3`. ESLint 10 with an npm `overrides` entry that lets `eslint-plugin-jsx-a11y` use it. Add `@types/react`, `@types/react-dom`, `@types/node` (types), `@eslint/js` (base rules) and `@testing-library/dom` (required peer of React Testing Library). The direct-table-write ban uses `no-restricted-syntax`, because `no-restricted-imports` cannot match method calls.
 - Consequences: the jsx-a11y pairing is outside what its authors declare; it was checked with sample violations, so re-check it after upgrading either package. Remove the override and the TypeScript pin when upstream support arrives.
+
+## D-030 Setup choices not covered by the setup documents (Accepted by default, 2026-12-01)
+- Context: Milestone 0 setup (T-002, T-005).
+- Decision: add `.gitattributes` (`eol=lf`) so a checkout with `core.autocrlf=true` still matches `.editorconfig`, and `.prettierignore` so Prettier leaves the documents alone. Until T-010, the DEMO DATA banner shows unless `VITE_DEMO_MODE` is `false`, so a missing variable never hides it. The scaffold was written by hand, with one `tsconfig.json` for the app, service worker, tests and config files.
+- Consequences: with one config, the typechecker accepts both browser-page and service-worker globals in any file, and Node types are visible to app code. Split the config if that hides a mistake.

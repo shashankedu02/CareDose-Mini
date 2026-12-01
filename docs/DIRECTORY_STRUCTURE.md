@@ -13,6 +13,8 @@ caredose-mini/
 │   └── commands/                 # next-task.md, verify.md
 ├── .env.example                  # placeholders only
 ├── .editorconfig
+├── .gitattributes                # LF line endings on every checkout
+├── .prettierignore
 ├── .gitignore
 ├── package.json                  # scripts per CONFIGURATION.md
 ├── tsconfig.json

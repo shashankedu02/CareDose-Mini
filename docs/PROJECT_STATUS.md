@@ -6,9 +6,9 @@ Update at the end of every working session. Last updated: 2026-12-01.
 
 | Item | State |
 |---|---|
-| Phase | Documentation complete and audited once (25 findings fixed on 2026-12-01); Milestone 0 (foundation) not started |
-| Application code | None yet |
-| Next task | T-001 in [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Phase | Milestone 0 (foundation) in progress; documentation audited twice |
+| Application code | Scaffold, test setups and PWA shell (T-002, T-003 done; T-005 waiting for the Android install test) |
+| Next task | Android install test for T-005; then T-004 in [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines
@@ -24,7 +24,7 @@ Update at the end of every working session. Last updated: 2026-12-01.
 
 | Milestone | Target | Status |
 |---|---|---|
-| 0 Foundation and push spike | 1 to 2 Dec | not started |
+| 0 Foundation and push spike | 1 to 2 Dec | in progress |
 | 1 Access | 2 Dec | not started |
 | 2 Residents and prescriptions | 3 to 4 Dec | not started |
 | 3 Events and recording | 5 to 6 Dec | not started |

@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-005)
+
+- Changed: `vite-plugin-pwa` (`injectManifest`, `registerType: 'prompt'`), `src/sw.ts` (precache only), "CareDose" manifest, original ring-and-dot icons (192, 512, maskable 512) and favicon. Icons were drawn by a one-off script that is not in the repository.
+- Checks: lint ✓, typecheck ✓, test ✓ (1/1), build ✓, check ✓, e2e ✓ (1/1), Prettier check ✓, db:test not run (T-004). `npm run preview` in headless Chromium: manifest and service worker served, worker activated, 9 files precached, no manifest or installability errors reported, `/` reloads offline ✓. Offline `/today` (the start URL) ✗: no navigation fallback yet. Android install not tested.
+- Decisions: D-030.
+- Open: test the install on Android (TC-F-02). Before the offline banner can work from the installed app, `sw.ts` needs a navigation fallback to `index.html`. The `push`, `notificationclick` and update-prompt handling come later; until then a new version activates only after all app windows close. `npm audit`: 4 moderate findings in `glob` and `minimatch` under `workbox-build`; the offered fix downgrades `vite-plugin-pwa` to 1.1.0, so it was not applied. The plugin's worker build prints an `inlineDynamicImports` deprecation warning. Pending scripts: `db:start`, `db:stop`, `db:reset`, `db:test`, `db:types`.
+
 ## 2026-12-01 (T-003)
 
 - Changed: npm scripts from CONFIGURATION section 2; Vitest with React Testing Library (one test); Playwright on a 360 by 800 mobile Chromium viewport (one test, with an axe check) against a fresh build.

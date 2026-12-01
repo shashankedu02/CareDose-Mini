@@ -7,7 +7,7 @@
 | `VITE_SUPABASE_URL` | `.env.local`, Cloudflare Pages | yes | Supabase API URL |
 | `VITE_SUPABASE_ANON_KEY` | `.env.local`, Cloudflare Pages | yes (public, RLS protects data) | Supabase anon key |
 | `VITE_VAPID_PUBLIC_KEY` | `.env.local`, Cloudflare Pages | yes | Public Web Push key used when subscribing |
-| `VITE_DEMO_MODE` | `.env.local`, Cloudflare Pages | yes | `true` shows the DEMO DATA banner. The authoritative flag is `app_settings.is_demo` |
+| `VITE_DEMO_MODE` | `.env.local`, Cloudflare Pages | yes | `true` shows the DEMO DATA banner; until T-010 it also shows when unset, and only `false` hides it (D-030). The authoritative flag is `app_settings.is_demo` |
 | `VAPID_PRIVATE_KEY` | Edge Function secrets | **no** | Signs Web Push |
 | `VAPID_SUBJECT` | Edge Function secrets | no | `mailto:` contact for push services |
 | `SEND_PUSH_SECRET` | Edge Function secrets and Vault (same value) | **no** | Shared secret `dispatch_notifications()` sends to `send-push` |
