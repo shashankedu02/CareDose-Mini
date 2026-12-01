@@ -467,3 +467,8 @@ Entry format: ID, date, status, context, decision, consequences.
   - (d) The notice "Prescription stopped on <date>. Confirm with the supervisor before giving" shows once the stop date has arrived, on every dose of that prescription still shown, including yesterday's. Before the stop date a small "Will stop on <date>" line shows instead.
   - (e) Today also shows doses open for recording from another date; an "Earlier" section with unrecorded Overdue and Missed doses from the last 24 hours; and a separate "Awaiting supervisor confirmation" section, with a count, at the top. Waiting prescriptions have no new dose, so that section reads `prescriptions`; every dose comes from `v_dose_board`.
 - Consequences: (d) settles for the screens what API_DOCUMENTATION section 2 and DATABASE_SCHEMA 5.3 left open.
+
+## D-069 v_dose_board: two more columns (Accepted by default, 2026-12-02)
+- Context: T-019. The task requires a different quantity to need a reason and to be flagged in history and in the handover data. `dose_records.quantity_differs` is already stored, and `v_handover` is built from the rows of `v_dose_board`.
+- Decision: the view also has `quantity_given` and `quantity_differs`, from the valid record. Its other record columns come from the valid record too, so a voided dose shows no outcome and no recorder.
+- Consequences: the history and handover views (T-028) take the flag from here and from `dose_records`. FR-23 lists a recorded dose on the handover only when it was recorded after being Missed; this decision does not change that.
