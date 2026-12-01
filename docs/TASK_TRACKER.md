@@ -19,7 +19,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-012 | M03 | Migration and functions: `residents`, `create_resident`, `update_resident` (no event logic yet) + pgTAP (TC-R-01 to TC-R-03) | T-008 | done | 2026-12-01 |
 | T-013 | M03 | Residents screens SC-04 and detail shell of SC-05 with allergy note text (TC-R-05) | T-011, T-012 | in_progress | |
 | T-014 | M04 | Migration and functions: `prescriptions` (with idempotency key and request hash), `prescription_slots`, `create_prescription` (replace with first dose date), `stop_prescription` with effective date (no event logic yet) + pgTAP (TC-P-01 to TC-P-03, TC-P-07, TC-P-11) | T-012 | in_progress | |
-| T-015 | M04 | Prescription form SC-06 for adding, and the prescription list with stop in SC-05; wording check (TC-P-05). The replacement screen is T-038 (D-051) | T-013, T-014 | todo | |
+| T-015 | M04 | Prescription form SC-06 for adding, and the prescription list with stop in SC-05; wording check (TC-P-05). The replacement screen is T-038 (D-051) | T-013, T-014 | in_progress | |
 | T-016 | M05 | Migration: `dose_events` with `local_date` and stored times, `dose_effective_state`, `m05_*` functions, advisory lock, generation, cron `generate_events`; hook generation into `create_prescription` + pgTAP (TC-E-01 to TC-E-03) | T-014 | in_progress | |
 | T-017 | M06 | Migration: `dose_records`, `record_dose` with lock, idempotency and request hash, chain rules, Missed stamping through `m05_attach_record`, late entry rules + pgTAP (TC-D-01 to TC-D-04, TC-D-05 database part, TC-D-07, TC-D-08, TC-D-10, TC-D-14, TC-D-15 except `was_missed`) | T-016 | in_progress | |
 | T-018 | M06 | Concurrency integration test (TC-D-06) | T-017 | todo | |
@@ -71,3 +71,4 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 - T-022 follows T-016 because it needs events to exist; T-012 and T-014 deliberately contain no event logic.
 - If time runs short, use the cut list in IMPLEMENTATION_PLAN section 4.
 - New tasks get the next free ID; never reuse IDs.
+- T-015: **in_progress, mocked backend only.** Branch `feat/t-015-prescription-screens`, from `main`. Prescription list in SC-05, add form with a review step (SC-06), stop screen. Never run against a real project or a phone. No replacement screen (T-038). It does not cancel any dose: see the warning in PROJECT_STATUS.

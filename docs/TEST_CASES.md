@@ -34,7 +34,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-P-02 | FR-07 | Quantity 0, end before start, no slot, prescribed-on after today's local date | Each gives `VALIDATION_FAILED` | DB, UT | written |
 | TC-P-03 | FR-08 | Replace a prescription with a chosen first dose date | Old stopped from that date, new active, in one transaction; both visible | DB | written |
 | TC-P-04 | FR-09 | Stop from a date with scheduled, due, overdue, missed and recorded events (after T-022) | Only scheduled or due unrecorded events from that date are cancelled | DB | todo |
-| TC-P-05 | FR-10, FR-21 | Scan all UI strings and screens for dose suggestions or forbidden words | None found | UT | todo |
+| TC-P-05 | FR-10, FR-21 | Scan all UI strings and screens for dose suggestions or forbidden words | None found | UT | passing |
 | TC-P-06 | FR-08 | Old dose recorded early at 07:15 for the 08:00 slot; replacement entered at 07:30 starting today | No new event for that slot and date; no second prompt | DB | todo |
 | TC-P-07 | FR-08 | Retry `create_prescription` for a replacement with the same key | First result returned with `replayed: true`, not `PRESCRIPTION_INACTIVE`; a different payload gives `IDEMPOTENCY_CONFLICT` | DB | written |
 | TC-P-08 | FR-08 | A replaced by B, B replaced by C, with A's 08:00 dose recorded early | No second 08:00 event is created for B or C | DB | todo |

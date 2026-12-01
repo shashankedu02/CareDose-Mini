@@ -12,6 +12,15 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-01 (T-015: in_progress, mocked backend only)
+
+- Changed (branch `feat/t-015-prescription-screens`, from `main` at `69ebf6c`): prescription list in the resident screen (active first, then stopped with date and reason); add form with a review step; stop screen with a confirmation. New feature folder `src/features/prescriptions/`; the database text helpers moved to `src/shared/lib/`. No SQL, no packages.
+- Checks: lint and typecheck before each commit; at the end unit tests 230/230, build, browser tests 30/30 at 360 px with a mocked network (one new test walks the list, form, review and stop with axe), Prettier check.
+- Defect found in review and fixed, with two tests that failed first: the router keeps a screen when only an id in the address changes, so the stop screen could have kept the earlier prescription, and the add form the earlier resident with its idempotency key.
+- Choices for the owner to check: the stop is its own screen; the quantity box is a text box and the value is sent as typed, so nothing is rounded; the resident's name is shown on the add, review and stop screens; "Stop earlier" is offered while a stop is still ahead (judged by the phone's date; the database decides). The list, form and stop screens say nothing about doses yet.
+- Not done: never run against a real project or a phone; nobody has looked at the screens. The replacement screen is T-038. The round-time list is empty on a hosted project until round times are added (D-048, Q3).
+- Open: these screens put "Stop prescription" on screen while nothing cancels doses yet (see the warning in PROJECT_STATUS). Do not release them before T-022.
+
 ## 2026-12-01 (T-016, T-017: hardening)
 
 - Changed (branch `feat/t-016-dose-events`, from `9098b3a`): new migration `20261201233000_dose_records_no_truncate.sql` (D-058); `m06_01` gained a truncate check, TC-D-08 (4 checks) and the refusals of `record_dose` (12 checks), 26 to 43; in `m04_01` the before-and-after audit count now holds only rows tied to that test's prescriptions, so the half-hourly job cannot change it (this replaces the "run it again" note below); TC-D-08 moved from T-027 to T-017; D-059 proposed, nothing built; warnings in PROJECT_STATUS and ENVIRONMENT_SETUP.
