@@ -1,5 +1,6 @@
--- Awaiting confirmation (D-065, D-067): what deactivating marks, and that no
--- dose restarts on its own. TC-P-12, TC-P-13, TC-E-12.
+-- Awaiting confirmation (D-065, D-067): what deactivating marks, that no dose
+-- restarts on its own, and confirm_prescription. TC-P-12 to TC-P-14, TC-E-12.
+-- Two sessions at once cannot be shown here.
 -- Everything is rolled back. All people, medicines and values are made up.
 -- Round times are set relative to now(), so the results do not depend on the
 -- time of day.
@@ -9,14 +10,16 @@ set local role postgres;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(11);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000000051', 'pgtap-supervisor@example.com'),
-  ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com');
+  ('00000000-0000-4000-a000-0000000000c1', 'pgtap-caregiver@example.com'),
+  ('00000000-0000-4000-a000-0000000000a1', 'pgtap-admin@example.com');
 insert into public.staff_profiles (id, full_name, role) values
   ('00000000-0000-4000-a000-000000000051', 'DEMO Supervisor', 'supervisor'),
-  ('00000000-0000-4000-a000-0000000000c1', 'DEMO Caregiver', 'caregiver');
+  ('00000000-0000-4000-a000-0000000000c1', 'DEMO Caregiver', 'caregiver'),
+  ('00000000-0000-4000-a000-0000000000a1', 'DEMO Admin', 'admin');
 
 delete from public.app_settings;
 insert into public.app_settings (id, home_name) values (1, 'DEMO Home');
@@ -121,14 +124,16 @@ grant execute on function
 insert into public.residents (id, display_name, created_by)
 select pg_temp.resident(n), 'DEMO pgTAP',
        '00000000-0000-4000-a000-000000000051'
-  from generate_series(1, 2) as g (n);
+  from generate_series(1, 3) as g (n);
 
 -- Seeded round times are switched off here, so that no time can collide.
+-- Number 62 is the current minute: it has just passed, and unlike an earlier
+-- time it is dated today also just after midnight.
 update public.round_slots set active = false;
 insert into public.round_slots (id, label, slot_time)
 select pg_temp.slot(s.n), 'DEMO pgTAP ' || s.n,
        (pg_temp.t(s.minutes) at time zone 'Asia/Kolkata')::time
-  from (values (61, 30), (62, -10), (63, 600)) as s (n, minutes);
+  from (values (61, 30), (62, 0), (63, 600)) as s (n, minutes);
 
 -- Resident 1: three that can still create doses, two that cannot.
 select pg_temp.raw('active', 1, array[63]);
@@ -243,6 +248,160 @@ select results_eq(
   $$ values (3::bigint) $$,
   'a caregiver can see which ones wait');
 
+-- ---------------------------------------------------------------------------
+-- TC-P-14: confirm_prescription. Resident 3: c1 has a round ahead and one just
+-- passed; c2 waits beside it; c_stop has a stop date still ahead.
+-- ---------------------------------------------------------------------------
 set local role postgres;
+select pg_temp.raw('c1', 3, array[61, 62]);
+select pg_temp.raw('c2', 3, array[63]);
+select pg_temp.raw('c_stop', 3, array[61], p_stop => 1);
+select pg_temp.raw('c_arrived', 3, array[63], p_stop => 0);
+select pg_temp.raw('c_ended', 3, array[63], p_end => -1);
+select public.m05_generate_events();
+-- The dose of this minute, which the generator no longer creates.
+insert into public.dose_events (
+  id, resident_id, prescription_id, round_slot_id, slot_label, local_date,
+  scheduled_at, opens_at, overdue_at, missed_at, planned_quantity, dose_unit)
+values (
+  pg_temp.id('passed'), pg_temp.resident(3), pg_temp.id('c1'),
+  pg_temp.slot(62), 'DEMO pgTAP 62', pg_temp.d(0), pg_temp.t(0),
+  pg_temp.t(-60), pg_temp.t(30), pg_temp.t(120), 1, 'tablet');
+
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-000000000051","role":"authenticated"}';
+select pg_temp.set_active(3, false);
+-- Marks on two that can no longer create doses, as left behind by a stop or by
+-- time passing after a deactivation.
+set local role postgres;
+update public.prescriptions set awaiting_confirmation_since = now()
+  where id in (pg_temp.id('c_arrived'), pg_temp.id('c_ended'));
+
+-- Refusals. (9)
+set local role authenticated;
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c1')) $$,
+  'P0001', 'VALIDATION_FAILED', 'not while the resident is inactive');
+select pg_temp.set_active(3, true);
+
+set local request.jwt.claims = '{"role":"authenticated"}';
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c1')) $$,
+  'P0001', 'NOT_AUTHENTICATED', 'not without a signed-in user');
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000c1","role":"authenticated"}';
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c1')) $$,
+  'P0001', 'FORBIDDEN', 'not a caregiver');
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-0000000000a1","role":"authenticated"}';
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c1')) $$,
+  'P0001', 'FORBIDDEN', 'not an admin');
+set local role postgres;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+select throws_ok(
+  $$ select public.confirm_prescription(gen_random_uuid()) $$,
+  '42501', 'permission denied for function confirm_prescription',
+  'anon may not execute it');
+set local role postgres;
+set local role authenticated;
+set local request.jwt.claims =
+  '{"sub":"00000000-0000-4000-a000-000000000051","role":"authenticated"}';
+select throws_ok(
+  $$ select public.confirm_prescription(gen_random_uuid()) $$,
+  'P0001', 'NOT_FOUND', 'an unknown id');
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c_arrived')) $$,
+  'P0001', 'PRESCRIPTION_INACTIVE', 'not once the stop date has arrived');
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c_ended')) $$,
+  'P0001', 'PRESCRIPTION_INACTIVE', 'not once the end date has passed');
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('other')) $$,
+  'P0001', 'VALIDATION_FAILED', 'not one that is not waiting');
+
+set local role postgres;
+select results_eq(
+  $$ select awaiting_confirmation_since is not null,
+            (select count(*) from pg_temp.ahead(p.id)),
+            (select count(*) from public.audit_log
+              where action = 'prescription.confirmed')
+       from public.prescriptions as p where p.id = pg_temp.id('c1') $$,
+  $$ values (true, 0::bigint, 0::bigint) $$,
+  'no refusal changed or audited anything');
+
+-- Confirming. (11)
+set local role authenticated;
+select results_eq(
+  $$ select public.confirm_prescription(pg_temp.id('c1')) $$,
+  $$ select jsonb_build_object(
+       'ok', true, 'prescription_id', pg_temp.id('c1'), 'events_created', 4) $$,
+  'a supervisor confirms one, and is told how many doses it made');
+set local role postgres;
+select results_eq(
+  $$ select scheduled_at from pg_temp.ahead(pg_temp.id('c1')) $$,
+  $$ values (pg_temp.t(30)), (pg_temp.t(1440)), (pg_temp.t(1470)),
+            (pg_temp.t(2880)) $$,
+  'every round still ahead exists again, also the one that was already open');
+select results_eq(
+  $$ select state::text from public.dose_events
+      where prescription_id = pg_temp.id('c1')
+        and round_slot_id = pg_temp.slot(62)
+        and local_date = pg_temp.d(0) $$,
+  $$ values ('cancelled'::text) $$,
+  'the dose whose time has passed stays cancelled and is not made again');
+select is(
+  (select count(*) from public.dose_events
+    where prescription_id = pg_temp.id('c1') and state = 'cancelled'
+      and cancel_reason = 'resident_inactive'),
+  5::bigint, 'the cancelled rows are kept as they were');
+select is(
+  (select awaiting_confirmation_since from public.prescriptions
+    where id = pg_temp.id('c1')),
+  null::timestamptz, 'it no longer waits');
+select results_eq(
+  $$ select awaiting_confirmation_since is not null,
+            (select count(*) from pg_temp.ahead(p.id))
+       from public.prescriptions as p where p.id = pg_temp.id('c2') $$,
+  $$ values (true, 0::bigint) $$,
+  'the other one of this resident still waits, with no dose');
+select results_eq(
+  $$ select actor_id, entity, entity_id, details from public.audit_log
+      where action = 'prescription.confirmed' $$,
+  $$ select '00000000-0000-4000-a000-000000000051'::uuid,
+            'prescription'::text, pg_temp.id('c1'),
+            jsonb_build_object('resident_id', pg_temp.resident(3),
+              'awaiting_since', now(), 'events_created', 4) $$,
+  'one audit row: who, which one, since when and how many, with no names');
+
+set local role authenticated;
+select throws_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c1')) $$,
+  'P0001', 'VALIDATION_FAILED', 'a second call is refused');
+set local role postgres;
+select public.m05_generate_events();
+select results_eq(
+  $$ select (select count(*) from pg_temp.ahead(pg_temp.id('c1'))),
+            (select count(*) from pg_temp.ahead(pg_temp.id('c2'))),
+            (select count(*) from public.audit_log
+              where action = 'prescription.confirmed') $$,
+  $$ values (4::bigint, 0::bigint, 1::bigint) $$,
+  'no duplicate and no second audit row; the unconfirmed one gets nothing');
+
+set local role authenticated;
+select lives_ok(
+  $$ select public.confirm_prescription(pg_temp.id('c_stop')) $$,
+  'one with a stop date still ahead can be confirmed');
+set local role postgres;
+select results_eq(
+  $$ select scheduled_at from pg_temp.ahead(pg_temp.id('c_stop')) $$,
+  $$ select x.at from (values (pg_temp.t(30)), (pg_temp.t(1470))) as x (at)
+      where (x.at at time zone 'Asia/Kolkata')::date < pg_temp.d(1)
+      order by x.at $$,
+  'and gets doses only before its stop date');
+
 select * from finish();
 rollback;

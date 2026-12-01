@@ -43,6 +43,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-P-11 | FR-07 | Create a prescription dated today at 00:30 IST with the database session in UTC | Accepted | DB | written |
 | TC-P-12 | FR-11 | Deactivate a resident with active, stop-ahead, ending-today, stopped and ended prescriptions; then reactivate and deactivate again | Only those that can still create doses wait; the audit row counts them; an earlier mark is kept | DB | written |
 | TC-P-13 | FR-07, FR-08 | After reactivation, enter a new prescription and replace a waiting one from tomorrow | Neither new one waits; both generate; the replaced one still waits | DB | written |
+| TC-P-14 | FR-11 | `confirm_prescription` by each role and in each refused state; then confirm one with a round ahead and one just passed, and one with a stop date ahead | Supervisor only; one at a time; doses still ahead created again, passed ones stay cancelled, none after the stop date; one audit row; a repeat is refused | DB | written |
 
 ## 3. Events, recording, views, notifications, shell, demo
 
