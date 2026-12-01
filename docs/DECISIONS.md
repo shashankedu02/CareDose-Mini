@@ -433,10 +433,10 @@ Entry format: ID, date, status, context, decision, consequences.
   - A resident deactivated by mistake does not get cancelled doses back.
 - Consequences: no code changes. The notice is not on any screen yet; T-019 adds it. One point is open: today, reactivating creates again any cancelled dose whose time is still ahead, because only past times are never created. Whether "not restored" also covers those must be settled when D-065 is designed.
 
-## D-065 Doses do not restart on their own after reactivation (Provisional, delegated answer, pending real clinical review, 2026-12-02)
+## D-065 Doses do not restart on their own after reactivation (Provisional, delegated answer, pending real clinical review, 2026-12-02; built under D-067, database part awaiting CI)
 - Context: changes the D-053 answer in D-061.
 - Decision: reactivating a resident or a prescription must not restart dose events automatically. A supervisor confirms by re-activating each prescription explicitly. The screens say plainly that doses do not restart on their own and that prescriptions must be confirmed.
-- **Not built. The code still does what D-061 says.** The task limited the change to the reactivation function, its callers and tests, and that is not enough:
+- **Built later the same day under D-067.** The points below are why it first stopped. The task limited the change to the reactivation function, its callers and tests, and that is not enough:
   - the `generate_events` job runs `m05_generate_events` every 30 minutes for every active prescription of an active resident, so removing the call in `update_resident` would only delay the restart;
   - nothing in the schema records that a prescription waits for confirmation;
   - no function re-activates or confirms a prescription (a stop cannot be undone), and no screen offers it.

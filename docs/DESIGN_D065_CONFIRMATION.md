@@ -1,6 +1,6 @@
 # Design: no automatic restart after reactivation (D-065, D-067)
 
-Approved by the owner on 2026-12-02. The answers behind it are in [DECISIONS.md](DECISIONS.md) D-067: provisional, pending real clinical review. Once built, [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [API_DOCUMENTATION.md](API_DOCUMENTATION.md) own the names below.
+Approved by the owner on 2026-12-02. Built on branch `fix/d-053-no-auto-restart`; the SQL and its tests are written, awaiting CI. The answers behind it are in [DECISIONS.md](DECISIONS.md) D-067: provisional, pending real clinical review. Once built, [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [API_DOCUMENTATION.md](API_DOCUMENTATION.md) own the names below.
 
 ## Column
 
