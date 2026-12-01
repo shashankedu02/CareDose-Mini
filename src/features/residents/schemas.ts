@@ -1,16 +1,9 @@
 import { z } from "zod";
 import { en } from "../../shared/i18n/en";
+import { characters, databaseTrim } from "../../shared/lib/database-text";
 
 // Mirrors the database rules (API_DOCUMENTATION 3.1, D-039). The database is
 // still the authority.
-
-// Only what the database trims: space, tab, carriage return, newline.
-// `String.trim` would also remove other characters.
-const databaseTrim = (value: string) =>
-  value.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "");
-
-// Postgres counts characters; `length` would count some characters twice.
-const characters = (value: string) => [...value].length;
 
 export const residentSchema = z.object({
   displayName: z.string().refine(
