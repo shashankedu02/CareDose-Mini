@@ -39,7 +39,7 @@
 - Views use `security_invoker = true` so RLS applies to the caller. The exception is the owner-run `v_staff_names`. Every view has all privileges revoked from `public`, `anon` and `authenticated` and `select` granted to `authenticated` only, so nothing can be written through a view (TC-A-06).
 - Triggers forbid update and delete on `dose_records` and `audit_log`.
 - `service_role` has no privilege on any table, view or sequence. Edge Functions reach the data only through five service-only functions; `admin-create-staff` checks the caller with the caller's own login (D-037).
-- Audit rows for every write; audit `details` contain ids and codes, not resident or medicine names.
+- Audit rows for every write; audit `details` contain ids and codes, not resident or medicine names. One exception (D-050): when a prescription's stop is moved, `details` keeps the previous stop reason, which is free text and so could hold a name. Only admins can read the audit log.
 
 ## 5. Secrets
 

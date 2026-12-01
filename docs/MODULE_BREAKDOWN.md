@@ -29,7 +29,7 @@ Cross-module rule: a module changes another module's tables only through that mo
   - AC-M02-5: admin creates and edits slots and thresholds with validation (missed > overdue, minutes at least 1); `SLOT_IN_USE` works; changes are audited (TC-A-05, TC-A-09). The effect on dose events is tested in M05 (AC-M05-6, AC-M05-7).
   - AC-M02-6: no table accepts a client insert, update or delete (TC-A-06).
   - AC-M02-7: a deactivated staff member reads and writes nothing and gets no notifications (TC-A-08).
-  - AC-M02-8: every write function writes one audit row with ids only, checked by a sweep once all functions exist (TC-A-11, task T-037).
+  - AC-M02-8: every write function writes one audit row with ids only (one exception, D-050), checked by a sweep once all functions exist (TC-A-11, task T-037).
 
 ## M03 Residents
 

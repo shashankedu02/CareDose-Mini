@@ -98,9 +98,9 @@ Unique `(slot_time) where active`.
 | `idempotency_key` | uuid NN | client-generated; unique with `created_by` |
 | `request_hash` | text NN | hash of the normalised parameters, to detect a reused key with different data |
 | `replaces_prescription_id` | uuid | FK self; set when this replaces a stopped one |
-| `created_at`, `created_by` | | |
+| `created_at`, `created_by` | NN | `created_by` FK `staff_profiles` |
 
-A prescription is never updated except to stop it (D-009). A stop with a future `stop_effective_on` leaves it generating events before that date; the date can be brought earlier by calling `stop_prescription` again, never later, and a stop created by a replacement cannot be changed (stop the new prescription instead). When it replaces another, `start_date` is the first dose date: it must be today or later (local) and is entered by the supervisor, never calculated.
+A prescription is never updated except to stop it (D-009). A stop with a future `stop_effective_on` leaves it generating events before that date; the date can be brought earlier by calling `stop_prescription` again, never later, also when a replacement made the stop (D-054). Once the date has arrived nothing changes it. The row keeps the latest stop; the audit row keeps the one before (D-050). A prescription is replaced at most once. One with a future stop made by `stop_prescription` may be replaced when the first dose date is on or before that date (D-049). Nothing may start while an earlier prescription in the replacement chain still runs (D-054). When it replaces another, `start_date` is the first dose date: it must be today or later (local) and is entered by the supervisor, never calculated.
 
 ### 3.6 `prescription_slots`
 
