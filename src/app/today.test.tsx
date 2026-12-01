@@ -66,6 +66,8 @@ const offline = () => {
 
 describe("what Today shows", () => {
   test("rounds by time with what needs action first, residents inside, status in words", async () => {
+    // One time for the round: two calls could differ by a millisecond.
+    const noon = at(-40);
     renderToday({
       doses: [
         dose(1, {
@@ -85,7 +87,7 @@ describe("what Today shows", () => {
         }),
         dose(3, {
           slot_label: "Noon",
-          scheduled_at: at(-40),
+          scheduled_at: noon,
           effective_state: "overdue",
           medicine_name: "DEMO Late",
           display_name: "DEMO Resident Asha",
@@ -94,7 +96,7 @@ describe("what Today shows", () => {
         }),
         dose(4, {
           slot_label: "Noon",
-          scheduled_at: at(-40),
+          scheduled_at: noon,
           effective_state: "due",
           medicine_name: "DEMO Open",
         }),
