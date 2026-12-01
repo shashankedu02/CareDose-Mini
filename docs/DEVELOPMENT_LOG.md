@@ -12,6 +12,15 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-02 (docs: warnings and tracker after the engine and confirmation merges)
+
+- Changed (docs only, branch `docs/post-engine-warnings`): the "nothing cancels a dose" warnings in PROJECT_STATUS and ENVIRONMENT_SETUP rewritten, with open items and the next task in PROJECT_STATUS (`608ee68`); in TASK_TRACKER, T-015, T-021 and T-022 marked `done`, T-039 added as `done` for the confirmation after reactivation (D-065), and the old warning line removed.
+- **Replacement differs from stop and deactivation (D-025):** it keeps an unrecorded dose whose time has passed, **even while it is still due**, and that dose can still be recorded. It cancels only the old prescription's unrecorded doses whose time is still ahead. Stop and deactivation also cancel due ones.
+- **All of this behaviour is provisional, pending real clinical review.**
+- The merges of pull requests #5, #6 and #7 are seen in git. That CI is green on `main` is as reported by the owner; it was not checked here.
+- Checks: Prettier on the changed documents. No code or `supabase/` file changed, and no other check was run.
+- Open: the two-session tests (TC-E-06, TC-E-09) are still `todo`, although T-021 and T-022 are `done`. T-011, T-016 and T-017 are still `in_progress`, and T-019 depends on them. The notes for T-014, T-016 and T-017 still say "awaiting CI".
+
 ## 2026-12-02 (D-065, D-067: confirmation after reactivation, written, awaiting CI)
 
 - Approved by the owner with four answers (D-067). This replaces "not built" in the entry below.
