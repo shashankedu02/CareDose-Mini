@@ -20,7 +20,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-013 | M03 | Residents screens SC-04 and detail shell of SC-05 with allergy note text (TC-R-05) | T-011, T-012 | in_progress | |
 | T-014 | M04 | Migration and functions: `prescriptions` (with idempotency key and request hash), `prescription_slots`, `create_prescription` (replace with first dose date), `stop_prescription` with effective date (no event logic yet) + pgTAP (TC-P-01 to TC-P-03, TC-P-07, TC-P-11) | T-012 | in_progress | |
 | T-015 | M04 | Prescription form SC-06 for adding, and the prescription list with stop in SC-05; wording check (TC-P-05). The replacement screen is T-038 (D-051) | T-013, T-014 | todo | |
-| T-016 | M05 | Migration: `dose_events` with `local_date` and stored times, `dose_effective_state`, `m05_*` functions, advisory lock, generation, cron `generate_events`; hook generation into `create_prescription` + pgTAP (TC-E-01 to TC-E-03) | T-014 | todo | |
+| T-016 | M05 | Migration: `dose_events` with `local_date` and stored times, `dose_effective_state`, `m05_*` functions, advisory lock, generation, cron `generate_events`; hook generation into `create_prescription` + pgTAP (TC-E-01 to TC-E-03) | T-014 | in_progress | |
 | T-017 | M06 | Migration: `dose_records`, `record_dose` with lock, idempotency and request hash, chain rules, Missed stamping through `m05_attach_record` + pgTAP (TC-D-01 to TC-D-04, TC-D-05 database part, TC-D-07, TC-D-10, TC-D-14, TC-D-15 except `was_missed`) | T-016 | todo | |
 | T-018 | M06 | Concurrency integration test (TC-D-06) | T-017 | todo | |
 | T-019 | M07 | View `v_dose_board`; Today screen SC-02 with the "Earlier" group, rows open for recording whatever their date, stopped-prescription notice; names via `v_staff_names` (TC-V-07, TC-V-08, TC-V-09 list part) | T-007, T-011, T-016, T-017 | blocked | |
@@ -45,6 +45,8 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
+- T-016: **written, awaiting CI.** Branch `feat/t-016-dose-events`, built on `feat/t-014-prescriptions-db`, not pushed. Migration `20261201220000_dose_events.sql`, tests `m05_01_dose_events` (22 checks). The SQL has not run anywhere. Expected in CI at that commit: `Files=12, Tests=619`. **Not written:** `m05_cancel_events` and `m05_recompute_event` (no documented parameters; D-056). `m05_attach_record` comes with T-017.
+- **Until T-022 is done, nothing cancels a dose event.** After a stop, a replacement or a deactivation, events already generated stay live. A replacement also gets no event for any round where the old prescription still holds a live one. See DEVELOPMENT_LOG before using this on any hosted project.
 - T-014: **written, awaiting CI.** Built on branch `feat/t-014-prescriptions-db`, not pushed. Migration `20261201210000_prescriptions.sql`, tests `m04_01_prescriptions` (168 checks); minimum counts raised in `m02_01` and `m02_02`, two functions added to the lists in `m02_03`. The SQL has not run anywhere. Expected in CI: `Files=11, Tests=571`. No dose event is created or cancelled: T-016 and T-022. Rules decided while building: D-054, D-055.
 - T-019, T-020 and T-022 are **blocked: do not start** until the medical reviewer answers D-052 (stopped-prescription notice, recording the kept doses). T-022 also needs the reviewer on D-053 (doses after reactivation).
 - T-038 is scheduled before 10 Dec. It depends on T-019, which is blocked.

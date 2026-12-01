@@ -103,7 +103,7 @@ The "API" is: (a) read-only table and view queries through PostgREST, (b) databa
 
 | Function | Purpose |
 |---|---|
-| `m05_generate_events()` | Generation per DATABASE_SCHEMA 5.3; idempotent; audit `events.generated` with a count |
+| `m05_generate_events()` | Generation per DATABASE_SCHEMA 5.3; idempotent; takes the dose-events lock; returns the number of events added; audits `events.generated` with that count on every run, with no actor (D-056) |
 | `m05_cancel_events(...)` | Cancel events for stop, replace, deactivate and slot change under the rules in DATABASE_SCHEMA 5.3: lock candidate rows `for update`, then re-check in a new statement that no record exists in the chain |
 | `m05_update_thresholds()` | Called by `update_settings` when a threshold minute value changed: rewrite the three stored times in place on events that have not started |
 | `m05_attach_record(...)` | The single write path for a record: set `current_record_id`, `state`, `recorded_at` and, when `record_dose` records a dose already Missed by time, `missed_marked_at`; on a void do **one UPDATE** that clears `current_record_id` and `recorded_at` and sets the recalculated `state` together, because `dose_events_recorded_chk` would reject the two steps done separately |

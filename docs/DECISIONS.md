@@ -331,3 +331,12 @@ Entry format: ID, date, status, context, decision, consequences.
   - The request hash is SHA-256 over the function name, caller and every parameter in its stored form; round times are sorted, and 1 and 1.00 are the same quantity.
   - Audit actions are `prescription.created` and `prescription.stopped`, one row per call. A replacement writes only the created row, which also names the replaced prescription and holds the previous stop and both stop dates (D-050).
   - `created_at` and `created_by` are not null.
+
+## D-056 Event generation: details (Accepted by default, 2026-12-01)
+- Context: T-016, written unattended. The owner may change any of these.
+- Decision:
+  - An event is generated only if its time is from now up to now plus `event_horizon_hours`, both ends included. DATABASE_SCHEMA 5.3 said "for each local date from today up to" that moment, which could also be read as every round of the last date.
+  - `m05_generate_events()` takes the dose-events lock itself, returns the number of events it added, and fails with an error if the settings row is missing.
+  - Every run writes one `events.generated` audit row, also when the count is 0, with no actor (the system), entity `dose_event`, no entity id and `{"count": n}`. A `create_prescription` call therefore leaves two rows: its own and this one. The 30-minute job adds 48 rows a day. T-037 must count each function's own row.
+  - The migration creates the `pg_cron` extension and schedules `generate_events` as `*/30 * * * *`.
+- Not decided here: `m05_cancel_events` and `m05_recompute_event` are not written. The documents give them no parameters, and their callers are T-022, T-027 and T-031. See the open questions in DEVELOPMENT_LOG.

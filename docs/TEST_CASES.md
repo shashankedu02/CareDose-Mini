@@ -46,9 +46,9 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 
 | ID | Covers | Case | Expected | Level | Status |
 |---|---|---|---|---|---|
-| TC-E-01 | FR-11 | Generate for 48 h with start and end dates and 3 slots | Exactly the expected events | DB | todo |
-| TC-E-02 | FR-11 | Run generation twice | No duplicates | DB | todo |
-| TC-E-03 | FR-12 | Effective state at -61, -60, 29, 30, 119, 120 minutes, using the event's stored times | scheduled, due, due, overdue, overdue, missed | DB | todo |
+| TC-E-01 | FR-11 | Generate for 48 h with start and end dates and 3 slots | Exactly the expected events | DB | written |
+| TC-E-02 | FR-11 | Run generation twice | No duplicates | DB | written |
+| TC-E-03 | FR-12 | Effective state at -61, -60, 29, 30, 119, 120 minutes, using the event's stored times | scheduled, due, due, overdue, overdue, missed | DB | written |
 | TC-E-04 | FR-14 | Run `advance_dose_states` repeatedly | Stamps set once; `dose.overdue` and `dose.missed` audited once each | DB | todo |
 | TC-E-05 | FR-14 | Try to set state `missed` through any function or client write | Not possible; permission denied or no such path | DB | todo |
 | TC-E-06 | FR-11 | Two sessions: the generator runs while `stop_prescription` or `update_resident` (deactivate) runs (task T-022), and while `update_round_slot` runs (task T-031) | No live event remains for a stopped prescription, inactive resident or old slot time; a record committed during a stop is never cancelled | INT | todo |
