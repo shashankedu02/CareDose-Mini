@@ -228,3 +228,8 @@ Entry format: ID, date, status, context, decision, consequences.
   - Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` the sign-in screen says that sign-in is not set up.
   - The browser tests build the app against a `.invalid` address and mock every request.
 - Consequences: amends D-031 (the stub). Offline, a person whose sign-in token has expired sees the sign-in screen until the phone is online again (read from the library code, not tried). The forced password change is still T-030.
+
+## D-043 Admins start on Staff when the app opens (Accepted by default, 2026-12-01)
+- Context: T-011. The installed app opens at `/today`, which admins cannot use.
+- Decision: a signed-in admin who arrives at `/today` is sent to Staff. Every other screen outside the person's role still shows "Not allowed" (TC-A-02). The manifest's start address stays `/today`.
+- Consequences: an admin who types `/today` also lands on Staff.

@@ -56,7 +56,6 @@ describe("role-aware navigation (FR-02)", () => {
   test.each([
     ["caregiver", "/admin/staff"],
     ["supervisor", "/admin/settings"],
-    ["admin", "/today"],
     ["admin", "/handover"],
     ["admin", "/residents"],
     ["admin", "/notifications"],
@@ -64,6 +63,13 @@ describe("role-aware navigation (FR-02)", () => {
     await renderApp(role, path);
 
     expect(heading()).toBe(en.notAllowed.title);
+  });
+
+  test("admin opening the app's start address lands on Staff", async () => {
+    await renderApp("admin", "/today");
+
+    expect(heading()).toBe("Staff");
+    expect(screen.queryByText(en.notAllowed.title)).not.toBeInTheDocument();
   });
 
   test.each(["/", "/today", "/admin/staff"])(

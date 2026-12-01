@@ -20,6 +20,9 @@ export const screens: readonly Screen[] = [
   { path: "/admin/settings", label: en.screens.settings, roles: admins },
 ];
 
+/** Where the installed app opens (the manifest's `start_url`). */
+export const START_PATH = "/today";
+
 export function screensFor(role: Role): Screen[] {
   return screens.filter((screen) => screen.roles.includes(role));
 }

@@ -19,7 +19,7 @@ export function App() {
             key={screen.path}
             path={screen.path}
             element={
-              <RoleGuard roles={screen.roles}>
+              <RoleGuard path={screen.path} roles={screen.roles}>
                 <PlaceholderPage title={screen.label} />
               </RoleGuard>
             }

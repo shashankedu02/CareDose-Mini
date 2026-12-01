@@ -69,6 +69,16 @@ test("a forbidden address shows Not allowed and a way back", async ({
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 });
 
+test("an admin who opens the start address lands on Staff", async ({
+  page,
+}) => {
+  await useRole(page, "admin");
+  await page.goto("/today");
+
+  await expect(page.getByRole("heading", { name: "Staff" })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/staff$/);
+});
+
 test("keyboard focus moves along the navigation in visual order", async ({
   page,
 }) => {
