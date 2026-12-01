@@ -457,3 +457,13 @@ Entry format: ID, date, status, context, decision, consequences.
   4. Round time changes still start tomorrow (the locked rule). Doses already created for today are not changed. D-059 question 2 is reworded to say so.
 - Names and behaviour: [DESIGN_D065_CONFIRMATION.md](DESIGN_D065_CONFIRMATION.md).
 - Consequences: reactivating no longer calls the generator, which replaces that part of D-059, D-061 and D-063. The handover list does not exist yet, so T-028 must show waiting prescriptions.
+
+## D-068 Today screen and record sheet: scope and display (Approved by owner; provisional, pending real clinical review, 2026-12-02)
+- Context: the owner approved five answers to the blockers found before T-019. The project documents override the task's earlier wording wherever they differ.
+- Decision:
+  - (a) One new migration is allowed for `v_dose_board`. Existing migrations stay unchanged.
+  - (b) Today is grouped by round time, with doses needing action first (FR-22, AC-M07-1, TC-V-01), and by resident within each round.
+  - (c) Cancelled doses are hidden. If a dose is cancelled while its record sheet is open, the sheet says so clearly.
+  - (d) The notice "Prescription stopped on <date>. Confirm with the supervisor before giving" shows once the stop date has arrived, on every dose of that prescription still shown, including yesterday's. Before the stop date a small "Will stop on <date>" line shows instead.
+  - (e) Today also shows doses open for recording from another date; an "Earlier" section with unrecorded Overdue and Missed doses from the last 24 hours; and a separate "Awaiting supervisor confirmation" section, with a count, at the top. Waiting prescriptions have no new dose, so that section reads `prescriptions`; every dose comes from `v_dose_board`.
+- Consequences: (d) settles for the screens what API_DOCUMENTATION section 2 and DATABASE_SCHEMA 5.3 left open.
