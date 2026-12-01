@@ -12,6 +12,17 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-02 (D-053 change: recorded, not built)
+
+- Seen in git: pull request #6 is merged into `main` (`ce67c3d`). Its CI run was not checked here.
+- Changed (docs only, branch `fix/d-053-no-auto-restart`): D-064 to D-066; D-061 marked superseded; pointers added in D-059.
+- **D-065 is not built, and reactivating still restarts doses.** Stopped under the task's own limit: the change needs more than the reactivation function, its callers and tests. The screen text is unchanged, because it describes what the code does now.
+- What a design would need: (1) a stored mark on a prescription that waits for confirmation, set when the resident is deactivated; (2) `m05_generate_events` skips marked ones; (3) a new supervisor function that confirms one prescription under the dose-events lock, with a new audit action code, and then generates; (4) in the prescription list, the waiting state and a confirm button; the new reactivation text; tests, including TC-E-11, which now expects doses at once.
+- To settle first: the names (DATABASE_SCHEMA and API_DOCUMENTATION own them); whether a prescription with a stop date still ahead also waits; whether a new or replacement prescription entered after reactivation needs no further confirmation; whether confirming creates again a cancelled dose whose time is still ahead (D-064).
+- Safety point for the design and the medical reviewer: a waiting prescription has no dose, so nothing becomes Overdue or Missed and nobody is alerted. It must stay clearly visible until a supervisor confirms or stops it.
+- D-059 question 2 now differs from the code (D-066). Reported, not changed; settle it before T-031.
+- Checks: lint, typecheck, unit tests, build. No SQL or test changed, so CI should still show `Files=15, Tests=732`.
+
 ## 2026-12-01 (T-015: main merged in, stop screen sentence)
 
 - Seen in git after `git fetch`: pull request #5 (engine) is merged into `main` (`47e6eec`). Its CI run was not checked here.
