@@ -84,6 +84,21 @@ wait_blocked() {
     "select exists (select 1 from pg_stat_activity where application_name = '$1' and wait_event_type = 'Lock')"
 }
 
+# The latest session is blocked on a lock, or has already ended: some calls
+# wait for the other session's row and some skip it, and both are right.
+wait_blocked_or_ended() {
+  local name="$1" pid="${PIDS[${#PIDS[@]}-1]}" i
+  for i in $(seq 1 60); do
+    if ! kill -0 "$pid" 2>/dev/null; then return 0; fi
+    if [ "$(owner "select exists (select 1 from pg_stat_activity where application_name = '$name' and wait_event_type = 'Lock')")" = "t" ]; then
+      return 0
+    fi
+    sleep 0.5
+  done
+  fail "timed out waiting for $name to block or end"
+  return 1
+}
+
 # Waits for every session started so far.
 finish_sessions() {
   local pid

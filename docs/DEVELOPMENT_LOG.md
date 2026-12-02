@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-03 (TC-E-06 and TC-E-09 two-session tests, written, never run)
+
+- Built overnight on branch `test-db-race-tests`, stacked on `feat/t-018-concurrency`. Tests only: no migration, no app code.
+- Changed: `tc_e_09_job_vs_record.sh` (the job runs while a supervisor's late entry holds the dose's row lock; it must skip it; the dose ends recorded and the Missed mark is audited once) and `tc_e_06_generator_vs_changes.sh` (the generator against a stop, against a deactivation, and a record made during a stop). Both use the harness of D-074.
+- Checks: **none ran**; `bash -n` only. The `race` job is `continue-on-error`.
+- Not covered: the generator against a slot edit (T-031); the job starting first and a record arriving mid-run (the job cannot be paused inside).
+
 ## 2026-12-03 (T-018: two-session test for record_dose, written, never run)
 
 - Built overnight on branch `feat/t-018-concurrency`, stacked on `feat/t-029-history`. No migration, no app code.
