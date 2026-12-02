@@ -9,7 +9,10 @@ Written while the owner was away. Nothing was pushed. Each branch is stacked on 
 | 1 | `feat/t-028-handover` | `origin/main` (`e12d990`) | `125980b` | Handover screen, awaiting CI |
 | 2 | `feat/t-029-history` | branch 1 | `40f78bd` | resident history, awaiting CI |
 | 3 | `feat/t-018-concurrency` | branch 2 | `e30bd18` | race harness and TC-D-06; **never run** |
-| 4 | `test-db-race-tests` | branch 3 | see `git log -1` | TC-E-09 and TC-E-06 race scripts; **never run** |
+| 4 | `test-db-race-tests` | branch 3 | `f97548d` | TC-E-09 and TC-E-06 race scripts; **never run** |
+| 5 | `docs/overnight-wrap-up` | branch 4 | see `git log -1` | tracker and status fixes, this report |
+
+Tips when this report was last written: `feat/t-028-handover` `125980b`, `feat/t-029-history` `e4b6d16`, `feat/t-018-concurrency` `e30bd18`, `test-db-race-tests` `f97548d`; the last branch's tip is whatever `git rev-parse docs/overnight-wrap-up` says.
 
 Push commands, in this order. Branch N+1 builds on branch N, so merge N first.
 
@@ -18,7 +21,10 @@ git push -u origin feat/t-028-handover
 git push -u origin feat/t-029-history
 git push -u origin feat/t-018-concurrency
 git push -u origin test-db-race-tests
+git push -u origin docs/overnight-wrap-up
 ```
+
+Merge them in this order. Each pull request after the first will also show the earlier branches' commits until those are merged; that is expected for stacked branches. The `race` job (branches 3 to 5) is the only new CI job; the `database` job is unchanged.
 
 ## Checks
 
@@ -41,6 +47,13 @@ git push -u origin test-db-race-tests
 3. **Race harness and TC-D-06** (D-074): `supabase/tests/race/` (bash plus real `psql` sessions) and a new CI job `race` with its own temporary stack. Two `record_dose` calls for one dose: exactly one record, the other gets `DOSE_ALREADY_RECORDED`. It waits until the second session is truly blocked, so no sleep decides the order. The job is `continue-on-error: true` until its first green run; then remove that line.
 
 4. **TC-E-09 and TC-E-06 race scripts** (same harness): the job runs while a late entry holds the dose's lock (the job must skip it; the dose ends recorded; Missed audited once); the generator against a stop, against a deactivation, and a record made during a stop (never cancelled). Not covered: the generator against a slot edit (T-031).
+
+5. **Wrap-up** (documents only): the tracker and `PROJECT_STATUS` corrected (T-019 and T-020 were merged, not "not pushed"; T-028 and T-018 notes; the two-session tests are written), and this report.
+
+## Why the queue stopped
+
+- **More tasks (C):** every other `todo` task fails at least one rule. T-006, T-036: need a real project or phone. T-023, T-030, T-031: need a migration. T-024, T-025, T-026, T-033 to T-035: depend on those. T-027 and the tracker's T-029: new write path for dose records (excluded). T-032: depends on the tracker's T-029. T-037: depends on T-023, T-027, T-030, T-031. T-018 was the one eligible task and is branch 3.
+- **T-038 (E) was not started.** The description is thin for a screen that changes a prescription. Questions for the owner: (1) Does the replace screen start from a button on the prescription list, and may it copy the old prescription's fields into the form? Copying could look like a suggestion (FR-10); typing everything again is slow for a tired supervisor. (2) Which of the old prescription's doses does it list: those on the first dose date only, or every recorded and open dose from that date? (3) What must the confirmation say about the old prescription's doses that are kept (D-025) and those cancelled? (4) How are the codes for a chain (`PRESCRIPTION_INACTIVE`, `VALIDATION_FAILED`, D-054) worded? Wording like this is a provisional medical rule, so it was not guessed.
 
 ## Naming note
 
