@@ -512,3 +512,11 @@ Entry format: ID, date, status, context, decision, consequences.
   - A list cut short is refused, as on Today (D-071).
   - Caregivers and supervisors see the same history; which residents they see follows the resident page (D-045).
 - Consequences: no migration. Open: `v_dose_history`, `v_dose_record_chain`, the chain display and TC-V-03's correction part.
+
+## D-074 Two-session race tests: psql sessions in their own CI job (Decided overnight by default, 2026-12-03)
+- Context: T-018 and the simultaneous parts of TC-E-06 and TC-E-09 need two database sessions at once. pgTAP has one. TESTING_STRATEGY section 1 names Vitest with two Supabase clients, but no integration harness exists, and building one needs a key for the temporary local stack.
+- Decision:
+  - The race tests are bash scripts in `supabase/tests/race/` that start real `psql` sessions on the temporary local stack, the way CI already does for the seed (the stack's built-in password, never a hosted project). One session takes a lock and holds it with `pg_sleep`; the other is started and the script waits until it is really blocked (`pg_stat_activity`) before the first commits. No fixed delay decides the order.
+  - They run in a separate CI job `race`, on a stack of their own, so they cannot change the `database` job's count (`Files=18, Tests=798`). The job has `continue-on-error: true` until its first green run, because it was written without being able to run it. Remove that line then.
+  - Fixtures are committed and never cleaned up (the stack is thrown away). Records cannot be deleted anyway.
+- Consequences: no migration, no app code. TESTING_STRATEGY says Vitest; this replaces that for the race tests only. TC-D-06 and the two others are `written`, not run.

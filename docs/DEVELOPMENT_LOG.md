@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-03 (T-018: two-session test for record_dose, written, never run)
+
+- Built overnight on branch `feat/t-018-concurrency`, stacked on `feat/t-029-history`. No migration, no app code.
+- Changed: `supabase/tests/race/` (`lib.sh`, `run.sh`, `tc_d_06_two_records.sh`), a CI job `race`, D-074.
+- Checks: **none ran.** Only `bash -n` (syntax) on the scripts and a read of the SQL they generate. No `psql`, no stack here. The `race` job has `continue-on-error: true` so a fault in the scripts cannot block a merge; `database` still counts `Files=18, Tests=798`.
+- What the test does: session A calls `record_dose` and sleeps in its transaction, holding the dose's row lock; session B calls it with another key and waits; after A commits, exactly one record exists and B was told `DOSE_ALREADY_RECORDED`.
+- Open: the first CI run may show a harness mistake (a column, a role, a wait that never ends: each wait times out after 30 seconds and says what it waited for).
+
 ## 2026-12-03 (resident history in SC-05: written, awaiting CI, against mocks)
 
 - Built overnight on branch `feat/t-029-history`, stacked on `feat/t-028-handover`. Read-only: no migration, no database function, no SQL test.
