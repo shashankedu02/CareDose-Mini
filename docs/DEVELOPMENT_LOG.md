@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-03 (resident history in SC-05: written, awaiting CI, against mocks)
+
+- Built overnight on branch `feat/t-029-history`, stacked on `feat/t-028-handover`. Read-only: no migration, no database function, no SQL test.
+- Changed: a History section on the resident page (`ResidentHistory`, `history.ts`, `useHistory.ts`) with a date filter and the last 7 days by default; D-073; the `doses.history` strings; unit tests (`history.test.ts`, `history.test.tsx`); one 360 px browser test with axe (`history.spec.ts`).
+- Checks: lint, typecheck, unit tests (360) and build passed; the history browser test passed. **No SQL has run.** The query has only met a mock.
+- Not done: the correction chain beside the original (nothing can write a correction before T-027), `v_dose_history` and `v_dose_record_chain` (D-073). Note: the tracker's T-029 is the correction and void screens, not this history; this history is the SC-05 part of tracker task T-028.
+
 ## 2026-12-03 (T-028: Handover screen, written, awaiting CI, against mocks)
 
 - Built overnight on branch `feat/t-028-handover`, from `origin/main` (T-019 and T-020 were already merged there). Read-only: no migration, no database function, no SQL test.

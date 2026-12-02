@@ -503,3 +503,12 @@ Entry format: ID, date, status, context, decision, consequences.
   - A supervisor sees each row as a link to the record sheet (`/today/:id`); a caregiver sees the rows without a link (FR-23).
   - A list cut short is refused, as on Today (D-071).
 - Consequences: no migration. Not built here: `v_handover`, `v_dose_history`, `v_dose_record_chain`, and the correction chain (T-027, T-029). TC-V-02's database part (the view) is still open.
+
+## D-073 Resident history built on `v_dose_board`; no correction chain yet (Decided overnight by default; provisional, pending real clinical review, 2026-12-03)
+- Context: the history part of SC-05 (FR-24) is part of tracker task T-028, with the views `v_dose_history` and `v_dose_record_chain`. The tracker's own T-029 is something else (the correction, void and re-entry screens, which need T-027). The owner's overnight queue asked for a read-only per-resident history from data that already exists, and to show corrections beside the original only if that data already exists.
+- Decision:
+  - The history is a section of the resident page (`/residents/:id`), read from `v_dose_board` for that resident, by `local_date` (inclusive), newest first, grouped under each date. It shows the status in words, who recorded and when, a different quantity, "Recorded after it was Missed", and "A record was removed" for a void. The default range is the last 7 days by the server's clock; the person can choose other dates.
+  - **No chain of corrections is shown.** Nothing can write a correction or a void until T-027, so no such row exists in a real database. `dose_records` can be read by signed-in staff, but reading it from the screen would only be exercised against a mock. The row shows the record that stands now, and the line "This record was corrected." when that record is a correction. The original beside it is for the chain view (`v_dose_record_chain`) when T-027 and T-028's views exist.
+  - A list cut short is refused, as on Today (D-071).
+  - Caregivers and supervisors see the same history; which residents they see follows the resident page (D-045).
+- Consequences: no migration. Open: `v_dose_history`, `v_dose_record_chain`, the chain display and TC-V-03's correction part.
