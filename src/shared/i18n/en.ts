@@ -204,6 +204,18 @@ export const en = {
     earlierHelp:
       "Overdue and Missed doses from the last 24 hours that nobody has recorded.",
     todayTitle: "Rounds",
+    history: {
+      title: "History",
+      from: "From",
+      to: "To",
+      show: "Show",
+      badRange: "The first date must not be after the last date.",
+      empty: "No doses in these dates.",
+      loadFailed: "The history could not be loaded.",
+      tooMany:
+        "There are too many doses in these dates, so some would be missing. Choose fewer dates.",
+      corrected: "This record was corrected.",
+    },
     handover: {
       window: "Doses from the last 24 hours.",
       needsTitle: "Not recorded",
