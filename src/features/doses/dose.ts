@@ -119,7 +119,7 @@ export interface Round {
 
 // Needing action first: Overdue, then Due, then Missed (a supervisor may still
 // enter it), then not yet due, then done.
-const RANK: Record<EffectiveState, number> = {
+export const RANK_OF_STATE: Record<EffectiveState, number> = {
   overdue: 0,
   due: 1,
   missed: 2,
@@ -128,7 +128,7 @@ const RANK: Record<EffectiveState, number> = {
   cancelled: 5,
 };
 
-const rankOf = (row: BoardRow) => RANK[row.effective_state];
+const rankOf = (row: BoardRow) => RANK_OF_STATE[row.effective_state];
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

@@ -492,3 +492,14 @@ Entry format: ID, date, status, context, decision, consequences.
   - The sheet is a screen at `/today/:id`, for caregivers and supervisors. An admin is not allowed.
 - Consequences: new strings in `en.ts` (`doses`). The route and the board query are in API_DOCUMENTATION sections 2 and 6.
 - Open for the medical reviewer: (1) one tap records Given and nothing can undo it until T-027; (2) a caregiver may record a different quantity with a reason, with no supervisor involved; (3) "Will stop on <date>" for a stop still ahead; (4) a waiting prescription shows only in its own section on Today and on the resident page, never as a dose; (5) Overdue and Missed doses of a stopped prescription can still be recorded, after the notice (D-060).
+
+## D-072 Handover screen built on `v_dose_board`, without the `v_handover` view yet (Decided overnight by default; provisional, pending real clinical review, 2026-12-03)
+- Context: T-028 in the tracker needs the views `v_handover`, `v_dose_history` and `v_dose_record_chain`, and depends on T-027 (not built). The owner's overnight instruction was to build the Handover list read-only from `v_dose_board`, with no migration. DATABASE_SCHEMA section 6 defines `v_handover` as the `v_dose_board` rows with `opens_at <= now()` and `scheduled_at >= now() - 24 hours` that are due, Overdue or Missed with no valid record, or were recorded after being Missed.
+- Decision:
+  - The Handover screen (SC-07, `/handover`) reads `v_dose_board` with exactly that filter, by the server's clock (`get_server_time`), and applies the same rules again in the app. When `v_handover` exists the screen may read it instead; nothing else changes.
+  - Three parts, each with a count: **Not recorded** (due, Overdue, Missed; Overdue first, then Due, then Missed, oldest first), **Recorded after it was Missed**, and **Recorded with a different quantity**. A dose that is both is listed once, under "after it was Missed".
+  - "Recorded with a different quantity" was added at the owner's request. FR-23 lists a recorded dose only when it was recorded after being Missed; D-069 says that does not change. The extra part does not change FR-23's rows, it adds a part. Flagged for the medical reviewer.
+  - Waiting prescriptions (D-067) are shown at the top, with a count, as on Today.
+  - A supervisor sees each row as a link to the record sheet (`/today/:id`); a caregiver sees the rows without a link (FR-23).
+  - A list cut short is refused, as on Today (D-071).
+- Consequences: no migration. Not built here: `v_handover`, `v_dose_history`, `v_dose_record_chain`, and the correction chain (T-027, T-029). TC-V-02's database part (the view) is still open.

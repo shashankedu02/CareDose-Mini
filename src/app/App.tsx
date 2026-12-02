@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import type { Role } from "../features/auth";
-import { RecordSheetScreen, TodayScreen } from "../features/doses";
+import {
+  HandoverScreen,
+  RecordSheetScreen,
+  TodayScreen,
+} from "../features/doses";
 import {
   AddPrescriptionScreen,
   StopPrescriptionScreen,
@@ -23,6 +27,7 @@ import { screens } from "./screens";
 // Screens that are built. The others show a heading until their task.
 const built: Record<string, ReactNode> = {
   "/today": <TodayScreen />,
+  "/handover": <HandoverScreen />,
   "/residents": <ResidentListScreen />,
 };
 
