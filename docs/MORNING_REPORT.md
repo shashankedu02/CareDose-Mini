@@ -12,6 +12,8 @@ Written while the owner was away. Nothing was pushed. Each branch is stacked on 
 | 4 | `test-db-race-tests` | branch 3 | `f97548d` | TC-E-09 and TC-E-06 race scripts; **never run** |
 | 5 | `docs/overnight-wrap-up` | branch 4 | see `git log -1` | tracker and status fixes, this report |
 
+Tips when this report was last written: `feat/t-028-handover` `125980b`, `feat/t-029-history` `e4b6d16`, `feat/t-018-concurrency` `e30bd18`, `test-db-race-tests` `f97548d`; the last branch's tip is whatever `git rev-parse docs/overnight-wrap-up` says.
+
 Push commands, in this order. Branch N+1 builds on branch N, so merge N first.
 
 ```
