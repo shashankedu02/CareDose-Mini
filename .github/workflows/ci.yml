@@ -53,3 +53,24 @@ jobs:
       - run: supabase test db
       - if: always()
         run: supabase stop
+
+  # Two-session race tests (TC-D-06, TC-E-06, TC-E-09). pgTAP has one session, so
+  # these start real psql sessions on their own temporary local stack. New and
+  # not yet seen green: it does not block a merge until its first green run.
+  # Then remove `continue-on-error`.
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          # Keep in step with the supabase version in package-lock.json.
+          version: "3.4.0"
+      - run: supabase start
+      - run: bash supabase/tests/race/run.sh
+      - if: always()
+        run: supabase stop

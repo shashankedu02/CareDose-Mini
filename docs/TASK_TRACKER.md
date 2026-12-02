@@ -22,7 +22,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-015 | M04 | Prescription form SC-06 for adding, and the prescription list with stop in SC-05; wording check (TC-P-05). The replacement screen is T-038 (D-051) | T-013, T-014 | done | 2026-12-01 |
 | T-016 | M05 | Migration: `dose_events` with `local_date` and stored times, `dose_effective_state`, `m05_*` functions, advisory lock, generation, cron `generate_events`; hook generation into `create_prescription` + pgTAP (TC-E-01 to TC-E-03) | T-014 | done | 2026-12-01 |
 | T-017 | M06 | Migration: `dose_records`, `record_dose` with lock, idempotency and request hash, chain rules, Missed stamping through `m05_attach_record`, late entry rules + pgTAP (TC-D-01 to TC-D-04, TC-D-05 database part, TC-D-07, TC-D-08, TC-D-10, TC-D-14, TC-D-15 except `was_missed`) | T-016 | done | 2026-12-01 |
-| T-018 | M06 | Concurrency integration test (TC-D-06) | T-017 | todo | |
+| T-018 | M06 | Concurrency integration test (TC-D-06) | T-017 | in_progress | |
 | T-019 | M07 | View `v_dose_board`; Today screen SC-02 with the "Earlier" group, rows open for recording whatever their date, stopped-prescription notice; names via `v_staff_names` (TC-V-07, TC-V-08, TC-V-09 list part) | T-007, T-011, T-016, T-017 | in_progress | |
 | T-020 | M06 | Record sheet SC-03 with required sentence, allergy and instruction notes, stopped notice, idempotency key, disabled while pending, "already recorded" display (TC-D-11, TC-D-05 screen part, TC-V-01, TC-V-06, TC-V-09 sheet part) | T-017, T-019 | in_progress | |
 | T-021 | M05 | `advance_dose_states` with row locks, cron `tick_minute` (state part), audit rows (TC-E-04, TC-E-05, TC-E-09) | T-017 | done | 2026-12-01 |
