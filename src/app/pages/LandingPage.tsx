@@ -2,7 +2,6 @@ import { Check, CircleX, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 import { en } from "../../shared/i18n/en";
-import { DemoBanner } from "../DemoBanner";
 import "./landing.css";
 
 const words = en.landing;
@@ -32,9 +31,6 @@ function Phone() {
           className="rounded-[2.5rem] border-8 border-black/80 bg-ground text-ink shadow-2xl"
         >
           <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-black/70" />
-          <p className="mx-3 mt-3 rounded-md bg-banner py-1 text-center text-xs font-semibold text-banner-ink">
-            {en.demoBanner}
-          </p>
           <p className="px-4 pt-3 text-lg font-bold">{words.mock.today}</p>
           <div className="flex flex-col gap-2 p-3 pb-6">
             {words.mock.rounds.map((dose) => {
@@ -184,10 +180,6 @@ export function LandingPage() {
   return (
     <div ref={root} className="bg-ground">
       <header className="lp-hero relative overflow-hidden text-white">
-        {/* Above the glow, which drifts behind everything. */}
-        <div className="relative z-10">
-          <DemoBanner />
-        </div>
         <div aria-hidden="true" className="lp-glow" />
         <div
           className={`${wrap} relative flex min-h-16 items-center justify-between gap-3 py-3`}

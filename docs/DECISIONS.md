@@ -640,3 +640,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: a visitor who opened the address saw only a password form.
 - Decision: "/" shows a public page to someone who is not signed in. Signed-in staff are sent to their first screen as before; sign-in is at `/sign-in`, and the installed app still opens `/today`. The page makes no request and reads no data. It states only: what is built, what is not (push alerts, production deployment, clinical review), and published figures each with its source. Its text is in `en.ts` and passes the wording test. Motion is only on this page, in CSS, and off for people who ask for reduced motion; no medication screen moves.
 - Consequences: the figures are those the owner listed. They were checked on 2026-12-04 against search results, not by reading each source in full. For the Indian hospital review, the page says its 34.11% median comes from the studies that reported that rate, not all 40, and dates the paper 2025 (the owner's wording said 40 studies and 2026).
+
+## D-088 No DEMO DATA banner (Chosen by the owner, 2026-12-04)
+- Context: D-030 and D-031 had every screen show a yellow DEMO DATA banner unless `VITE_DEMO_MODE` is `false`.
+- Decision: the app no longer draws the banner anywhere, including the picture of a phone on the public page. This replaces the banner part of D-030 and D-031. `VITE_DEMO_MODE` and `app_settings.is_demo` stay. Data stays synthetic, and the demo residents and medicines keep "DEMO" in their names.
+- Consequences: signed-in screens no longer say by themselves that the data is invented; only the names do. The public page and the sign-in screen still say it. A home with real data is still not allowed.

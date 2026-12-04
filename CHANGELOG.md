@@ -4,6 +4,9 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 
 ## [Unreleased]
 
+### Removed
+- The DEMO DATA banner. The public page and the sign-in screen still say the data is invented.
+
 ### Added
 - The sign-in screen has the look of the public page; signing in itself is unchanged (tested against a mocked server only).
 - Icons in the tab bar, shaped placeholders while screens load, clearer empty screens, and a Notifications screen that says push alerts are not built yet (tested against a mocked server only).

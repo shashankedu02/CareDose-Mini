@@ -13,7 +13,6 @@ import { SignOutButton, useAuth } from "../features/auth";
 import { en } from "../shared/i18n/en";
 import { AccountGate } from "./AccountGate";
 import { ClockWarning } from "./ClockWarning";
-import { DemoBanner } from "./DemoBanner";
 import { OfflineBanner } from "./OfflineBanner";
 import { screensFor } from "./screens";
 import "./pages/landing.css";
@@ -57,7 +56,6 @@ export function Layout() {
   return (
     <div className={`flex min-h-dvh flex-col ${front ? "lp-hero" : ""}`}>
       <header>
-        <DemoBanner />
         <OfflineBanner />
         <ClockWarning />
         <div

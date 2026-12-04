@@ -29,7 +29,7 @@ Conventions: `snake_case`; plural table names; `id uuid primary key default gen_
 |---|---|---|
 | `id` | smallint PK | `check (id = 1)` |
 | `home_name` | text NN | display name; not blank after trimming, at most 200 characters stored (see Name rules, 3.3) |
-| `is_demo` | boolean NN default true | shows DEMO DATA banner |
+| `is_demo` | boolean NN default true | marks the home as demo; the app draws no banner (D-088) |
 | `early_record_minutes` | int NN default 60 | recording opens this long before the time |
 | `notify_before_minutes` | int NN default 10 | caregiver reminder lead time |
 | `overdue_after_minutes` | int NN default 30 | |

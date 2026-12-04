@@ -34,7 +34,7 @@ Before presenting, read [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). Do not cla
 - Supervisor opens Handover.
 - Supervisor shows a correction beside the original entry in History.
 
-**Say:** "All the data you will see is invented, and the DEMO DATA banner stays on the screen."
+**Say:** "All the data you will see is invented."
 
 Clicks: DEMO_SCRIPT.md, the rows for Philomena's syrup, the 7:00 AM eye drops, Handover and Basavaraju's History. Skip the rest. If the network fails, follow its backup plan.
 
