@@ -138,9 +138,9 @@ Called only by `dispatch_notifications()` with header `x-send-push-secret`; no b
 | SC-02 Today | `v_dose_board`, `get_server_time`; `prescriptions` for those awaiting confirmation (D-068, D-071) | none |
 | SC-03 Record sheet, at `/today/:id` (from Today or, for supervisors, from Handover) | the selected `v_dose_board` row, `get_server_time` | `record_dose`; supervisors also `correct_dose_record` |
 | SC-04 Residents | `residents` | `create_resident`, `update_resident` |
-| SC-05 Resident detail and history | `residents`, `prescriptions`, `v_dose_board` for the history (D-073; later `v_dose_history` and `v_dose_record_chain`) | `correct_dose_record`, `void_dose_record`, `stop_prescription` |
+| SC-05 Resident detail and history | `residents`, `prescriptions`, `v_dose_board` for the history and `v_dose_record_chain` for corrected or removed doses (D-073, D-078; later `v_dose_history`) | `correct_dose_record`, `void_dose_record`, `stop_prescription` |
 | SC-06 Prescription form | `residents`, `round_slots`; for a replacement (`/residents/:residentId/prescriptions/:prescriptionId/replace`) `prescriptions`, the old prescription's doses from `v_dose_board` and `get_server_time` (D-076) | `create_prescription` |
-| SC-07 Handover | `v_dose_board` (the rows `v_handover` will hold, D-072), `get_server_time`; `prescriptions` for those awaiting confirmation | none (opens SC-03 for supervisors) |
+| SC-07 Handover | `v_dose_board` (the rows `v_handover` will hold, D-072, D-078), `get_server_time`; `prescriptions` for those awaiting confirmation | none (opens SC-03 for supervisors) |
 | SC-08 Notifications | `push_subscriptions` (own) | `save_push_subscription`, `remove_push_subscription` |
 | SC-09 Admin staff | `staff_profiles` | `admin-create-staff`, `set_staff_active` |
 | SC-10 Admin settings and slots | `app_settings`, `round_slots` | `update_settings`, `create_round_slot`, `update_round_slot` |

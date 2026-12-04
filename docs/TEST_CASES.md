@@ -80,7 +80,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-D-17 | FR-14, FR-19 | A dose turns Missed after the call began but before it is judged | A caregiver is refused; a supervisor needs a reason and the dose is stamped Missed; the late-entry limit is judged the same way | DB | written |
 | TC-V-01 | FR-22 | Open Today with mixed states; record a dose | Grouped by slot; action-needed first; list refreshes | E2E | written |
 | TC-V-02 | FR-23 | Open Handover with due, overdue, missed and recorded-after-missed doses, including a due dose before its scheduled time | All with recording open and `scheduled_at` in the last 24 h are listed; older items absent; a supervisor can open the record sheet from a row | DB, E2E | todo |
-| TC-V-03 | FR-24 | Open a resident's history with a correction and a missed dose | Chain, who, when and "was missed" shown; date filter works | E2E | todo |
+| TC-V-03 | FR-24 | Open a resident's history with a correction and a missed dose | Chain, who, when and "was missed" shown; date filter works | E2E | written |
 | TC-V-04 | NFR-05 | axe on Today, Handover, History; check states without colour | No violations; text plus icon on every state | E2E | todo |
 | TC-V-05 | NFR-02 | Inspect the build for the doses feature chunk | No animation or chart library; size within budget | UT | todo |
 | TC-V-06 | FR-22, FR-24 | A caregiver views a record made by another person; open the record sheet of a resident with allergy and instruction notes | Recorder's name is shown; both notes are shown as text | E2E, DB | written |

@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-04 (T-029: supervisor correction screens, written against mocks)
+
+- Branch `feat/t-029-correction-ui`, stacked on `feat/t-027-corrections`. No migration.
+- Changed: the correction panel and the entry list on the record sheet; entries beside corrections in the resident history, with "Open this dose" for supervisors; `chain.ts`, `useRecordChain.ts`, `useCorrection.ts`, `ChainList`, `CorrectionPanel`; `correctDoseRecord` and `voidDoseRecord`; "recorded after Missed" also by the dose's mark (Today, sheet, Handover and its query); D-078.
+- Checks: lint, typecheck, unit tests (409) and build passed; browser tests 37/37 at 360 px with a mocked network, with axe on the correction and removal forms, the sheet and the history.
+- Not done: never run against a real database or phone. The history's chain query (`in` on dose ids) has only met a mock; with a very long range it could make a long address.
+- Open for the medical reviewer: D-077 and D-078.
+
 ## 2026-12-04 (T-027: corrections, voids and re-entry in the database, awaiting CI)
 
 - Branch `feat/t-027-corrections`, stacked on `feat/t-038-replace-screen`.
