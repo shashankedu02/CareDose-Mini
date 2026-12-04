@@ -14,7 +14,7 @@ The one loop (nothing else is in v1):
 4. Not recorded 30 min after the time becomes Overdue; 2 h after becomes Missed (set by the system only) and the supervisor is alerted.
 5. Handover list and per-resident history. Corrections sit beside the original; nothing is deleted.
 
-Owners and deadlines: team CareBridge (B S Shashank Aradhya, Amrut Nanda, Vishwas KR as medical reviewer). One codebase serves three submissions: MedCypher 2026 grand finale (**17 Dec 2026, 9:00 AM IST**), the VTU community project (1BCP308, SDG 3) and the Viksit Bharat Young Leaders Dialogue state round (needs a fully working version). Current phase and next task: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md), [docs/TASK_TRACKER.md](docs/TASK_TRACKER.md).
+Owners and deadlines: the project team, with a medical workflow reviewer. One codebase serves three submissions: MedCypher 2026 grand finale (**17 Dec 2026, 9:00 AM IST**), the VTU community project (1BCP308, SDG 3) and the Viksit Bharat Young Leaders Dialogue state round (needs a fully working version). Current phase and next task: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md), [docs/TASK_TRACKER.md](docs/TASK_TRACKER.md).
 
 ## 2. Safety boundary (never cross)
 

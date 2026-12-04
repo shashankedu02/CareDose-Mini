@@ -256,7 +256,7 @@ Entry format: ID, date, status, context, decision, consequences.
 - Consequences: two supervisors can still overwrite each other when both change the same field, or in the moment between the read and the write. T-022 must change the deactivation question, which does not yet mention doses.
 
 ## D-047 Residents: three items deferred by the owner (Open, 2026-12-01)
-- Context: raised by T-012 and T-013 (D-039, D-045, D-046). Pull request #1 is now on `main` (`2f5641c`; CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46662243573 passed both jobs). The D-042 cache fix of D-044 is on `feat/t-013-residents` only, not yet on `main`.
+- Context: raised by T-012 and T-013 (D-039, D-045, D-046). Pull request #1 is now on `main` (`2f5641c`; CI run 46662243573 passed both jobs). The D-042 cache fix of D-044 is on `feat/t-013-residents` only, not yet on `main`.
 - Status of each: **deferred by owner, needs SQL.** None of these is an accepted decision or an accepted behaviour; no SQL is to be written for them for now.
   1. Caregivers can still read inactive residents at database level. Only the screens hide them.
   2. Two supervisors editing the same resident can overwrite each other.
@@ -635,3 +635,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: the seed has never been run, and dose records cannot be deleted (D-083).
 - Decision: do one trial run on the dev project the day before the demo, then run it again on the morning of the demo, between 8:20 and 8:40 AM. Nothing from the trial is removed or edited by SQL. What the trial leaves (History entries, that evening's unrecorded doses shown as Missed) stays and is explained if asked. If the script fails, nothing is saved; keep the error text and fix the script, not the data.
 - Consequences: after a trial, the seeded correction is dated two days back (DEMO_SCRIPT says how to make one dated the day before).
+
+## D-087 A public page at "/" (Chosen by the owner, 2026-12-04)
+- Context: a visitor who opened the address saw only a password form.
+- Decision: "/" shows a public page to someone who is not signed in. Signed-in staff are sent to their first screen as before; sign-in is at `/sign-in`, and the installed app still opens `/today`. The page makes no request and reads no data. It states only: what is built, what is not (push alerts, production deployment, clinical review), and published figures each with its source. Its text is in `en.ts` and passes the wording test. Motion is only on this page, in CSS, and off for people who ask for reduced motion; no medication screen moves.
+- Consequences: the figures are those the owner listed. They were checked on 2026-12-04 against search results, not by reading each source in full. For the Indian hospital review, the page says its 34.11% median comes from the studies that reported that rate, not all 40, and dates the paper 2025 (the owner's wording said 40 studies and 2026).

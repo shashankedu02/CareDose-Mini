@@ -6,6 +6,8 @@ import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
 import { useResidents } from "../hooks/useResidents";
 import { LoadProblem } from "./LoadProblem";
+import { EmptyState } from "../../../shared/ui/EmptyState";
+import { Users } from "lucide-react";
 
 /** SC-04. Supervisors manage; caregivers read (D-045). */
 export function ResidentListScreen() {
@@ -39,28 +41,38 @@ export function ResidentListScreen() {
           onRetry={() => void residents.refetch()}
         />
       ) : residents.data.length === 0 ? (
-        <p className="py-3">{en.residents.empty}</p>
+        <EmptyState icon={Users} text={en.residents.empty} />
       ) : (
         <ul className={cardList}>
           {residents.data.map((resident) => (
             <li key={resident.id}>
               <Link
                 to={`/residents/${resident.id}`}
-                className={`${card} flex min-h-14 flex-col justify-center gap-1 wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+                className={`${card} flex min-h-14 items-center gap-4 wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
               >
-                <span className="text-lg font-semibold text-accent underline">
-                  {resident.display_name}
+                {/* Drawn by CSS, so it is never read out or copied as part of the name. */}
+                <span
+                  aria-hidden="true"
+                  data-initial={resident.display_name
+                    .replace(/^DEMO /, "")
+                    .charAt(0)}
+                  className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg font-bold text-accent before:content-[attr(data-initial)]"
+                />
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-lg font-bold">
+                    {resident.display_name}
+                  </span>
+                  {resident.room && (
+                    <span className="text-sm">
+                      {en.residents.room}: {resident.room}
+                    </span>
+                  )}
+                  {!resident.active && (
+                    <span className="text-sm font-bold">
+                      {en.residents.inactive}
+                    </span>
+                  )}
                 </span>
-                {resident.room && (
-                  <span className="text-sm">
-                    {en.residents.room}: {resident.room}
-                  </span>
-                )}
-                {!resident.active && (
-                  <span className="text-sm font-bold">
-                    {en.residents.inactive}
-                  </span>
-                )}
               </Link>
             </li>
           ))}

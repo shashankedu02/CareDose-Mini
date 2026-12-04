@@ -25,7 +25,7 @@ import { Providers } from "./Providers";
 
 beforeEach(() => window.localStorage.clear());
 
-function renderApp(options: FakeBackendOptions = {}, path = "/") {
+function renderApp(options: FakeBackendOptions = {}, path = "/sign-in") {
   const backend = fakeBackend(options);
   render(
     <Providers supabase={backend.client}>

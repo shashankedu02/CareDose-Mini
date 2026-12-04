@@ -1,6 +1,7 @@
 import { en } from "../../../shared/i18n/en";
 import { mapRpcError } from "../../../shared/lib/map-rpc-error";
 import { button } from "../../../shared/ui/classes";
+import { Skeleton } from "../../../shared/ui/Skeleton";
 
 /** What a screen shows while it has nothing to show. */
 export function LoadProblem({
@@ -10,7 +11,7 @@ export function LoadProblem({
   loading: boolean;
   onRetry: () => void;
 }) {
-  if (loading) return <p role="status">{en.loading}</p>;
+  if (loading) return <Skeleton />;
 
   return (
     <div className="flex flex-col items-start gap-3 py-2">
@@ -46,8 +47,10 @@ export function SaveFailure({ error }: { error: unknown }) {
 export function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-semibold">{label}</dt>
-      <dd className="whitespace-pre-wrap wrap-anywhere">{value}</dd>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="font-semibold whitespace-pre-wrap wrap-anywhere">
+        {value}
+      </dd>
     </div>
   );
 }

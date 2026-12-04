@@ -21,16 +21,17 @@ import {
 import { Layout } from "./Layout";
 import { HomeRedirect } from "./HomeRedirect";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { SignInPage } from "./pages/SignInPage";
 import { RoleGuard } from "./RoleGuard";
 import { screens } from "./screens";
 
-// Screens that are built. The others show a heading until their task.
+// The page of each screen in `screens`.
 const built: Record<string, ReactNode> = {
   "/today": <TodayScreen />,
   "/handover": <HandoverScreen />,
   "/residents": <ResidentListScreen />,
+  "/notifications": <NotificationsPage />,
   "/admin/settings": <SettingsScreen />,
   "/admin/staff": <StaffScreen />,
 };
@@ -78,8 +79,9 @@ const residentScreens = [
 export function App() {
   return (
     <Routes>
+      {/* Outside the app's shell: the public page has its own header. */}
+      <Route index element={<HomeRedirect />} />
       <Route element={<Layout />}>
-        <Route index element={<HomeRedirect />} />
         <Route path="sign-in" element={<SignInPage />} />
         {screens.map((screen) => (
           <Route
@@ -87,7 +89,7 @@ export function App() {
             path={screen.path}
             element={
               <RoleGuard path={screen.path} roles={screen.roles}>
-                {built[screen.path] ?? <PlaceholderPage title={screen.label} />}
+                {built[screen.path]}
               </RoleGuard>
             }
           />

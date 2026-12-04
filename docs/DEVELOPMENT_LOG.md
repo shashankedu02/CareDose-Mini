@@ -5,6 +5,13 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (landing page and front-end polish)
+
+- Branch `feat/landing-and-polish`, from `origin/main` (`7d96376`).
+- Changed: `FRONTEND_AUDIT.md`; public page at "/" with motion (D-087); tab icons, header, skeletons, empty states, Notifications card, cards and headings. No database change, no new dependency.
+- Checks: lint, typecheck, unit tests, build and browser tests against a pretend server. Not seen on a real phone.
+- Audit points left open: 11 (record sheet layout), 17 (header height), 19 stays as intended (no motion on app screens), 20 (settings grouping).
+
 ## 2026-12-04 (demo day pack, documents only)
 
 - Branch `docs/demo-day-pack`, from `feat/design-pass` (`36f41da`).
@@ -431,7 +438,7 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 
 - Facts, checked on GitHub by the owner and recorded as given (not checked again here):
   - Pull request #1 (`auto/while-away`: T-011 and the T-009 and T-012 marks) was merged into `main` as a normal merge commit, `2f5641c`.
-  - CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46662243573 on `main` at `2f5641c` passed both `checks` and `database`, so `get_server_time` and its pgTAP test are verified. The T-011 and T-013 screens are still verified only against mocked responses.
+  - CI run 46662243573 on `main` at `2f5641c` passed both `checks` and `database`, so `get_server_time` and its pgTAP test are verified. The T-011 and T-013 screens are still verified only against mocked responses.
   - `feat/t-013-residents` (4 commits, tip `e8ff394` before this record) is not pushed. The owner will push it and open the pull request. It holds the offline-cache fix (D-042, D-044), which is not on `main` yet.
 - Changed: tracker (T-011 note), project status, D-047.
 - Checks: lint and Prettier only (documents only).
@@ -455,7 +462,7 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 
 ## 2026-12-01 (T-011, final report for the unattended session)
 
-- CI result: run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`) passed both jobs on the first check. No annotations. Read from step results; the test output was not read. T-009 and T-012 marked done.
+- CI result: run 46653432576 (commit `1d4ac50`) passed both jobs on the first check. No annotations. Read from step results; the test output was not read. T-009 and T-012 marked done.
 - Changed (branch `auto/while-away`, nothing pushed, `main` untouched): four sign-in packages; `get_server_time` migration and pgTAP tests; Supabase client in `src/shared/supabase/`; real sign-in, session, sign-out, role guard, "Account deactivated" and "Could not load your account" screens; admins go from `/today` to Staff; the `caredose.stubRole` stub is deleted (`stub-auth.ts`, `StubAuthProvider.tsx`). It had no test files of its own; the tests that set the stub now use a mocked backend.
 - Commits, oldest first: `c1d1424` docs: mark T-009 and T-012 done after green CI; `2c7d641` build: add Supabase and form packages; `fb91567` feat(db): add get_server_time; `b29e5b2` feat(auth): sign in with Supabase and delete the role stub; `74b1a95` feat(auth): admins start on the Staff screen; `bb76860` test(auth): cover sign-in, account screens and the clock warning; then the docs commit that adds this entry.
 - Changed tests: the admin-on-`/today` "Not allowed" case became "lands on Staff" (D-043); the keyboard test now expects Sign out first; the 48 px check now includes buttons; "calls no other server" now also allows the backend address; the offline tests sign in through the mocked backend; `m02_03` lists the new function.
@@ -474,7 +481,7 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 ## 2026-12-01 (T-009, T-012 done)
 
 - Changed: tracker, TC-R-02 (passing) and project status. Work from here on is on branch `auto/while-away`.
-- Checks: CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46653432576 (commit `1d4ac50`): `checks` passed, `database` passed (`supabase start`, the second seed run, `supabase test db`). Read from step results through the public API; there were no annotations and the test output was not read.
+- Checks: CI run 46653432576 (commit `1d4ac50`): `checks` passed, `database` passed (`supabase start`, the second seed run, `supabase test db`). Read from step results through the public API; there were no annotations and the test output was not read.
 - Decisions: none.
 - Open: TC-R-01 (screen part) and TC-R-03 (form message) wait for T-013. Nothing has been applied to a hosted project.
 
@@ -488,7 +495,7 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 ## 2026-12-01 (T-007, T-008: first CI run green)
 
 - Changed: marked T-007 and T-008 done; recorded the proven part of T-004; TC-A-03 and TC-A-06 marked passing. TC-A-07 stays `written`, because functions it names do not exist yet. Documents only.
-- Checks: CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46651293535 on commit `2baf697`: `checks` ✓ (`npm ci`, lint, typecheck, test, build) and `database` ✓ (`supabase start`, `supabase test db`, `supabase stop`). Read from the public API as step results; logs, test counts and warnings were not read. e2e not run (not in CI). Local checks not rerun (no code changed).
+- Checks: CI run 46651293535 on commit `2baf697`: `checks` ✓ (`npm ci`, lint, typecheck, test, build) and `database` ✓ (`supabase start`, `supabase test db`, `supabase stop`). Read from the public API as step results; logs, test counts and warnings were not read. e2e not run (not in CI). Local checks not rerun (no code changed).
 - Decisions: none.
 - Open: confirm in the `database` log that all test files ran (6 files and 247 tests expected: 246 plus the trivial one). Nothing has been applied to or tested on a hosted project.
 
@@ -585,4 +592,4 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 - Changed: wrote the full documentation and AI instruction set for the simplified one-loop CareDose (Mini): README, docs/ (25 files), CLAUDE.md, AGENTS.md, `.claude/` settings and commands, `.gitignore`, `.env.example`, `.editorconfig`.
 - Checks: none (documentation only; no application code exists yet).
 - Decisions: D-001 to D-016 recorded in DECISIONS.md. D-008 (Web Push library) remains open pending the Milestone 0 spike.
-- Open: choose a licence (D-014); confirm Vishwas KR's college name wording ("BMC College" or BMCRI); confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.
+- Open: choose a licence (D-014); confirm the wording of the medical reviewer's college name; confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.

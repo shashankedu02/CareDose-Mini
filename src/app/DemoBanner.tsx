@@ -8,7 +8,7 @@ export function DemoBanner() {
   if (!showDemoBanner) return null;
 
   return (
-    <p className="bg-banner px-4 py-2 text-center text-sm font-semibold text-banner-ink">
+    <p className="bg-banner px-4 py-1 text-center text-xs font-bold tracking-widest text-banner-ink">
       {en.demoBanner}
     </p>
   );

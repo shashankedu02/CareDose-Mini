@@ -92,8 +92,8 @@ No milestone is complete.
 | D-068, D-070 and D-071 Today screen, record sheet and the clock for `record_dose` | Medical reviewer | **Provisional, pending real clinical review.** See the questions in D-071 |
 | D-059 question 1 (confirmed by D-064) and D-066 round time change while a dose is open | Medical reviewer | D-066 is applied in the code (D-080). **Provisional, pending real clinical review** |
 | D-072 and D-075 to D-081: handover, replacement, corrections, round times, staff accounts | Medical reviewer | **Provisional, pending real clinical review** |
-| Round slot times (assumed 08:00, 13:00, 20:00) | Medical reviewer | Confirm with Vishwas KR. The demo seed uses 07:00, 08:15 and 20:00 |
-| Wording of Vishwas KR's college in submissions | Owner | "BMC College" vs BMCRI |
+| Round slot times (assumed 08:00, 13:00, 20:00) | Medical reviewer | Confirm with the medical reviewer. The demo seed uses 07:00, 08:15 and 20:00 |
+| Wording of the medical reviewer's college in submissions | Owner | Two forms are in use |
 | VTU date | Owner | Fill in above |
 
 ## Open items

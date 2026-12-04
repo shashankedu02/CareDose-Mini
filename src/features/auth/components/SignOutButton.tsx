@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { en } from "../../../shared/i18n/en";
-import { quietButton } from "../../../shared/ui/classes";
+import { ghostButton } from "../../../shared/ui/classes";
 import { useAuth } from "../hooks/useAuth";
 
 export function SignOutButton() {
@@ -11,7 +11,7 @@ export function SignOutButton() {
     <button
       type="button"
       disabled={pending}
-      className={quietButton}
+      className={ghostButton}
       onClick={() => {
         setPending(true);
         // The screen changes as soon as the stored session is gone.

@@ -43,7 +43,7 @@ test("the sign-in screen passes axe at 360 px, also with errors", async ({
   context,
 }) => {
   await mockBackend(context, { rejectSignIn: true });
-  await page.goto("/");
+  await page.goto("/sign-in");
   await expect(heading(page, "Sign in")).toBeVisible();
   await expectAccessibleAndFitting(page);
 
@@ -77,7 +77,7 @@ test("TC-A-01: the session survives a reload; sign-out ends it", async ({
   context,
 }) => {
   const backend = await mockBackend(context, { role: "supervisor" });
-  await page.goto("/");
+  await page.goto("/sign-in");
   await fillAndSubmit(page);
   await expect(heading(page, "Today")).toBeVisible();
 
@@ -116,7 +116,7 @@ for (const [role, allowed, forbidden] of [
     context,
   }) => {
     await signedInAs(context, role);
-    await page.goto("/");
+    await page.goto("/sign-in");
 
     await expect(page.getByRole("navigation").getByRole("link")).toHaveText([
       ...allowed,

@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, card } from "../../../shared/ui/classes";
+import { sectionTitle, button, card } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { AwaitingToday } from "../../prescriptions";
 import {
@@ -15,6 +15,9 @@ import {
 } from "../dose";
 import { TooManyDoses, useTodayBoard } from "../hooks/useTodayBoard";
 import { StatusBadge, StopNotice } from "./parts";
+import { Skeleton } from "../../../shared/ui/Skeleton";
+import { EmptyState } from "../../../shared/ui/EmptyState";
+import { CalendarCheck } from "lucide-react";
 
 const quantityOf = (row: BoardRow) =>
   `${row.planned_quantity} ${
@@ -23,21 +26,27 @@ const quantityOf = (row: BoardRow) =>
     ] ?? row.dose_unit
   }`;
 
+// A thicker edge draws the eye to what is late. The chip says it in words.
+const EDGES: Partial<Record<string, string>> = {
+  overdue: "border-l-4 border-l-orange-700",
+  missed: "border-l-4 border-l-danger",
+};
+
 function DoseRow({ row, today }: { row: BoardRow; today: string }) {
   const status = statusOf(row);
   const done = row.effective_state === "recorded";
 
   return (
-    <li className={card}>
+    <li className={`${card} ${EDGES[status] ?? ""}`}>
       <Link
         to={`/today/${row.dose_event_id}`}
         className="flex min-h-14 flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="text-lg font-semibold wrap-anywhere">
+        <span className="text-lg leading-snug font-bold wrap-anywhere">
           {row.medicine_name}
         </span>
-        <span className="wrap-anywhere">{quantityOf(row)}</span>
-        <span>
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-muted wrap-anywhere">{quantityOf(row)}</span>
           <StatusBadge status={status} />
         </span>
         {done && row.recorded_by_name && row.recorded_at && (
@@ -80,7 +89,7 @@ function RoundList({
           <section key={round.key} aria-labelledby={id} className="mt-5">
             <h3
               id={id}
-              className="border-b-2 border-accent pb-1 text-lg font-bold wrap-anywhere"
+              className="rounded-lg bg-accent-soft px-3 py-2 font-bold text-accent wrap-anywhere"
             >
               {round.localDate === today
                 ? when
@@ -127,11 +136,7 @@ export function TodayScreen() {
   // doses arrive: the waiting section keeps its place and its state.
   return (
     <Page title={en.screens.today}>
-      {!board.data && board.isPending && (
-        <p role="status" className="mt-3">
-          {en.loading}
-        </p>
-      )}
+      {!board.data && board.isPending && <Skeleton />}
       {!board.data && !board.isPending && (
         <div className="mt-3 flex flex-col items-start gap-3">
           <p role="alert">{failure}</p>
@@ -170,7 +175,7 @@ export function TodayScreen() {
 
       {board.data && earlier.length > 0 && (
         <section aria-labelledby="earlier-heading" className="mt-4">
-          <h2 id="earlier-heading" className="text-xl font-semibold">
+          <h2 id="earlier-heading" className={`${sectionTitle}`}>
             {words.earlierTitle}
           </h2>
           <p>{words.earlierHelp}</p>
@@ -180,11 +185,11 @@ export function TodayScreen() {
 
       {board.data && (
         <section aria-labelledby="today-heading" className="mt-4">
-          <h2 id="today-heading" className="text-xl font-semibold">
+          <h2 id="today-heading" className={`${sectionTitle}`}>
             {words.todayTitle}
           </h2>
           {rounds.length === 0 ? (
-            <p className="py-3">{words.empty}</p>
+            <EmptyState icon={CalendarCheck} text={words.empty} />
           ) : (
             <RoundList rounds={rounds} today={today} headingId="round" />
           )}

@@ -4,7 +4,7 @@ State on 4 December 2026, from what the repository records. "Not verified" means
 
 ## Not built
 
-- **Push alerts.** No reminder, Overdue or Missed alert reaches a phone. The Notifications tab is empty. The database has a table for subscriptions, but nothing sends.
+- **Push alerts.** No reminder, Overdue or Missed alert reaches a phone. The Notifications tab only says so. The database has a table for subscriptions, but nothing sends.
 - **Production project.** There is no separate production deployment (T-034). The state-round demo runs on the dev project.
 - **Audit sweep** (T-037): one check that every write leaves its audit entry.
 - **Part of history in the database** (`v_dose_history`). The history screen reads another view.

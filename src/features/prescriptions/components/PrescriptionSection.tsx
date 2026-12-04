@@ -1,7 +1,12 @@
 import { Link } from "react-router";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, todayInIndia } from "../../../shared/lib/time";
-import { card, linkButton, textLink } from "../../../shared/ui/classes";
+import {
+  sectionTitle,
+  card,
+  linkButton,
+  textLink,
+} from "../../../shared/ui/classes";
 import { usePrescriptions } from "../hooks/usePrescriptions";
 import { useRoundSlots } from "../hooks/useRoundSlots";
 import {
@@ -14,6 +19,8 @@ import { canReplace } from "../replace";
 import { slotNames } from "../slot-names";
 import { ConfirmPrescription } from "./ConfirmPrescription";
 import { Detail, LoadProblem } from "./parts";
+import { EmptyState } from "../../../shared/ui/EmptyState";
+import { Pill } from "lucide-react";
 
 interface Props {
   residentId: string;
@@ -172,7 +179,7 @@ export function PrescriptionSection({
 
   return (
     <section aria-labelledby="prescriptions-heading" className="mt-6">
-      <h2 id="prescriptions-heading" className="text-xl font-semibold">
+      <h2 id="prescriptions-heading" className={`${sectionTitle}`}>
         {words.title}
       </h2>
       {manages && residentActive && (
@@ -192,7 +199,7 @@ export function PrescriptionSection({
           }}
         />
       ) : prescriptions.data.length === 0 ? (
-        <p className="py-3">{words.empty}</p>
+        <EmptyState icon={Pill} text={words.empty} />
       ) : (
         <>
           {group(words.activeGroup, "active")}

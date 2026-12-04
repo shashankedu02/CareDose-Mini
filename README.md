@@ -46,11 +46,7 @@ npm run dev
 
 Sign-in needs a Supabase project: see [environment setup](docs/ENVIRONMENT_SETUP.md).
 
-## Team CareBridge
-
-- B S Shashank Aradhya (ISE, The Oxford College of Engineering, Bengaluru)
-- Amrut Nanda (ISE, The Oxford College of Engineering, Bengaluru)
-- Vishwas KR (3rd year, BMC College), medical workflow reviewer
+## Submissions
 
 Submitted to MedCypher 2026 (theme: Health status monitoring tools and elderly care), the VTU community project (SDG 3) and the Viksit Bharat Young Leaders Dialogue state round.
 
