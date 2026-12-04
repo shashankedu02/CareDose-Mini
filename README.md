@@ -52,4 +52,4 @@ Submitted to MedCypher 2026 (theme: Health status monitoring tools and elderly c
 
 ## Licence
 
-To be decided by the owner (see [docs/DECISIONS.md](docs/DECISIONS.md), D-014). Until then, all rights reserved.
+MIT. See [LICENSE](LICENSE).

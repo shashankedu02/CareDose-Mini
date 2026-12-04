@@ -86,7 +86,6 @@ No milestone is complete.
 |---|---|---|
 | D-008 Web Push library | Owner, after spike | Needed before the sender is built |
 | D-017 to D-028 audit defaults | Owner | Accepted by default on 2026-12-01 and 2026-12-02; D-025 needs the medical reviewer |
-| D-014 Licence | Owner | |
 | D-060 Stopped-prescription notice and recording kept doses (answers D-052) | Medical reviewer | **Provisional, pending real clinical review** |
 | D-065 and D-067 Confirmation after reactivation (replaces D-061) | Medical reviewer | **Provisional, pending real clinical review** |
 | D-068, D-070 and D-071 Today screen, record sheet and the clock for `record_dose` | Medical reviewer | **Provisional, pending real clinical review.** See the questions in D-071 |

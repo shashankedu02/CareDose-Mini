@@ -2,6 +2,16 @@
   "name": "caredose-mini",
   "private": true,
   "version": "0.0.0",
+  "description": "Phone-first web app that helps small care homes make sure each scheduled medicine dose is recorded by a person or flagged Missed. Demo with synthetic data.",
+  "keywords": [
+    "medication-records",
+    "care-home",
+    "elderly-care",
+    "pwa",
+    "react",
+    "supabase"
+  ],
+  "license": "MIT",
   "type": "module",
   "overrides": {
     "eslint-plugin-jsx-a11y": {

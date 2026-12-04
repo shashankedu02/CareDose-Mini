@@ -58,8 +58,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Decision: no animation or chart libraries in `src/features/doses/**`.
 - Consequences: speed on budget phones; polish happens elsewhere.
 
-## D-014 Licence (Open)
-- Decision pending from the owner. Until then, all rights reserved. Do not add a licence file or author fields on the owner's behalf.
+## D-014 Licence (Replaced by D-089)
+- Was open. The licence is now chosen: see D-089.
 
 ## D-015 No AI attribution in the repository (Accepted, 2026-12-01)
 - Decision: commits are authored by the owner. No `Co-Authored-By`, "Generated with" or session trailers; no AI tool listed as author, contributor or maintainer in any file. `.claude/settings.json` blanks the attribution; CLAUDE.md and AGENTS.md repeat the rule.
@@ -645,3 +645,8 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: D-030 and D-031 had every screen show a yellow DEMO DATA banner unless `VITE_DEMO_MODE` is `false`.
 - Decision: the app no longer draws the banner anywhere, including the picture of a phone on the public page. This replaces the banner part of D-030 and D-031. `VITE_DEMO_MODE` and `app_settings.is_demo` stay. Data stays synthetic, and the demo residents and medicines keep "DEMO" in their names.
 - Consequences: signed-in screens no longer say by themselves that the data is invented; only the names do. The public page and the sign-in screen still say it. A home with real data is still not allowed.
+
+## D-089 MIT licence (Chosen by the owner, 2026-12-04)
+- Context: replaces the open D-014.
+- Decision: the repository is under the MIT licence, "Copyright (c) 2026 CareDose contributors" (`LICENSE`). `package.json` names the licence and has no author field.
+- Consequences: anyone may use, change and share the code, keeping the notice. It comes with no warranty, and nothing here makes the app fit for real health data.

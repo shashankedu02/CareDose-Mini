@@ -592,4 +592,4 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 - Changed: wrote the full documentation and AI instruction set for the simplified one-loop CareDose (Mini): README, docs/ (25 files), CLAUDE.md, AGENTS.md, `.claude/` settings and commands, `.gitignore`, `.env.example`, `.editorconfig`.
 - Checks: none (documentation only; no application code exists yet).
 - Decisions: D-001 to D-016 recorded in DECISIONS.md. D-008 (Web Push library) remains open pending the Milestone 0 spike.
-- Open: choose a licence (D-014); confirm the wording of the medical reviewer's college name; confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.
+- Open: choose a licence (D-014; chosen later, D-089); confirm the wording of the medical reviewer's college name; confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.
