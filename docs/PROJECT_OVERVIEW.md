@@ -49,7 +49,7 @@ CareDose records what people report and coordinates work. It never diagnoses, pr
 
 ## 7. Team and constraints
 
-Team CareBridge: B S Shashank Aradhya (builder), Amrut Nanda, Vishwas KR (medical workflow reviewer). Constraints: free services only, synthetic data only, December is academically loaded, MedCypher expects progress updates about every three days. The build is done with an AI coding agent guided by these documents.
+Team: a small student team with a medical workflow reviewer. Constraints: free services only, synthetic data only, December is academically loaded, MedCypher expects progress updates about every three days. The build is done with an AI coding agent guided by these documents.
 
 ## 8. Glossary
 

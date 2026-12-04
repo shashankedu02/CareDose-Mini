@@ -256,7 +256,7 @@ Entry format: ID, date, status, context, decision, consequences.
 - Consequences: two supervisors can still overwrite each other when both change the same field, or in the moment between the read and the write. T-022 must change the deactivation question, which does not yet mention doses.
 
 ## D-047 Residents: three items deferred by the owner (Open, 2026-12-01)
-- Context: raised by T-012 and T-013 (D-039, D-045, D-046). Pull request #1 is now on `main` (`2f5641c`; CI run https://github.com/shashankedu02/CareDose-Mini/actions/runs/46662243573 passed both jobs). The D-042 cache fix of D-044 is on `feat/t-013-residents` only, not yet on `main`.
+- Context: raised by T-012 and T-013 (D-039, D-045, D-046). Pull request #1 is now on `main` (`2f5641c`; CI run 46662243573 passed both jobs). The D-042 cache fix of D-044 is on `feat/t-013-residents` only, not yet on `main`.
 - Status of each: **deferred by owner, needs SQL.** None of these is an accepted decision or an accepted behaviour; no SQL is to be written for them for now.
   1. Caregivers can still read inactive residents at database level. Only the screens hide them.
   2. Two supervisors editing the same resident can overwrite each other.

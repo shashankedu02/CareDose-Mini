@@ -365,9 +365,7 @@ export function LandingPage() {
 
       <footer className="border-t border-line bg-surface py-10">
         <div className={`${wrap} flex flex-col gap-2`}>
-          <p className="text-lg font-bold text-accent">{footer.team}</p>
-          <p>{footer.college}</p>
-          <p>{footer.reviewer}</p>
+          <p className="text-lg font-bold text-accent">{en.appName}</p>
           <p className="mt-3 font-bold">{footer.rules}</p>
           <p className="text-sm text-muted">{footer.scope}</p>
         </div>

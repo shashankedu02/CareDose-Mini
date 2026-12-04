@@ -64,10 +64,9 @@ Put this line on the slide too: **Medical rules are provisional, pending real cl
 
 **Say:** "Today the app shows Overdue and Missed doses on screen; it does not yet send an alert."
 
-## 8. Team CareBridge. Thank you (4:50, 10 s)
+## 8. Thank you (4:50, 10 s)
 
-- B S Shashank Aradhya
-- Amrut Nanda
-- Vishwas KR, medical workflow reviewer
+- CareDose
+- Medical rules are provisional, pending real clinical review.
 
 **Say:** "Thank you. We are happy to take your questions."

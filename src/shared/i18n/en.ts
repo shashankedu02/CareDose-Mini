@@ -716,10 +716,6 @@ export const en = {
       ],
     },
     footer: {
-      team: "Team CareBridge",
-      college:
-        "B S Shashank Aradhya and Amrut Nanda, The Oxford College of Engineering, Bengaluru",
-      reviewer: "Vishwas KR, medical workflow reviewer",
       rules: "Medical rules are provisional, pending clinical review.",
       scope:
         "A record-keeping tool, not medical advice. Not ready for real health data. All data shown is synthetic.",
