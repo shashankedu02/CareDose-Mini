@@ -5,6 +5,12 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (demo day pack, documents only)
+
+- Branch `docs/demo-day-pack`, from `feat/design-pass` (`36f41da`).
+- Changed: `SLIDES_OUTLINE.md`, `JUDGE_QA.md`, `KNOWN_LIMITATIONS.md`; tracker notes synced with the git log; D-085, D-086.
+- Open: README still says the application code has not started; CI results of pull requests #15 to #22 are not recorded.
+
 ## 2026-12-04 (design pass)
 
 - Branch `feat/design-pass`, stacked on `feat/function-origin-limit`.

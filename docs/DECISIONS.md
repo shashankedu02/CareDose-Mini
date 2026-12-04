@@ -625,3 +625,13 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: the function allowed any web origin (D-081 shipped it so; the owner was asked).
 - Decision: browser access is allowed only to `https://caredose-mini.pages.dev` and `http://localhost:5173`. Any other origin gets no `Access-Control-Allow-Origin`, so a browser refuses the call. Preview addresses of Cloudflare Pages are not included. This limits browsers only; who may create staff is still decided from the caller's own token (D-037).
 - Consequences: redeploy the function. A new app address needs a code change.
+
+## D-085 The demo accounts keep the default minutes in Settings (Accepted by default, pending owner review, 2026-12-04)
+- Context: the state-round demo uses the demo seed and [DEMO_SCRIPT.md](DEMO_SCRIPT.md). TEST_CASES section 4 and the DEPLOYMENT checklist describe a different demo, with short thresholds and push alerts, which are not built.
+- Decision: for the state-round demo, nobody changes the minutes in Settings from the defaults (recording opens 60 before, reminder 10 before, Overdue after 30, Missed after 120, late entry 12 hours, 48 hours ahead). The seed's round times are chosen to show Missed and Overdue with these. TEST_CASES section 4 is unchanged and still describes the full demo.
+- Consequences: the states depend on the clock; DEMO_SCRIPT gives the times. The web origins `admin-create-staff` answers are decided in D-084, which stands as chosen by the owner and gets no second entry.
+
+## D-086 Trial runs of the demo seed (Accepted by default, pending owner review, 2026-12-04)
+- Context: the seed has never been run, and dose records cannot be deleted (D-083).
+- Decision: do one trial run on the dev project the day before the demo, then run it again on the morning of the demo, between 8:20 and 8:40 AM. Nothing from the trial is removed or edited by SQL. What the trial leaves (History entries, that evening's unrecorded doses shown as Missed) stays and is explained if asked. If the script fails, nothing is saved; keep the error text and fix the script, not the data.
+- Consequences: after a trial, the seeded correction is dated two days back (DEMO_SCRIPT says how to make one dated the day before).
