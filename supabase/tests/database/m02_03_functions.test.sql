@@ -49,7 +49,9 @@ select set_eq(
             ('m05_attach_record'), ('record_dose'),
             ('advance_dose_states'), ('m05_cancel_events'),
             ('m05_recompute_event'), ('confirm_prescription'),
-            ('correct_dose_record'), ('void_dose_record') $$,
+            ('correct_dose_record'), ('void_dose_record'),
+            ('create_round_slot'), ('update_round_slot'), ('update_settings'),
+            ('m05_update_thresholds') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -63,7 +65,8 @@ select set_eq(
             ('create_prescription'), ('stop_prescription'),
             ('dose_effective_state'), ('record_dose'),
             ('confirm_prescription'), ('correct_dose_record'),
-            ('void_dose_record') $$,
+            ('void_dose_record'), ('create_round_slot'),
+            ('update_round_slot'), ('update_settings') $$,
   'authenticated can execute only the helpers, dose_effective_state, the client functions and get_server_time');
 -- D-037: the functions Edge Functions may call arrive with later migrations,
 -- which then list them here.
@@ -80,7 +83,9 @@ select set_eq(
             ('m05_attach_record'), ('record_dose'),
             ('advance_dose_states'), ('m05_cancel_events'),
             ('m05_recompute_event'), ('confirm_prescription'),
-            ('correct_dose_record'), ('void_dose_record') $$,
+            ('correct_dose_record'), ('void_dose_record'),
+            ('create_round_slot'), ('update_round_slot'), ('update_settings'),
+            ('m05_update_thresholds') $$,
   'every function but the trigger function and dose_effective_state is security definer');
 select is_empty(
   $$ select name from pgtap_functions

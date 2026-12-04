@@ -235,3 +235,66 @@ export async function voidDoseRecord(
   if (error) throw error;
   return recordId(data);
 }
+
+export interface RoundTimeFields {
+  label: string;
+  /** "08:00", meant in India. */
+  time: string;
+  order: number;
+}
+
+export async function createRoundTime(
+  client: SupabaseClient,
+  fields: RoundTimeFields,
+): Promise<void> {
+  const { error } = await client.rpc("create_round_slot", {
+    p_label: fields.label,
+    p_slot_time: fields.time,
+    p_sort_order: fields.order,
+  });
+  if (error) throw error;
+}
+
+/** Replaces every field. A new time or "off" applies from tomorrow (D-018). */
+export async function updateRoundTime(
+  client: SupabaseClient,
+  id: string,
+  fields: RoundTimeFields & { active: boolean },
+): Promise<void> {
+  const { error } = await client.rpc("update_round_slot", {
+    p_slot_id: id,
+    p_label: fields.label,
+    p_slot_time: fields.time,
+    p_sort_order: fields.order,
+    p_active: fields.active,
+  });
+  if (error) throw error;
+}
+
+export interface SettingsFields {
+  homeName: string;
+  isDemo: boolean;
+  early: number;
+  notify: number;
+  overdue: number;
+  missed: number;
+  lateLimit: number;
+  horizon: number;
+}
+
+export async function updateSettings(
+  client: SupabaseClient,
+  fields: SettingsFields,
+): Promise<void> {
+  const { error } = await client.rpc("update_settings", {
+    p_home_name: fields.homeName,
+    p_early_record_minutes: fields.early,
+    p_notify_before_minutes: fields.notify,
+    p_overdue_after_minutes: fields.overdue,
+    p_missed_after_minutes: fields.missed,
+    p_late_entry_limit_hours: fields.lateLimit,
+    p_event_horizon_hours: fields.horizon,
+    p_is_demo: fields.isDemo,
+  });
+  if (error) throw error;
+}

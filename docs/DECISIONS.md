@@ -446,6 +446,7 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: replaces the answer to D-059 question 2.
 - Decision: a dose already open for recording keeps its old times. New round times apply to doses not yet due.
 - **The code differs and was not changed.** For `slot_changed`, `m05_cancel_events` cancels every unrecorded dose dated after today, also one already open (a 12:15 AM dose at 11:30 PM the evening before). Nothing calls this cause yet (`update_round_slot` is T-031), and no test covers it.
+- **Since 2026-12-05 the code follows this decision** (D-080).
 - Today's doses: settled by D-067, answer 4. Round time changes start tomorrow (the locked rule), and today's doses are not changed. The difference above, for a dose dated tomorrow that is already open, stays open until before T-031.
 
 ## D-067 Confirmation after reactivation: scope and answers (Approved by owner; the four answers provisional, delegated, pending real clinical review, 2026-12-02)
@@ -577,3 +578,16 @@ Entry format: ID, date, status, context, decision, consequences.
 - Decision: `v_handover` is the `v_dose_board` rows with recording open and a dose time in the last 24 hours that are due, overdue or missed with no valid record, or recorded with `recorded_after_missed` **or a Missed mark** (`missed_marked_at`). A corrected late entry stays on the list.
 - The Handover screen keeps reading `v_dose_board` (D-072): it also shows the part "Recorded with a different quantity", which this view does not hold (FR-23). It applies the same Missed rule since D-078.
 - Consequences: migration `20261205090000_v_handover.sql`; test `m07_02_handover`. Amends the `v_handover` row of DATABASE_SCHEMA.
+
+## D-080 Round times and settings: how they are built (Owner chose admin and the whole of T-031; provisional, pending real clinical review, 2026-12-05)
+- Context: T-031. Admin only, as FR-31 and the API say (the task prompt said supervisor; the owner chose the documents).
+- Decision:
+  - **D-066 is now followed by the code.** For `slot_changed`, `m05_cancel_events` cancels only unrecorded doses dated after today that are **not yet open** at the clock read after the locks. A dose already open keeps its old times, for a move and for switching a round time off.
+  - **A move adds no dose today.** The generator used the round time's current value for every date, so moving a time later today could create a new dose today for a prescription that had none, against the locked rule. `round_slots` gets `time_changed_on` and `time_changed_for` (the prescriptions that used it at the move). The generator skips that day for those, unless the prescription already had a dose for that round that day, also a cancelled one (so a confirmation after a reactivation still brings it back). A prescription made after the move gets today's dose at the new time, as DATABASE_SCHEMA 5.3 says.
+  - **Limits.** The four minute settings are 1 to 1440 (one day). The documents give only the minimum; a larger value could open every dose at once or stop generation.
+  - A round time label is 1 to 200 characters, stored trimmed. Two round times in use cannot share a time (`VALIDATION_FAILED`). Switching one off while an active prescription, or one with a stop still ahead, uses it is `SLOT_IN_USE`. A rename or a new position changes no dose.
+  - Audit: `slot.created` (no details), `slot.updated` (`time_changed`, `active_changed`, `active`, and `events_cancelled` when doses were looked at), `settings.updated` (`times_changed`, `events_updated`). No names or labels.
+  - `update_settings` rewrites stored dose times only when early, overdue or missed minutes change, and only for doses not yet open (D-026).
+  - The screen asks before a new time or switching off, and before new early, overdue, missed or late-entry values, saying which doses they reach.
+- Consequences: migration `20261205100000_settings_and_round_times.sql` (adds two columns; replaces `m05_cancel_events` and `m05_generate_events`, copied by script with only the named conditions added).
+- **Open for the medical reviewer:** (1) is one day the right upper limit? (2) a dose already open keeps its old time even when the round is switched off: right?

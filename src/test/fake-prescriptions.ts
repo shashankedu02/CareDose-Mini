@@ -7,6 +7,7 @@ export interface SlotRow {
   id: string;
   label: string;
   slot_time: string;
+  sort_order: number;
   active: boolean;
 }
 
@@ -35,9 +36,27 @@ export const EVENING = "00000000-0000-4000-c000-000000000103";
 export const OFF_SLOT = "00000000-0000-4000-c000-000000000104";
 
 export const demoSlots = (): SlotRow[] => [
-  { id: MORNING, label: "Morning (DEMO)", slot_time: "08:00:00", active: true },
-  { id: EVENING, label: "Evening (DEMO)", slot_time: "20:00:00", active: true },
-  { id: OFF_SLOT, label: "Old (DEMO)", slot_time: "11:00:00", active: false },
+  {
+    id: MORNING,
+    label: "Morning (DEMO)",
+    slot_time: "08:00:00",
+    sort_order: 1,
+    active: true,
+  },
+  {
+    id: EVENING,
+    label: "Evening (DEMO)",
+    slot_time: "20:00:00",
+    sort_order: 2,
+    active: true,
+  },
+  {
+    id: OFF_SLOT,
+    label: "Old (DEMO)",
+    slot_time: "11:00:00",
+    sort_order: 3,
+    active: false,
+  },
 ];
 
 export const demoPrescription = (

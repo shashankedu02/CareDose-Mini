@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-05 (T-031: settings and round times, awaiting CI)
+
+- Branch `feat/t-031-settings-round-times`, stacked on `feat/handover-missed-mark`.
+- Changed: migration `20261205100000_settings_and_round_times.sql` (`update_settings`, `create_round_slot`, `update_round_slot`, `m05_update_thresholds`; D-066 in `m05_cancel_events`; no new dose on the day of a move, two columns on `round_slots`); tests `m02_09_settings_slots` (34), `m05_05_slot_settings_effects` (22), `m02_03` lists; race script `tc_e_06_slot_move.sh`; SC-10 in `features/admin`; D-080.
+- Expected CI: `Files=22, Tests=956`.
+- Checks: lint, typecheck, unit tests (422), build passed; browser tests 38/38 at 360 px, mocked network. **No SQL has run**; the race script has never run.
+- Found: the generator could add a dose on the day a time was moved (fixed, D-080).
+
 ## 2026-12-05 (`v_handover` with the Missed mark, awaiting CI)
 
 - Branch `feat/handover-missed-mark`, from `feat/t-029-correction-ui` (`895cdeb`).
