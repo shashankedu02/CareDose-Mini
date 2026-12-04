@@ -50,3 +50,26 @@ If the design pass causes any doubt on the real phone, leave branch 3 unmerged: 
 - The seed, and the redeployed function.
 - The new look on a real phone or against the real project. It was seen only in screenshots of mocked runs.
 - That the app sends any notification: that part is not built, and the demo script says so.
+
+## Demo day pack (added later on 2026-12-04)
+
+| Branch | Built on | Tip | Checks |
+|---|---|---|---|
+| `docs/demo-day-pack` | `feat/design-pass` (`36f41da`) | the commit that adds this section | lint, Prettier check (it skips `*.md`), and a hand check of links, line endings and trailing space in the changed documents. No other check was run; no code changed |
+
+Update to the report above: the three branches are now on `origin`, not yet merged into `main` (`0b800ed`).
+
+Departures from the prompt:
+
+1. **`admin-create-staff`:** the prompt calls it tested only on dev. The repository records no run of it at all, so the documents say that.
+2. **No new entry for the origin limit:** D-084 already records it as chosen by you. It was not relabelled "pending review"; D-085 refers to it.
+3. **D-085 differs from TEST_CASES section 4** (short thresholds, push alerts). It applies to the state-round demo only.
+4. **No tracker status changed.** The git log shows merges, not passing checks.
+5. **The live demo inside the 5 minutes is a short cut** of DEMO_SCRIPT (about 2 minutes 15 seconds). Ask the organisers whether the demo has its own time.
+6. PROJECT_STATUS, DEVELOPMENT_LOG and DOCUMENTATION_INDEX were also updated.
+
+Owner:
+
+- Push when ready: `git push -u origin docs/demo-day-pack`. Merge it after the other three.
+- Check that CI on `main` is green, then correct KNOWN_LIMITATIONS and JUDGE_QA answer 12 if you have verified more.
+- README still says "application code not started". Judges may open the repository. It was outside this task.
