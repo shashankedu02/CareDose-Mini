@@ -1,53 +1,50 @@
 # CareDose (Mini)
 
-**Every dose accounted for.** A phone-first web app that helps small old-age homes and orphanages in India make sure each scheduled medicine dose is either recorded by a person or flagged as Missed, and that the right person is told in time.
+**Every dose accounted for.** A phone-first web app that helps small old-age homes and orphanages in India make sure each scheduled medicine dose is either recorded by a person or flagged as Missed.
 
-> Status: documentation complete, application code not started. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
-> Demo data is synthetic. This is a record-keeping and coordination tool, not medical advice.
+> All data is synthetic. This is a record-keeping and coordination tool, not medical advice.
+> **Medical rules are provisional, pending real clinical review.**
 
-## The one problem
+## What exists now
 
-In a care home, many residents take many medicines at the same times, and afterwards nobody can easily tell whether a dose was given, skipped, refused or forgotten. CareDose solves that and nothing more:
+- **A web app** (React, TypeScript, Vite), built to be installed on a phone. Installing it has not yet been confirmed on a real phone. Staff sign in as caregiver, supervisor or admin.
+- **Screens** for residents, prescriptions, the round list, recording a dose as **Given**, **Skipped** or **Refused**, handover, history, corrections, staff accounts and settings.
+- **Database rules** (Supabase Postgres): row-level security, writes only through database functions, one first record for each dose, and corrections added beside the original, never over it. With default settings the system marks an unrecorded dose **Overdue** after 30 minutes and **Missed** after 2 hours.
 
-1. A supervisor enters each prescription and its times.
-2. The caregiver gets a notification and a round list.
-3. One tap records **Given**, **Skipped** or **Refused**. A dose can be recorded once.
-4. Not recorded after 30 minutes is **Overdue**; after 2 hours it is **Missed**, set by the system, and the supervisor is alerted.
-5. The incoming shift sees a handover list; every resident has a dose history. Corrections sit beside the original entry.
+## What is deployed
 
-What it does not do: diagnose, prescribe, calculate doses, check interactions, or prove a medicine was swallowed.
+- A live demo site on Cloudflare Pages: https://caredose-mini.pages.dev
+- A Supabase **development** project behind it.
 
-## Users
+## What is not built yet
 
-| Role | What they do |
+- **Push alerts.** No reminder or alert reaches a phone yet.
+- **A production deployment.**
+- **The audit sweep:** one check that every change leaves its audit entry.
+
+The app has not been fully verified on the real project or on real phones, and it is not approved for real health data. See [Known limitations](docs/KNOWN_LIMITATIONS.md).
+
+## What it never does
+
+It does not diagnose, prescribe, suggest or calculate a dose, check allergies or interactions, or prove that a medicine was swallowed.
+
+## Read more
+
+| Document | What it holds |
 |---|---|
-| Caregiver | Opens the round list, records each dose, receives notifications |
-| Supervisor | Enters prescriptions from the doctor's note, watches Overdue and Missed doses, corrects records, leads handover |
-| Admin | Creates staff accounts, sets round times and thresholds |
+| [Demo script](docs/DEMO_SCRIPT.md) | The 5-minute walk-through |
+| [Known limitations](docs/KNOWN_LIMITATIONS.md) | What is not built or not verified |
+| [Decisions](docs/DECISIONS.md) | Why things are the way they are |
+| [Documentation index](docs/DOCUMENTATION_INDEX.md) | Every other document, including setup |
 
-## Stack (all free plans)
-
-React + TypeScript + Vite (PWA), Supabase (Postgres, Auth, Row Level Security, database functions, pg_cron, Edge Functions), Web Push, Cloudflare Pages. Details: [docs/TECH_STACK.md](docs/TECH_STACK.md).
-
-## Where to start
-
-| If you want to | Read |
-|---|---|
-| Understand the idea | [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) |
-| See what must be built | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) |
-| Set up your machine | [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md) |
-| Build with an AI coding agent | [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) |
-| Find any document | [docs/DOCUMENTATION_INDEX.md](docs/DOCUMENTATION_INDEX.md) |
-| See what comes after v1 | [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md) |
-
-## Quick start (after Milestone 0 exists)
+## Run it locally
 
 ```
 npm install
 npm run dev
 ```
 
-The app uses a free hosted Supabase project, so no Docker is needed to run it. Database tests run in GitHub Actions. Exact commands and prerequisites: [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md).
+Sign-in needs a Supabase project: see [environment setup](docs/ENVIRONMENT_SETUP.md).
 
 ## Team CareBridge
 
