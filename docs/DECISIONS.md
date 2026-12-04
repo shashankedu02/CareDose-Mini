@@ -456,7 +456,7 @@ Entry format: ID, date, status, context, decision, consequences.
   2. A new or replacement prescription entered after reactivation needs no extra confirmation.
   3. On confirmation, cancelled doses whose time is still ahead are created again. Doses whose time has passed stay cancelled. This narrows D-064: a mistaken deactivation is not undone for doses whose time has passed.
   4. Round time changes still start tomorrow (the locked rule). Doses already created for today are not changed. D-059 question 2 is reworded to say so.
-- Names and behaviour: [DESIGN_D065_CONFIRMATION.md](DESIGN_D065_CONFIRMATION.md).
+- Names and behaviour: [DESIGN_D065_CONFIRMATION.md](archive/DESIGN_D065_CONFIRMATION.md).
 - Consequences: reactivating no longer calls the generator, which replaces that part of D-059, D-061 and D-063. The handover list does not exist yet, so T-028 must show waiting prescriptions.
 
 ## D-068 Today screen and record sheet: scope and display (Approved by owner; provisional, pending real clinical review, 2026-12-02)

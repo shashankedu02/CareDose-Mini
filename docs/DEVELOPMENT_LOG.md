@@ -106,7 +106,7 @@ Entry format:
 ## 2026-12-03 (overnight wrap-up)
 
 - Branch `docs/overnight-wrap-up`, last in the stack. Documents only.
-- Changed: the tracker (T-019 and T-020 were merged, not "not pushed"; T-028 `in_progress` with what is written and what is not; the two-session tests are written, never run; T-038 left for the owner), `PROJECT_STATUS` (next task), and `docs/MORNING_REPORT.md` finalised.
+- Changed: the tracker (T-019 and T-020 were merged, not "not pushed"; T-028 `in_progress` with what is written and what is not; the two-session tests are written, never run; T-038 left for the owner), `PROJECT_STATUS` (next task), and `docs/archive/MORNING_REPORT.md` finalised.
 - Difference from the prompt: it asked for the status "written, awaiting CI". The tracker's legend allows `todo`, `in_progress`, `blocked` and `done` only, so those tasks stay `in_progress` and the notes carry the words.
 - No eligible task was left for the queue: see the report.
 
