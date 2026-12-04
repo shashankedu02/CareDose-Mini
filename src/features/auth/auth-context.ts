@@ -12,7 +12,13 @@ export type AuthState =
   /** Reading the stored session or the staff profile. */
   | { status: "loading" }
   | { status: "signed-out" }
-  | { status: "signed-in"; role: Role; userId: string }
+  | {
+      status: "signed-in";
+      role: Role;
+      userId: string;
+      /** Still on the temporary password (FR-04). A screen control only. */
+      mustChangePassword: boolean;
+    }
   /** Signed in, but not active staff: deactivated, or never set up. */
   | { status: "inactive" }
   /** Signed in, but the staff profile could not be read. */

@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-05 (T-030: staff accounts, awaiting CI)
+
+- Branch `feat/t-030-staff-admin`, stacked on `feat/t-031-settings-round-times`.
+- Changed: migration `20261205110000_staff_functions.sql`; test `m02_10_staff` (30); `m02_03` lists, and its service-role check now allows exactly `create_staff_profile`; Edge Function `admin-create-staff` (`handler.ts`, `index.ts`); SC-09 `StaffScreen`; the forced password change; D-081.
+- Existing tests changed, not weakened: the profile read now also asks `must_change_password`; one auth test counts own-profile reads only, because the Staff screen reads the whole list.
+- Expected CI: `Files=23, Tests=986`.
+- Checks: lint, typecheck, unit tests (450), build passed; browser tests 39/39 at 360 px, mocked network. **No SQL has run. The Edge Function has never run and is not deployed**; only its steps are tested, with a pretend gateway. `index.ts` is not type-checked here (no Deno).
+
 ## 2026-12-05 (T-031: settings and round times, awaiting CI)
 
 - Branch `feat/t-031-settings-round-times`, stacked on `feat/handover-missed-mark`.

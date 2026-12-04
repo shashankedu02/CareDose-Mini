@@ -34,7 +34,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-027 | M06 | `correct_dose_record`, `void_dose_record`, expected-head check, re-entry after a void + pgTAP (TC-D-09, TC-D-12, TC-D-13, TC-D-16) | T-017 | in_progress | |
 | T-028 | M07 | Views `v_handover`, `v_dose_history`, `v_dose_record_chain`; Handover SC-07 and history in SC-05 (TC-V-02, TC-V-03, TC-D-15 `was_missed` part) | T-019, T-027 | in_progress | |
 | T-029 | M07 | Correction, void and re-entry UI for supervisors; chain display; open the record sheet from Handover | T-020, T-027, T-028 | in_progress | |
-| T-030 | M02 | `admin-create-staff` (with compensation; checks the caller with the caller's own login, D-037), `create_staff_profile`, `set_staff_active`, `complete_password_change`, staff screen SC-09 (TC-A-04, TC-A-08, TC-A-10) | T-011, T-023 | todo | |
+| T-030 | M02 | `admin-create-staff` (with compensation; checks the caller with the caller's own login, D-037), `create_staff_profile`, `set_staff_active`, `complete_password_change`, staff screen SC-09 (TC-A-04, TC-A-08, TC-A-10) | T-011, T-023 | in_progress | |
 | T-031 | M02 | `update_settings` (in-place times), `create_round_slot`, `update_round_slot` and their effect on events, SC-10 (TC-A-05, TC-A-09, TC-E-06 slot part, TC-E-07, TC-E-08, TC-E-10) | T-011, T-016, T-017, T-021 | in_progress | |
 | T-032 | M09 | Accessibility pass, 360 px layout, install help, update prompt (TC-S-01 to TC-S-05, TC-V-04, TC-V-05) | T-028, T-029 | todo | |
 | T-033 | M10 | Final seed (6 to 8 residents, prescriptions, demo staff), demo procedure with short thresholds and a fresh demo slot (TC-X-01) | T-022, T-026, T-029, T-030, T-031, T-032, T-037 | todo | |

@@ -136,7 +136,7 @@ describe("sign-in form (SC-01)", () => {
     const [request] = backend.calls("/rest/v1/staff_profiles");
     const query = new URLSearchParams(request?.search);
     expect(request?.method).toBe("GET");
-    expect(query.get("select")).toBe("role,active");
+    expect(query.get("select")).toBe("role,active,must_change_password");
     expect(query.get("id")).toBe(`eq.${FAKE_USER_ID}`);
   });
 
@@ -209,7 +209,12 @@ describe("session and sign-out", () => {
     const nav = screen.getByRole("navigation", { name: en.navLabel });
     expect(within(nav).getAllByRole("link")).toHaveLength(2);
     // Both the profile and the clock were asked for again.
-    expect(backend.calls("/rest/v1/staff_profiles")).toHaveLength(2);
+    // Own-profile reads only: the Staff screen reads the whole list as well.
+    expect(
+      backend
+        .calls("/rest/v1/staff_profiles")
+        .filter((call) => call.search.includes("id=eq.")),
+    ).toHaveLength(2);
     await waitFor(() =>
       expect(backend.calls("/rest/v1/rpc/get_server_time")).toHaveLength(2),
     );

@@ -12,13 +12,13 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-A-01 | FR-01 | Sign in, reload, sign out | Session persists; sign-out returns to sign-in | E2E | written |
 | TC-A-02 | FR-02 | Each role opens the menu and tries a forbidden URL | Only allowed items shown; forbidden URL shows "Not allowed" | E2E | written |
 | TC-A-03 | NFR-06 | Anonymous and inactive user select from every table | Anonymous: permission denied. Inactive: zero rows (D-034) | DB | passing |
-| TC-A-04 | FR-03, FR-04 | Admin creates a caregiver; first sign-in | Temporary password shown once; password change forced | E2E | todo |
+| TC-A-04 | FR-03, FR-04 | Admin creates a caregiver; first sign-in | Temporary password shown once; password change forced | E2E | written |
 | TC-A-05 | FR-13, FR-31 | Admin sets missed <= overdue; admin edits a slot | Validation error; valid change saved and audited | DB, E2E | written |
 | TC-A-06 | NFR-06 | As authenticated, attempt insert, update, delete on each table **and every view** (including `v_staff_names`) | Permission denied on all; views grant `select` only | DB | passing |
 | TC-A-07 | AC-M02-3 | List `EXECUTE` privileges per role; read every table and view as caregiver, supervisor and admin; call the five Edge Function functions as `service_role` once they exist | Helpers and `dose_effective_state` executable by `authenticated`; internal functions not; `claim_notifications`, `complete_notification`, `create_staff_profile`, `list_push_subscriptions` and `disable_push_subscription` executable by `service_role` only, which has no other privilege; every permitted read works, none fails with "permission denied for function" | DB | written |
-| TC-A-08 | FR-03 | Deactivate a staff member who is signed in | All reads return nothing, all writes give `FORBIDDEN`, no new notification rows are claimed for them | DB | todo |
+| TC-A-08 | FR-03 | Deactivate a staff member who is signed in | All reads return nothing, all writes give `FORBIDDEN`, no new notification rows are claimed for them (the notification part is not written: T-023's log does not exist) | DB | written |
 | TC-A-09 | FR-31 | Create a slot; deactivate a slot used by an active prescription; change a slot time | Created; `SLOT_IN_USE`; today's events untouched and later unrecorded events regenerated at the new time | DB | written |
-| TC-A-10 | FR-03 | `admin-create-staff` with a taken email; with `create_staff_profile` forced to fail | `EMAIL_EXISTS`; no orphan auth user is left and a retry succeeds | INT | todo |
+| TC-A-10 | FR-03 | `admin-create-staff` with a taken email; with `create_staff_profile` forced to fail | `EMAIL_EXISTS`; no orphan auth user is left and a retry succeeds | INT (written as a unit test of the steps only) | written |
 | TC-A-11 | FR-32 | Call every write function once as an allowed role | One audit row per call with ids and codes only; no resident or medicine names in `details` (one exception: the previous stop reason of a prescription, D-050) | DB | todo |
 
 ## 2. Residents and prescriptions

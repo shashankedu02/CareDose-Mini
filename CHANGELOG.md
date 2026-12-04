@@ -16,5 +16,6 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 - A supervisor can replace a prescription: the new one is typed from the new note, and the screen lists which old doses will be cancelled and which stay (tested against a mocked server only).
 - A supervisor can correct or remove a dose record, with a reason, and enter a removed dose again; every earlier entry stays visible beside it (tested against a mocked server only).
 - An admin can add and change round times and the home settings; a new time starts tomorrow (tested against a mocked server only).
+- An admin can add staff, see them and deactivate them; a new account must replace its temporary password (tested against a mocked server only).
 - Doses no longer restart on their own when a resident is reactivated. Their prescriptions show "Awaiting supervisor confirmation", and a supervisor confirms each one (tested against a mocked server only).
 - Sign-in with email and password, sign-out, and screens for a deactivated account or one that cannot be loaded (tested against a mocked server only).

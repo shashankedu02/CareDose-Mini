@@ -1,4 +1,8 @@
-import { SignOutButton, useAuth } from "../../features/auth";
+import {
+  ChangePasswordForm,
+  SignOutButton,
+  useAuth,
+} from "../../features/auth";
 import { en } from "../../shared/i18n/en";
 import { button } from "../../shared/ui/classes";
 import { Page } from "../../shared/ui/Page";
@@ -25,6 +29,16 @@ export function AccountUnavailablePage() {
         </button>
         <SignOutButton />
       </div>
+    </Page>
+  );
+}
+
+/** Shown in place of everything until the temporary password is replaced. */
+export function PasswordChangePage() {
+  return (
+    <Page title={en.passwordChange.title}>
+      <p className="py-2">{en.passwordChange.body}</p>
+      <ChangePasswordForm />
     </Page>
   );
 }

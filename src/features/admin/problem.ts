@@ -35,3 +35,14 @@ export function adminProblem(error: unknown): string {
     ? `${message} ${words.problem.unsure}`
     : message;
 }
+
+/**
+ * Why adding or changing a staff member failed. Without a known code nothing
+ * says whether it was done.
+ */
+export function staffProblem(error: unknown): string {
+  const message = mapRpcError(error);
+  return message === en.genericError
+    ? `${message} ${words.problem.unsure}`
+    : message;
+}
