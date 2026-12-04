@@ -30,6 +30,24 @@ export interface Reply {
     | { ok: false; code: string };
 }
 
+// The only web pages that may call this from a browser (D-084): the deployed app
+// and the local development server.
+const ORIGINS = ["https://caredose-mini.pages.dev", "http://localhost:5173"];
+
+/** The browser access headers for a request that came from `origin`. */
+export function corsHeaders(origin: string | null): Record<string, string> {
+  return {
+    ...(origin !== null && ORIGINS.includes(origin)
+      ? { "Access-Control-Allow-Origin": origin }
+      : {}),
+    // The answer differs by origin, so no cache may share it between them.
+    Vary: "Origin",
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
+}
+
 const ROLES = ["caregiver", "supervisor", "admin"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

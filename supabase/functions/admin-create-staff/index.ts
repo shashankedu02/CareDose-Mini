@@ -4,19 +4,7 @@
 // It is verified by the platform too (verify JWT). Nothing is logged.
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { createStaff, type Gateway } from "./handler.ts";
-
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
-  "Cache-Control": "no-store",
-};
-
-const answer = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers });
+import { corsHeaders, createStaff, type Gateway } from "./handler.ts";
 
 function required(name: string): string {
   const value = Deno.env.get(name);
@@ -25,6 +13,14 @@ function required(name: string): string {
 }
 
 Deno.serve(async (request: Request) => {
+  const headers = {
+    ...corsHeaders(request.headers.get("Origin")),
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+  };
+  const answer = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers });
+
   if (request.method === "OPTIONS") return new Response(null, { headers });
   if (request.method !== "POST") {
     return answer(405, { ok: false, code: "VALIDATION_FAILED" });

@@ -5,6 +5,12 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (admin-create-staff origins)
+
+- Branch `feat/function-origin-limit`, stacked on `feat/demo-seed`.
+- Changed: `corsHeaders` in `handler.ts`, used by `index.ts`; one test; D-084.
+- `index.ts` is still not type-checked here and has never run. Redeploy the function.
+
 ## 2026-12-04 (demo data and demo script, not run anywhere)
 
 - Branch `feat/demo-seed`, from `origin/main` (`0b800ed`).

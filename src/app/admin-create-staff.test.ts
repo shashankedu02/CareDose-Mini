@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import {
+  corsHeaders,
   createStaff,
   temporaryPassword,
   type Gateway,
@@ -29,6 +30,18 @@ const run = (g: Gateway, body: unknown = input) =>
   createStaff(g, body, () => "DEMOpassword1234");
 
 describe("who may", () => {
+  test("only the app and the local server may call from a browser", () => {
+    const allowed = (origin: string | null) =>
+      corsHeaders(origin)["Access-Control-Allow-Origin"];
+    expect(allowed("https://caredose-mini.pages.dev")).toBe(
+      "https://caredose-mini.pages.dev",
+    );
+    expect(allowed("http://localhost:5173")).toBe("http://localhost:5173");
+    expect(allowed("https://demo.example.test")).toBeUndefined();
+    expect(allowed("https://x.caredose-mini.pages.dev")).toBeUndefined();
+    expect(allowed(null)).toBeUndefined();
+  });
+
   test("no good token: nothing happens", async () => {
     const g = gateway({ callerId: vi.fn(async () => null) });
     expect(await run(g)).toEqual({
