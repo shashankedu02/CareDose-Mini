@@ -12,6 +12,12 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-05 (`v_handover` with the Missed mark, awaiting CI)
+
+- Branch `feat/handover-missed-mark`, from `feat/t-029-correction-ui` (`895cdeb`).
+- Changed: migration `20261205090000_v_handover.sql`; test `m07_02_handover` (12); `m02_01` expects thirteen relations (+6); D-079. No app code: the screen already goes by the Missed mark.
+- Expected CI: `Files=20, Tests=900`. **The SQL has never run.**
+
 ## 2026-12-04 (T-029: supervisor correction screens, written against mocks)
 
 - Branch `feat/t-029-correction-ui`, stacked on `feat/t-027-corrections`. No migration.

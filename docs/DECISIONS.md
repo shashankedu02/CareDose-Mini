@@ -571,3 +571,9 @@ Entry format: ID, date, status, context, decision, consequences.
   - Corrected or removed doses show **every entry**, the first one first, each with who, when and why, on the record sheet and in the resident's history. The one that counts is marked; earlier ones say "replaced, kept".
   - "Recorded after it was Missed" now also goes by the dose's Missed mark (D-077), on Today, the sheet and Handover.
 - Consequences: no migration. Needs `20261204100000_dose_corrections.sql` applied before release: the history reads `v_dose_record_chain`.
+
+## D-079 `v_handover` goes by the dose's Missed mark (Accepted by owner for this task; provisional, pending real clinical review, 2026-12-05)
+- Context: DATABASE_SCHEMA section 6 worded `v_handover` by the column `recorded_after_missed`; DATA_FLOW section 5 says "events recorded after being missed". After a correction of a late entry the two differ (D-077).
+- Decision: `v_handover` is the `v_dose_board` rows with recording open and a dose time in the last 24 hours that are due, overdue or missed with no valid record, or recorded with `recorded_after_missed` **or a Missed mark** (`missed_marked_at`). A corrected late entry stays on the list.
+- The Handover screen keeps reading `v_dose_board` (D-072): it also shows the part "Recorded with a different quantity", which this view does not hold (FR-23). It applies the same Missed rule since D-078.
+- Consequences: migration `20261205090000_v_handover.sql`; test `m07_02_handover`. Amends the `v_handover` row of DATABASE_SCHEMA.
