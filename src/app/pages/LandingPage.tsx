@@ -1,5 +1,5 @@
 import { Check, CircleX, TriangleAlert, type LucideIcon } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
 import { en } from "../../shared/i18n/en";
 import { DemoBanner } from "../DemoBanner";
@@ -68,6 +68,62 @@ function Phone() {
   );
 }
 
+/**
+ * A whole number that counts up once its box is on screen. CSS draws it, and
+ * it shows the true value whenever nothing is moving. Read aloud as written.
+ */
+function Count({ to }: { to: string }) {
+  return (
+    <>
+      <span className="sr-only">{to}</span>
+      <span
+        aria-hidden="true"
+        className="lp-count"
+        style={{ "--lp-to": to } as CSSProperties}
+      />
+    </>
+  );
+}
+
+/**
+ * Lets each `.lp-reveal` box fade and rise as it comes into view. Nothing is
+ * hidden unless the browser can bring it back and motion is welcome.
+ */
+function useReveal() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (
+      !("IntersectionObserver" in window) ||
+      !window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches
+    ) {
+      return;
+    }
+    const items = [...(root.current?.querySelectorAll(".lp-reveal") ?? [])];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("lp-wait");
+          entry.target.classList.add("lp-in");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    for (const item of items) {
+      if (item.getBoundingClientRect().top > window.innerHeight) {
+        item.classList.add("lp-wait");
+      }
+      observer.observe(item);
+    }
+    return () => {
+      observer.disconnect();
+      for (const item of items) item.classList.remove("lp-wait", "lp-in");
+    };
+  }, []);
+  return root;
+}
+
 function Source({ children }: { children: string }) {
   return (
     <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
@@ -77,7 +133,13 @@ function Source({ children }: { children: string }) {
 }
 
 /** A large figure. Read aloud and copied as written. */
-function Figure({ value, children }: { value: string; children?: ReactNode }) {
+function Figure({
+  value,
+  children,
+}: {
+  value: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <p className="text-5xl font-bold tracking-tight text-accent tabular-nums">
       {value}
@@ -113,13 +175,14 @@ function Section({
 /** The public page at "/", for someone who is not signed in. */
 export function LandingPage() {
   const { problem, built, design, next, footer } = words;
+  const root = useReveal();
 
   useEffect(() => {
     document.title = `${en.appName} - ${words.eyebrow}`;
   }, []);
 
   return (
-    <div className="bg-ground">
+    <div ref={root} className="bg-ground">
       <header className="lp-hero relative overflow-hidden text-white">
         {/* Above the glow, which drifts behind everything. */}
         <div className="relative z-10">
@@ -140,7 +203,7 @@ export function LandingPage() {
         <div
           className={`${wrap} relative grid gap-12 pt-8 pb-16 md:grid-cols-[1.3fr_1fr] md:items-center md:pt-16 md:pb-24`}
         >
-          <div>
+          <div className="lp-rise">
             <p className="font-semibold text-mint">{words.eyebrow}</p>
             <h1 className="mt-3 text-4xl leading-tight font-bold tracking-tight text-balance md:text-5xl">
               {words.title}
@@ -169,12 +232,12 @@ export function LandingPage() {
         <Section id="problem" title={problem.title} lead={problem.lead}>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             <div className={`${panel} lp-reveal`}>
-              <Figure value={problem.ageing.a}>
+              <Figure value={<Count to={problem.ageing.a} />}>
                 <span className="ml-2 text-2xl">{problem.ageing.aUnit}</span>
               </Figure>
               <p className="mt-1">{problem.ageing.aText}</p>
               <div className="mt-5">
-                <Figure value={problem.ageing.b}>
+                <Figure value={<Count to={problem.ageing.b} />}>
                   <span className="ml-2 text-2xl">{problem.ageing.bUnit}</span>
                 </Figure>
               </div>
@@ -184,7 +247,7 @@ export function LandingPage() {
             <div className={`${panel} lp-reveal`}>
               <p className="text-5xl font-bold tracking-tight text-accent tabular-nums">
                 {problem.cost.prefix}
-                {problem.cost.figure}
+                <Count to={problem.cost.figure} />
                 <span className="ml-2 text-2xl">{problem.cost.unit}</span>
               </p>
               <p className="mt-1">{problem.cost.text}</p>
@@ -197,7 +260,7 @@ export function LandingPage() {
                 {problem.many.items.map((item) => (
                   <li key={item.label} className="flex items-baseline gap-3">
                     <span className="w-24 shrink-0 text-4xl font-bold text-accent tabular-nums">
-                      {`${item.figure}%`}
+                      <Count to={item.figure} />%
                     </span>
                     <span className="min-w-0 wrap-anywhere">{item.label}</span>
                   </li>

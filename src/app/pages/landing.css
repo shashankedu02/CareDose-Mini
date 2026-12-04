@@ -16,3 +16,73 @@
   );
   pointer-events: none;
 }
+
+@property --lp-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* At rest it is the true value, also where the animation cannot run. */
+.lp-count {
+  --lp-n: var(--lp-to);
+  counter-reset: lp var(--lp-n);
+}
+
+.lp-count::after {
+  content: counter(lp);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-float {
+    animation: lp-float 7s ease-in-out infinite;
+  }
+
+  .lp-glow {
+    animation: lp-drift 16s ease-in-out infinite alternate;
+  }
+
+  .lp-rise {
+    animation: lp-rise 0.7s ease-out both;
+  }
+
+  .lp-reveal {
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+  }
+
+  .lp-wait {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  .lp-in .lp-count {
+    animation: lp-count 1.4s ease-out;
+  }
+}
+
+@keyframes lp-float {
+  50% {
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes lp-drift {
+  to {
+    transform: translate(-30%, 25%) scale(1.25);
+  }
+}
+
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes lp-count {
+  from {
+    --lp-n: 0;
+  }
+}
