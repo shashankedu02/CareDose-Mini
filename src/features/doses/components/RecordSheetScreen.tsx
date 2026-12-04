@@ -6,10 +6,21 @@ import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
 import { button, textLink } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
-import { accessFor, statusOf, type BoardRow, type Role } from "../dose";
+import { chainOf, hasChain } from "../chain";
+import {
+  accessFor,
+  isVoided,
+  recordedAfterMissed,
+  statusOf,
+  type BoardRow,
+  type Role,
+} from "../dose";
 import { useDose } from "../hooks/useDose";
+import { useRecordChain } from "../hooks/useRecordChain";
 import { useRecordDose } from "../hooks/useRecordDose";
 import { problemOf } from "../problem";
+import { ChainList } from "./ChainList";
+import { CorrectionPanel } from "./CorrectionPanel";
 import { RecordForm, type Payload } from "./RecordForm";
 import { StatusBadge, StopNotice } from "./parts";
 
@@ -115,7 +126,42 @@ function SavedRecord({
       {row.quantity_differs && (
         <p className="font-semibold">{en.doses.differentQuantity}</p>
       )}
-      {row.recorded_after_missed && <p>{en.doses.afterMissed}</p>}
+      {recordedAfterMissed(row) && <p>{en.doses.afterMissed}</p>}
+    </section>
+  );
+}
+
+/** The earlier entries of a dose that was corrected or had a record removed. */
+function Chain({ row }: { row: BoardRow }) {
+  const chain = useRecordChain([row.dose_event_id]);
+  const unit =
+    (en.prescriptions.units as Record<string, string>)[row.dose_unit] ??
+    row.dose_unit;
+
+  return (
+    <section aria-labelledby="chain-heading" className="mt-4">
+      <h2 id="chain-heading" className="mb-2 text-xl font-semibold">
+        {en.doses.chain.title}
+      </h2>
+      {chain.data ? (
+        <ChainList
+          entries={chainOf(chain.data, row.dose_event_id)}
+          unit={unit}
+        />
+      ) : chain.isError ? (
+        <div role="alert" className="flex flex-col items-start gap-2">
+          <p>{en.doses.chain.loadFailed}</p>
+          <button
+            type="button"
+            className={button}
+            onClick={() => void chain.refetch()}
+          >
+            {en.doses.retry}
+          </button>
+        </div>
+      ) : (
+        <p role="status">{en.loading}</p>
+      )}
     </section>
   );
 }
@@ -253,6 +299,11 @@ function Sheet({ doseEventId }: { doseEventId: string }) {
         {access.kind === "closed" && access.why === "cancelled" && (
           <p className="mt-4 font-bold">{words.cancelled}</p>
         )}
+        {hasChain(row) && <Chain row={row} />}
+        {role === "supervisor" &&
+          (row.effective_state === "recorded" || isVoided(row)) && (
+            <CorrectionPanel row={row} online={online} serverNow={serverNow} />
+          )}
         {access.kind === "open" && (
           <>
             <p className="mt-4 font-semibold">{words.sentence}</p>

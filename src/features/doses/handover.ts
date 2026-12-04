@@ -1,4 +1,4 @@
-import { RANK_OF_STATE, type BoardRow } from "./dose";
+import { RANK_OF_STATE, recordedAfterMissed, type BoardRow } from "./dose";
 
 // The Handover list (SC-07, FR-23) is built from rows of `v_dose_board`. The
 // database view `v_handover` of DATABASE_SCHEMA section 6 is not built yet, so
@@ -33,7 +33,7 @@ export function handoverKind(
     return "needs";
   }
   if (state === "recorded") {
-    if (row.recorded_after_missed) return "afterMissed";
+    if (recordedAfterMissed(row)) return "afterMissed";
     if (row.quantity_differs) return "differs";
   }
   return null;

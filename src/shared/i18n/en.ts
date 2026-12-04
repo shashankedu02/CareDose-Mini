@@ -251,6 +251,56 @@ export const en = {
       tooMany:
         "There are too many doses in these dates, so some would be missing. Choose fewer dates.",
       corrected: "This record was corrected.",
+      open: "Open this dose",
+    },
+    chain: {
+      title: "All entries for this dose",
+      original: "First entry",
+      correction: "Correction",
+      removal: "Record removed",
+      standsNow: "counts now",
+      replaced: "replaced, kept",
+      happened: "Happened",
+      enteredBy: "Entered by",
+      unknown: "unknown",
+      loadFailed: "The earlier entries could not be loaded.",
+    },
+    correction: {
+      title: "Supervisor changes",
+      help: "Nothing is deleted. Every entry stays and can be seen.",
+      correct: "Correct this record",
+      remove: "Remove this record",
+      enterAgain: "Enter this dose again",
+      what: "What happened?",
+      planned: "Planned: <quantity>",
+      whyCorrect: "Say what was wrong.",
+      whyRemove: "Say why it is being removed.",
+      whyAgain: "Say why it is being entered again.",
+      removeEffect:
+        "The dose will show as not recorded. Only a supervisor can enter it again. The removed entry stays in the list.",
+      saveCorrection: "Save correction",
+      saveAgain: "Save entry",
+      yesRemove: "Yes, remove",
+      cancel: "Cancel",
+      savedCorrection: "Saved. The correction now counts.",
+      savedAgain: "Saved. This dose is recorded again.",
+      savedRemoval: "Removed. This dose is now not recorded.",
+      changedWhileOpen:
+        "This record changed while the form was open. Press Cancel and read it again.",
+      invalid: {
+        outcome: "Choose Given, Skipped or Refused.",
+      },
+      problem: {
+        stale:
+          "Someone else changed this record, so nothing was saved. Press Cancel, read it again, then decide.",
+        notRecorded: "There is no record to remove. Nothing was saved.",
+        forbidden: "Only a supervisor can do this. Nothing was saved.",
+        reason: "A reason is needed. Nothing was saved.",
+        invalid:
+          "Some details were not accepted. Nothing was saved. Check the time and the quantity.",
+        unsure:
+          "It is not known whether this was saved. Check the entries for this dose before you try again.",
+      },
     },
     handover: {
       window: "Doses from the last 24 hours.",

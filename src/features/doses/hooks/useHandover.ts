@@ -33,6 +33,7 @@ export async function readHandover(
     .or(
       "effective_state.in.(due,overdue,missed)," +
         "and(effective_state.eq.recorded,recorded_after_missed.is.true)," +
+        "and(effective_state.eq.recorded,missed_marked_at.not.is.null)," +
         "and(effective_state.eq.recorded,quantity_differs.is.true)",
     )
     .order("scheduled_at")

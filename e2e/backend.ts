@@ -1,6 +1,11 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import type { BoardRow } from "../src/features/doses/dose";
-import { recordFakeDose, type RecordStore } from "../src/test/fake-doses";
+import type { ChainRow } from "../src/features/doses/chain";
+import {
+  changeFakeRecord,
+  recordFakeDose,
+  type RecordStore,
+} from "../src/test/fake-doses";
 import {
   confirmFakePrescription,
   createFakePrescription,
@@ -40,6 +45,8 @@ export interface Backend {
   prescriptions: PrescriptionRow[];
   /** The rows of `v_dose_board`. */
   doses: BoardRow[];
+  /** The rows of `v_dose_record_chain`. */
+  chain: ChainRow[];
   /** Ids already made, by idempotency key. */
   keys: KeyStore;
   recordKeys: RecordStore;
@@ -141,6 +148,21 @@ async function answer(route: Route, backend: Backend) {
         json: rows,
       });
     }
+    case "/rest/v1/v_dose_record_chain":
+      return reply(200, backend.chain);
+    case "/rest/v1/rpc/correct_dose_record":
+    case "/rest/v1/rpc/void_dose_record": {
+      const result = changeFakeRecord(
+        backend.doses,
+        backend.chain,
+        backend.recordKeys,
+        request.postDataJSON() as Record<string, unknown>,
+        "DEMO Supervisor",
+      );
+      return "code" in result
+        ? reply(400, { code: "P0001", message: result.code })
+        : reply(200, result);
+    }
     case "/rest/v1/rpc/record_dose": {
       const result = recordFakeDose(
         backend.doses,
@@ -211,6 +233,7 @@ export async function mockBackend(
     residents: demoResidents(),
     prescriptions: [],
     doses: [],
+    chain: [],
     keys: new Map(),
     recordKeys: new Map(),
     ...options,

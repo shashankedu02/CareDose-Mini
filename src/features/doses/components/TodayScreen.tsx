@@ -8,6 +8,7 @@ import { AwaitingToday } from "../../prescriptions";
 import {
   groupToday,
   isVoided,
+  recordedAfterMissed,
   statusOf,
   type BoardRow,
   type Round,
@@ -49,7 +50,7 @@ function DoseRow({ row, today }: { row: BoardRow; today: string }) {
             {`${en.doses.differentQuantity}: ${row.quantity_given ?? ""}`}
           </span>
         )}
-        {done && row.recorded_after_missed && (
+        {recordedAfterMissed(row) && (
           <span className="text-sm">{en.doses.afterMissed}</span>
         )}
         {isVoided(row) && (

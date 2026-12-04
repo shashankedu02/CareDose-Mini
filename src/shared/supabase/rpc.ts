@@ -176,3 +176,62 @@ export async function recordDose(
   if (typeof id !== "string") throw new Error("Unreadable result");
   return id;
 }
+
+export interface CorrectionFields {
+  doseEventId: string;
+  /** The record that was on screen; another one gives `STALE_RECORD`. */
+  expectedHeadId: string;
+  outcome: "given" | "skipped" | "refused";
+  /** As typed, for Given; `null` for Skipped and Refused. */
+  quantity: string | null;
+  reason: string;
+  /** When it happened, as an ISO time. */
+  reportedAt: string;
+  idempotencyKey: string;
+}
+
+function recordId(data: unknown): string {
+  const id = (data as { record_id?: unknown } | null)?.record_id;
+  if (typeof id !== "string") throw new Error("Unreadable result");
+  return id;
+}
+
+/** Adds a correction, or enters a dose again after a removal (D-077). */
+export async function correctDoseRecord(
+  client: SupabaseClient,
+  fields: CorrectionFields,
+): Promise<string> {
+  const { data, error } = await client.rpc("correct_dose_record", {
+    p_dose_event_id: fields.doseEventId,
+    p_expected_head_id: fields.expectedHeadId,
+    p_outcome: fields.outcome,
+    p_quantity_given: fields.quantity,
+    p_reason: databaseTrim(fields.reason),
+    p_reported_at: fields.reportedAt,
+    p_idempotency_key: fields.idempotencyKey,
+  });
+  if (error) throw error;
+  return recordId(data);
+}
+
+export interface RemovalFields {
+  doseEventId: string;
+  expectedHeadId: string;
+  reason: string;
+  idempotencyKey: string;
+}
+
+/** Removes the standing record; every entry is kept (D-077). */
+export async function voidDoseRecord(
+  client: SupabaseClient,
+  fields: RemovalFields,
+): Promise<string> {
+  const { data, error } = await client.rpc("void_dose_record", {
+    p_dose_event_id: fields.doseEventId,
+    p_expected_head_id: fields.expectedHeadId,
+    p_reason: databaseTrim(fields.reason),
+    p_idempotency_key: fields.idempotencyKey,
+  });
+  if (error) throw error;
+  return recordId(data);
+}

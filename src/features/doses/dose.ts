@@ -73,6 +73,14 @@ export function statusOf(row: BoardRow): Status {
   return row.effective_state;
 }
 
+/**
+ * Whether a recorded dose was recorded after being Missed. A correction of a
+ * late entry is not itself late, so the dose's Missed mark counts too (D-077).
+ */
+export const recordedAfterMissed = (row: BoardRow) =>
+  row.effective_state === "recorded" &&
+  (row.recorded_after_missed === true || row.missed_marked_at !== null);
+
 /** Whether a record was removed and the dose is waiting for a supervisor. */
 export const isVoided = (row: BoardRow) =>
   row.effective_state !== "recorded" &&

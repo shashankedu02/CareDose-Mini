@@ -1,7 +1,11 @@
 import { vi } from "vitest";
 import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
-import { recordFakeDose, type RecordStore } from "./fake-doses";
+import {
+  changeFakeRecord,
+  recordFakeDose,
+  type RecordStore,
+} from "./fake-doses";
 import {
   confirmFakePrescription,
   createFakePrescription,
@@ -13,6 +17,7 @@ import {
   type PrescriptionRow,
   type SlotRow,
 } from "./fake-prescriptions";
+import type { ChainRow } from "../features/doses/chain";
 import type { BoardRow } from "../features/doses/dose";
 import {
   demoResidents,
@@ -52,6 +57,10 @@ export interface FakeBackendOptions {
   roundSlots?: SlotRow[];
   /** The rows of `v_dose_board`. */
   doses?: BoardRow[];
+  /** The rows of `v_dose_record_chain`. */
+  chain?: ChainRow[];
+  /** Reading the chain is refused with a server error. */
+  chainDown?: boolean;
   /** Reading the board is refused with a server error. */
   dosesDown?: boolean;
   /** The server says it holds more rows than it sent (a cut-short list). */
@@ -131,12 +140,14 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
     prescriptions: PrescriptionRow[];
     roundSlots: SlotRow[];
     doses: BoardRow[];
+    chain: ChainRow[];
   } = {
     role: "caregiver",
     residents: demoResidents(),
     prescriptions: [],
     roundSlots: demoSlots(),
     doses: [],
+    chain: [],
     ...options,
   };
   const keys: KeyStore = new Map();
@@ -219,6 +230,34 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
             "content-range": `0-${Math.max(rows.length - 1, 0)}/${server.dosesTotal ?? rows.length}`,
           },
         });
+      }
+      case "/rest/v1/v_dose_record_chain":
+        return server.chainDown
+          ? reply(500, { message: "internal database text" })
+          : reply(200, server.chain);
+      case "/rest/v1/rpc/correct_dose_record":
+      case "/rest/v1/rpc/void_dose_record": {
+        await server.holdWrite;
+        if (server.writeUnreachable) throw new TypeError("offline");
+        const result = server.recordError
+          ? { code: server.recordError }
+          : changeFakeRecord(
+              server.doses,
+              server.chain,
+              recordKeys,
+              JSON.parse(sent) as Record<string, unknown>,
+              "DEMO Supervisor",
+            );
+        if ("code" in result) {
+          return reply(400, {
+            code: "P0001",
+            message: result.code,
+            details: "internal detail text",
+            hint: "{}",
+          });
+        }
+        if (server.replyLost) throw new TypeError("connection lost");
+        return reply(200, result);
       }
       case "/rest/v1/rpc/record_dose": {
         await server.holdWrite;
