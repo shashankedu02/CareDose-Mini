@@ -41,7 +41,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 | T-034 | M10 | Hosted production setup and deploy per DEPLOYMENT; smoke test | T-033 | todo | |
 | T-035 | M10 | Rehearse demo script twice; recording and screenshots as backup (TC-X-02, TC-X-03, TC-X-04) | T-034 | todo | |
 | T-037 | M02 | Audit sweep: call every write function once and check one audit row each, ids only (TC-A-11) | T-023, T-027, T-030, T-031 | todo | |
-| T-038 | M04 | Replacement screen in SC-06: first dose date typed by the supervisor, with the old prescription's recorded and open doses for that date and its start and end dates (D-051). Scheduled before 10 Dec | T-015, T-019 | todo | |
+| T-038 | M04 | Replacement screen in SC-06: first dose date typed by the supervisor, with the old prescription's recorded and open doses for that date and its start and end dates (D-051). Scheduled before 10 Dec | T-015, T-019 | in_progress | |
 | T-039 | M05 | Confirmation after reactivation (D-065, D-067): waiting prescriptions, `confirm_prescription`, their status and Confirm button on the resident page. Added after it was built. The handover list part is T-028 | T-015, T-022 | done | 2026-12-02 |
 
 ## Notes
@@ -50,7 +50,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 - **T-028 shows prescriptions awaiting confirmation on the handover list** (D-067), and lists doses recorded with a different quantity (D-072, an addition to FR-23).
 - Before T-031: D-066. `m05_cancel_events` cancels a dose dated tomorrow that is already open when its round time changes.
 - **T-028 partly merged:** the Handover screen (D-072, pull request #10, `c7e008b`) and the history part of SC-05 (D-073, pull request #11, `ba4e5a0`), both read-only from `v_dose_board`, tested against mocks only. **Still to do:** the views `v_handover`, `v_dose_history` and `v_dose_record_chain` (a migration), which need T-027. It stays `in_progress`. The branch named `feat/t-029-history` held the history; the tracker's T-029 is the correction and void screens.
-- **T-038:** the owner answered its open questions on 2026-12-04 (D-075, provisional).
+- **T-038 written** on branch `feat/t-038-replace-screen` (D-075, D-076), tested against a mocked backend only; never run against a real project or a phone. The start date is filled in with today and can be changed (D-075).
 - **T-018 partly merged:** the race harness with TC-D-06 (pull request #12, `fbc9838`), and TC-E-06 (stop, deactivation, record) and TC-E-09 (pull request #13, `3932aa6`), in `supabase/tests/race/` (D-074). The result of the CI job `race` has not been seen here; it is `continue-on-error`, so a merge does not show that it passed. T-018 stays `in_progress` until the owner sees that job green. Then remove `continue-on-error`.
 - **T-021 and T-022 done:** merged (pull request #5, `47e6eec`), and CI is green on `main`, as reported by the owner. Provisional, pending real clinical review. **Done does not cover the two-session tests:** the simultaneous parts of TC-E-06 (T-022) and TC-E-09 (T-021) were written overnight as bash and `psql` scripts (D-074) and have never run. TC-P-09's "round time still in use" part needs T-031.
 - **T-017 done:** merged (pull request #4, `69ebf6c`), and CI is green on `main`, as reported by the owner. The missing `NOT_AUTHENTICATED` test of `record_dose` was added with T-021. Done does not cover two sessions at once (TC-D-06 is T-018). Choices: D-057, D-058.
