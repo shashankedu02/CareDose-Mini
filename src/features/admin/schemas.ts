@@ -57,3 +57,19 @@ export const settingsSchema = z
   );
 
 export type SettingsValues = z.infer<typeof settingsSchema>;
+
+export const staffSchema = z.object({
+  fullName: z.string().refine((value) => {
+    const length = characters(databaseTrim(value));
+    return length >= 2 && length <= 100;
+  }, en.admin.invalid.fullName),
+  email: z.string().trim().pipe(z.email(en.admin.invalid.email)),
+  role: z
+    .string()
+    .refine(
+      (value) => ["caregiver", "supervisor", "admin"].includes(value),
+      en.admin.invalid.role,
+    ),
+});
+
+export type StaffValues = z.infer<typeof staffSchema>;

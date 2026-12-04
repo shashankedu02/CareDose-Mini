@@ -51,7 +51,8 @@ select set_eq(
             ('m05_recompute_event'), ('confirm_prescription'),
             ('correct_dose_record'), ('void_dose_record'),
             ('create_round_slot'), ('update_round_slot'), ('update_settings'),
-            ('m05_update_thresholds') $$,
+            ('m05_update_thresholds'), ('create_staff_profile'),
+            ('set_staff_active'), ('complete_password_change') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -66,14 +67,15 @@ select set_eq(
             ('dose_effective_state'), ('record_dose'),
             ('confirm_prescription'), ('correct_dose_record'),
             ('void_dose_record'), ('create_round_slot'),
-            ('update_round_slot'), ('update_settings') $$,
+            ('update_round_slot'), ('update_settings'), ('set_staff_active'),
+            ('complete_password_change') $$,
   'authenticated can execute only the helpers, dose_effective_state, the client functions and get_server_time');
--- D-037: the functions Edge Functions may call arrive with later migrations,
--- which then list them here.
-select is_empty(
+-- D-037: only the functions Edge Functions call. Later migrations add theirs.
+select set_eq(
   $$ select name from pgtap_functions
      where has_function_privilege('service_role', oid, 'EXECUTE') $$,
-  'service_role can execute none of them');
+  $$ values ('create_staff_profile') $$,
+  'service_role can execute only create_staff_profile');
 select set_eq(
   'select name from pgtap_functions where prosecdef',
   $$ values ('current_staff_id'), ('current_staff_role'), ('is_active_staff'),
@@ -85,7 +87,8 @@ select set_eq(
             ('m05_recompute_event'), ('confirm_prescription'),
             ('correct_dose_record'), ('void_dose_record'),
             ('create_round_slot'), ('update_round_slot'), ('update_settings'),
-            ('m05_update_thresholds') $$,
+            ('m05_update_thresholds'), ('create_staff_profile'),
+            ('set_staff_active'), ('complete_password_change') $$,
   'every function but the trigger function and dose_effective_state is security definer');
 select is_empty(
   $$ select name from pgtap_functions

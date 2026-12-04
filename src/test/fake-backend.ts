@@ -3,6 +3,8 @@ import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
 import type { SettingsRow } from "../features/admin/hooks/useSettings";
 import { demoSettings, writeFakeAdmin } from "./fake-admin";
+import type { StaffRow } from "../features/admin/hooks/useStaff";
+import { addFakeStaff, demoStaff, setFakeStaffActive } from "./fake-staff";
 import {
   changeFakeRecord,
   recordFakeDose,
@@ -58,6 +60,14 @@ export interface FakeBackendOptions {
   prescriptions?: PrescriptionRow[];
   roundSlots?: SlotRow[];
   settings?: SettingsRow;
+  /** Every staff member, as an admin reads them. */
+  staff?: StaffRow[];
+  /** The signed-in person is still on a temporary password. */
+  mustChangePassword?: boolean;
+  /** `admin-create-staff` refuses with this code. */
+  createStaffError?: string;
+  /** Auth refuses the new password with this code. */
+  passwordError?: string;
   /** The rows of `v_dose_board`. */
   doses?: BoardRow[];
   /** The rows of `v_dose_record_chain`. */
@@ -143,6 +153,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
     prescriptions: PrescriptionRow[];
     roundSlots: SlotRow[];
     settings: SettingsRow;
+    staff: StaffRow[];
     doses: BoardRow[];
     chain: ChainRow[];
   } = {
@@ -151,6 +162,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
     prescriptions: [],
     roundSlots: demoSlots(),
     settings: demoSettings(),
+    staff: demoStaff(FAKE_USER_ID),
     doses: [],
     chain: [],
     ...options,
@@ -184,6 +196,8 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
         if (server.signOutUnreachable) throw new TypeError("offline");
         return reply(204, null);
       case "/rest/v1/staff_profiles": {
+        // Without an id it is the admin's list, not the own profile.
+        if (!url.searchParams.has("id")) return reply(200, server.staff);
         if (server.profile === "no-answer") throw new TypeError("offline");
         if (server.profile === "cut-off") return cutOff();
         if (server.profile === "server-error") {
@@ -193,7 +207,13 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
           return reply(server.profileStatus, { message: "refused" });
         }
         const rows = server.role
-          ? [{ role: server.role, active: server.profileActive ?? true }]
+          ? [
+              {
+                role: server.role,
+                active: server.profileActive ?? true,
+                must_change_password: server.mustChangePassword ?? false,
+              },
+            ]
           : [];
         await server.holdProfile;
         return reply(200, rows);
@@ -209,6 +229,45 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
           : reply(200, selectResidents(server.residents, url.searchParams));
       case "/rest/v1/round_slots":
         return reply(200, server.roundSlots);
+      case "/functions/v1/admin-create-staff": {
+        if (server.writeUnreachable) throw new TypeError("offline");
+        return server.createStaffError
+          ? reply(409, { ok: false, code: server.createStaffError })
+          : reply(
+              200,
+              addFakeStaff(
+                server.staff,
+                JSON.parse(sent) as Record<string, unknown>,
+              ),
+            );
+      }
+      case "/rest/v1/rpc/set_staff_active": {
+        if (server.writeError) {
+          return reply(400, { code: "P0001", message: server.writeError });
+        }
+        setFakeStaffActive(
+          server.staff,
+          JSON.parse(sent) as Record<string, unknown>,
+        );
+        return reply(200, { ok: true });
+      }
+      case "/auth/v1/user": {
+        if (request.method !== "PUT") return reply(200, session().user);
+        return server.passwordError
+          ? reply(422, {
+              code: server.passwordError,
+              error_code: server.passwordError,
+              msg: "internal auth text",
+            })
+          : reply(200, session().user);
+      }
+      case "/rest/v1/rpc/complete_password_change": {
+        if (server.writeError) {
+          return reply(400, { code: "P0001", message: server.writeError });
+        }
+        server.mustChangePassword = false;
+        return reply(200, { ok: true });
+      }
       case "/rest/v1/app_settings":
         return reply(200, [server.settings]);
       case "/rest/v1/rpc/create_round_slot":

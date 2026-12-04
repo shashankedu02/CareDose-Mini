@@ -4,6 +4,7 @@ import { en } from "../shared/i18n/en";
 import {
   AccountInactivePage,
   AccountUnavailablePage,
+  PasswordChangePage,
 } from "./pages/AccountPages";
 
 /**
@@ -16,5 +17,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (auth.status === "loading") return <p role="status">{en.loading}</p>;
   if (auth.status === "inactive") return <AccountInactivePage />;
   if (auth.status === "unavailable") return <AccountUnavailablePage />;
+  if (auth.status === "signed-in" && auth.mustChangePassword) {
+    return <PasswordChangePage />;
+  }
   return children;
 }

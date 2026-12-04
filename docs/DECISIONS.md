@@ -591,3 +591,16 @@ Entry format: ID, date, status, context, decision, consequences.
   - The screen asks before a new time or switching off, and before new early, overdue, missed or late-entry values, saying which doses they reach.
 - Consequences: migration `20261205100000_settings_and_round_times.sql` (adds two columns; replaces `m05_cancel_events` and `m05_generate_events`, copied by script with only the named conditions added).
 - **Open for the medical reviewer:** (1) is one day the right upper limit? (2) a dose already open keeps its old time even when the round is switched off: right?
+
+## D-081 Staff accounts: how they are built (Owner chose roles at creation only; accepted by default otherwise; provisional, pending real clinical review, 2026-12-05)
+- Context: T-030. The tracker lists T-023 as a dependency; only the "no notifications after deactivation" part of TC-A-08 needs it, and stays open.
+- Decision:
+  - **A role is set when the account is created and cannot be changed** (as documented). Nobody is ever deleted: there is no function or button for it.
+  - `create_staff_profile` is executable by `service_role` only and checks again that `p_actor` is an active admin. `p_role` is text. A user id with no sign-in account, or with a profile already, is `VALIDATION_FAILED`. Audit `staff.created` with the role only.
+  - `set_staff_active`: admin only; deactivating yourself is `VALIDATION_FAILED`. One staff change runs at a time and the caller's role is read after the wait, so two admins cannot deactivate each other and leave none.
+  - `complete_password_change`: any active staff, for their own row.
+  - `admin-create-staff` answers `{ ok: true, user_id, temporary_password }`, or `{ ok: false, code }` with `NOT_AUTHENTICATED` (401), `FORBIDDEN` (403), `VALIDATION_FAILED` (400), `EMAIL_EXISTS` (409) or `STAFF_CREATE_FAILED` (500). The temporary password is 16 random characters. Its steps are in `handler.ts`, tested without the runtime; `index.ts` connects them to Auth and the database. It allows any web origin: it acts only on the caller's own token.
+  - The screen shows the temporary password once and does not keep it. The role list has no preselection.
+  - An account still marked `must_change_password` sees only the "Choose your own password" screen (at least 8 characters) until it is done. A screen control only (D-023). Offline, nobody is held back.
+- Consequences: migration `20261205110000_staff_functions.sql`; Edge Function `supabase/functions/admin-create-staff` (**not deployed, never run**).
+- Open for the owner: seeded demo accounts and the first hand-made admin carry `must_change_password` true, so they meet the password screen at their first sign-in.

@@ -298,3 +298,59 @@ export async function updateSettings(
   });
   if (error) throw error;
 }
+
+export interface NewStaff {
+  fullName: string;
+  email: string;
+  role: string;
+}
+
+/**
+ * Adds a staff member through the one Edge Function (API_DOCUMENTATION 5.1).
+ * Its error code is put in `message`, as a database function would.
+ */
+export async function createStaff(
+  client: SupabaseClient,
+  fields: NewStaff,
+): Promise<{ temporaryPassword: string }> {
+  const { data, error } = await client.functions.invoke("admin-create-staff", {
+    body: {
+      email: fields.email,
+      full_name: fields.fullName,
+      role: fields.role,
+    },
+  });
+  if (error) {
+    const response = (error as { context?: unknown }).context;
+    if (response instanceof Response) {
+      const reply = (await response.json().catch(() => null)) as {
+        code?: unknown;
+      } | null;
+      if (typeof reply?.code === "string") throw { message: reply.code };
+    }
+    throw error;
+  }
+  const password = (data as { temporary_password?: unknown } | null)
+    ?.temporary_password;
+  if (typeof password !== "string") throw new Error("Unreadable result");
+  return { temporaryPassword: password };
+}
+
+export async function setStaffActive(
+  client: SupabaseClient,
+  id: string,
+  active: boolean,
+): Promise<void> {
+  const { error } = await client.rpc("set_staff_active", {
+    p_staff_id: id,
+    p_active: active,
+  });
+  if (error) throw error;
+}
+
+export async function completePasswordChange(
+  client: SupabaseClient,
+): Promise<void> {
+  const { error } = await client.rpc("complete_password_change");
+  if (error) throw error;
+}

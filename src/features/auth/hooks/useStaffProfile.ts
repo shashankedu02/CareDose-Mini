@@ -9,7 +9,8 @@ import {
 } from "../known-role";
 
 export type StaffAccess =
-  { status: "active"; role: Role } | { status: "inactive" };
+  | { status: "active"; role: Role; mustChangePassword: boolean }
+  | { status: "inactive" };
 
 async function readStaffAccess(
   client: SupabaseClient,
@@ -18,17 +19,24 @@ async function readStaffAccess(
   const askedAt = removalCount();
   const { data, error, status } = await client
     .from("staff_profiles")
-    .select("role, active")
+    .select("role, active, must_change_password")
     .eq("id", userId)
     // The library would wait several seconds between retries while offline.
     .retry(false)
-    .maybeSingle<{ role: unknown; active: unknown }>();
+    .maybeSingle<{
+      role: unknown;
+      active: unknown;
+      must_change_password?: unknown;
+    }>();
 
   if (error) {
     // Status 0: no answer at all. Any answer from the server, even an error,
     // is not "offline", and the remembered role is not used.
     const known = status === 0 ? readKnownRole(userId) : null;
-    if (known) return { status: "active", role: known };
+    // Offline nothing can be changed anyway, so nobody is held back.
+    if (known) {
+      return { status: "active", role: known, mustChangePassword: false };
+    }
     throw error;
   }
 
@@ -41,7 +49,11 @@ async function readStaffAccess(
   if (!isRole(data.role)) throw new Error("Unknown role");
 
   rememberRole(userId, data.role, askedAt);
-  return { status: "active", role: data.role };
+  return {
+    status: "active",
+    role: data.role,
+    mustChangePassword: data.must_change_password === true,
+  };
 }
 
 /**

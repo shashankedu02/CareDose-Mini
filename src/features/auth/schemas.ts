@@ -13,3 +13,17 @@ export const signInSchema = z.object({
 });
 
 export type SignInValues = z.infer<typeof signInSchema>;
+
+// A new password. Supabase Auth has its own rules and has the last word.
+export const passwordSchema = z
+  .object({
+    password: z.string().min(8, en.passwordChange.short),
+    again: z.string(),
+  })
+  .refine((values) => values.password === values.again, {
+    path: ["again"],
+    message: en.passwordChange.different,
+    when: () => true,
+  });
+
+export type PasswordValues = z.infer<typeof passwordSchema>;

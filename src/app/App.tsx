@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router";
-import { SettingsScreen } from "../features/admin";
+import { SettingsScreen, StaffScreen } from "../features/admin";
 import type { Role } from "../features/auth";
 import {
   HandoverScreen,
@@ -32,6 +32,7 @@ const built: Record<string, ReactNode> = {
   "/handover": <HandoverScreen />,
   "/residents": <ResidentListScreen />,
   "/admin/settings": <SettingsScreen />,
+  "/admin/staff": <StaffScreen />,
 };
 
 // Only supervisors may add or change residents; the database enforces it too.

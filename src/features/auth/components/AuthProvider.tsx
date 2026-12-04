@@ -46,7 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (userId === undefined) auth = { status: "loading" };
   else if (userId === null) auth = { status: "signed-out" };
   else if (profile.data?.status === "active") {
-    auth = { status: "signed-in", role: profile.data.role, userId };
+    const { role, mustChangePassword } = profile.data;
+    auth = { status: "signed-in", role, userId, mustChangePassword };
   } else if (profile.data) auth = { status: "inactive" };
   else if (profile.isError) auth = { status: "unavailable" };
   else auth = { status: "loading" };

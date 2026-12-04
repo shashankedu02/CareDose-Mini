@@ -1,6 +1,11 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import type { BoardRow } from "../src/features/doses/dose";
 import { demoSettings, writeFakeAdmin } from "../src/test/fake-admin";
+import {
+  addFakeStaff,
+  demoStaff,
+  setFakeStaffActive,
+} from "../src/test/fake-staff";
 import type { ChainRow } from "../src/features/doses/chain";
 import {
   changeFakeRecord,
@@ -50,6 +55,7 @@ export interface Backend {
   chain: ChainRow[];
   slots: ReturnType<typeof demoSlots>;
   settings: ReturnType<typeof demoSettings>;
+  staff: ReturnType<typeof demoStaff>;
   /** Ids already made, by idempotency key. */
   keys: KeyStore;
   recordKeys: RecordStore;
@@ -110,10 +116,28 @@ async function answer(route: Route, backend: Backend) {
     case "/auth/v1/logout":
       return route.fulfill({ status: 204, headers });
     case "/rest/v1/staff_profiles":
+      // Without an id it is the admin's list, not the own profile.
+      if (!new URL(request.url()).searchParams.has("id")) {
+        return reply(200, backend.staff);
+      }
       return reply(
         200,
         backend.role ? [{ role: backend.role, active: true }] : [],
       );
+    case "/functions/v1/admin-create-staff":
+      return reply(
+        200,
+        addFakeStaff(
+          backend.staff,
+          request.postDataJSON() as Record<string, unknown>,
+        ),
+      );
+    case "/rest/v1/rpc/set_staff_active":
+      setFakeStaffActive(
+        backend.staff,
+        request.postDataJSON() as Record<string, unknown>,
+      );
+      return reply(200, { ok: true });
     case "/rest/v1/rpc/get_server_time":
       return reply(200, {
         now: new Date(Date.now() + backend.clockOffsetMs).toISOString(),
@@ -251,6 +275,7 @@ export async function mockBackend(
     chain: [],
     slots: demoSlots(),
     settings: demoSettings(),
+    staff: demoStaff(USER_ID),
     keys: new Map(),
     recordKeys: new Map(),
     ...options,
