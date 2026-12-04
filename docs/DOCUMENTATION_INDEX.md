@@ -33,7 +33,6 @@ Every file, what it is for, and when to read it. Each fact lives in one owning d
 | [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | Functions, Edge Functions, error codes, validation | Any write or screen-to-data work |
 | [DATA_FLOW.md](DATA_FLOW.md) | Sequences for prescribing, recording, states, notifications | Understanding behaviour end to end |
 | [MODULE_BREAKDOWN.md](MODULE_BREAKDOWN.md) | Modules, dependencies, acceptance criteria | Picking and finishing a module |
-| [DESIGN_D065_CONFIRMATION.md](DESIGN_D065_CONFIRMATION.md) | Design of the confirmation after reactivation | Working on reactivation, generation or waiting prescriptions |
 
 ## Build and run
 
@@ -50,7 +49,6 @@ Every file, what it is for, and when to read it. Each fact lives in one owning d
 | [SECURITY.md](SECURITY.md) | Threats, controls, secrets, privacy | Any security-relevant change |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Hosted setup, release, pre-demo checklist, rollback | Deploying |
 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | The 5-minute demo flow and the backup plan | Rehearsing or giving the demo |
-| [SESSION_REPORT.md](SESSION_REPORT.md) | The latest working session: branches, checks, owner's steps | After a session |
 | [FRONTEND_AUDIT.md](FRONTEND_AUDIT.md) | What made the screens feel unfinished, ranked | Front-end work |
 | [SLIDES_OUTLINE.md](SLIDES_OUTLINE.md) | Outline of the 5-minute pitch | Making or giving the slides |
 | [JUDGE_QA.md](JUDGE_QA.md) | Likely judge questions with short answers | Preparing for questions |
@@ -65,6 +63,14 @@ Every file, what it is for, and when to read it. Each fact lives in one owning d
 | [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) | What changed, checks, open points |
 | [DECISIONS.md](DECISIONS.md) | Why choices were made |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current phase, deadlines, open questions |
+
+## Archive (historical working notes)
+
+| File | What it was |
+|---|---|
+| [DESIGN_D065_CONFIRMATION.md](archive/DESIGN_D065_CONFIRMATION.md) | Design of the confirmation after reactivation |
+| [MORNING_REPORT.md](archive/MORNING_REPORT.md) | Report of one working run |
+| [SESSION_REPORT.md](archive/SESSION_REPORT.md) | Report of the demo preparation session |
 
 ## Ownership rule
 

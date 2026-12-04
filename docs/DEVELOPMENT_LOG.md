@@ -106,7 +106,7 @@ Entry format:
 ## 2026-12-03 (overnight wrap-up)
 
 - Branch `docs/overnight-wrap-up`, last in the stack. Documents only.
-- Changed: the tracker (T-019 and T-020 were merged, not "not pushed"; T-028 `in_progress` with what is written and what is not; the two-session tests are written, never run; T-038 left for the owner), `PROJECT_STATUS` (next task), and `docs/MORNING_REPORT.md` finalised.
+- Changed: the tracker (T-019 and T-020 were merged, not "not pushed"; T-028 `in_progress` with what is written and what is not; the two-session tests are written, never run; T-038 left for the owner), `PROJECT_STATUS` (next task), and `docs/archive/MORNING_REPORT.md` finalised.
 - Difference from the prompt: it asked for the status "written, awaiting CI". The tracker's legend allows `todo`, `in_progress`, `blocked` and `done` only, so those tasks stay `in_progress` and the notes carry the words.
 - No eligible task was left for the queue: see the report.
 
@@ -592,4 +592,4 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 - Changed: wrote the full documentation and AI instruction set for the simplified one-loop CareDose (Mini): README, docs/ (25 files), CLAUDE.md, AGENTS.md, `.claude/` settings and commands, `.gitignore`, `.env.example`, `.editorconfig`.
 - Checks: none (documentation only; no application code exists yet).
 - Decisions: D-001 to D-016 recorded in DECISIONS.md. D-008 (Web Push library) remains open pending the Milestone 0 spike.
-- Open: choose a licence (D-014); confirm the wording of the medical reviewer's college name; confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.
+- Open: choose a licence (D-014; chosen later, D-089); confirm the wording of the medical reviewer's college name; confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.

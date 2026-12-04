@@ -1,3 +1,5 @@
+> Historical working note, kept as written. It may be out of date.
+
 # Session report, 2026-12-04 (demo preparation)
 
 Three stacked branches from `origin/main` (`0b800ed`). Nothing is pushed or merged. No seed, `supabase` or `db` command was run against any project.
@@ -38,8 +40,8 @@ Today, in this order:
 4. Redeploy `admin-create-staff` to the dev project. Then, as admin on the live site, add one staff member to prove it works; it has never run.
 5. Wait for Cloudflare Pages to deploy `main`, then reload the app twice on each demo device. Look through the screens on a real phone.
 6. Make sure one active supervisor and one active caregiver account exist and have chosen their own passwords. Keep Settings at the default minutes.
-7. **Do a trial run of `supabase/demo/demo_seed.sql` on the dev project today.** It has never been run. It runs as one block: if it fails, nothing is saved; keep the error text. Read the notes in [DEMO_SCRIPT.md](DEMO_SCRIPT.md) about what a trial leaves behind.
-8. Rehearse [DEMO_SCRIPT.md](DEMO_SCRIPT.md) and record the backup video.
+7. **Do a trial run of `supabase/demo/demo_seed.sql` on the dev project today.** It has never been run. It runs as one block: if it fails, nothing is saved; keep the error text. Read the notes in [DEMO_SCRIPT.md](../DEMO_SCRIPT.md) about what a trial leaves behind.
+8. Rehearse [DEMO_SCRIPT.md](../DEMO_SCRIPT.md) and record the backup video.
 
 Tomorrow: run the seed again between 8:20 and 8:40 AM.
 

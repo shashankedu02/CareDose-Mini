@@ -1,3 +1,5 @@
+> Historical working note, kept as written. It may be out of date.
+
 # Run report, 2026-12-05
 
 Four stacked branches on top of `feat/t-029-correction-ui` (`895cdeb`). That branch is on the remote; when this was written `origin/main` was still `bb413a3`, without it. Nothing here is pushed or merged.
@@ -22,7 +24,7 @@ git push -u origin feat/t-030-staff-admin
 git push -u origin feat/t-023-push-subscriptions
 ```
 
-Before the app of branch 2 or later is released: apply the migrations in order. Before the Staff screen is used: deploy the function `admin-create-staff` yourself ([DEPLOYMENT.md](DEPLOYMENT.md)).
+Before the app of branch 2 or later is released: apply the migrations in order. Before the Staff screen is used: deploy the function `admin-create-staff` yourself ([DEPLOYMENT.md](../DEPLOYMENT.md)).
 
 ## What each branch holds
 
