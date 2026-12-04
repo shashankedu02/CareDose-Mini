@@ -5,7 +5,7 @@ App: https://caredose-mini.pages.dev, on the hosted dev project. All data is mad
 ## Before the day
 
 1. Apply every migration in `supabase/migrations/` to the dev project.
-2. Have one active **supervisor** and one active **caregiver** account. Sign in to both once and finish the "Choose your own password" screen.
+2. Have one active **supervisor** and one active **caregiver** account. The demo staff were created through the **Staff** screen (recorded by the owner). Each new account shows a temporary password **once**: copy it immediately. Sign in to both once and finish the "Choose your own password" screen.
 3. Check that Settings still has the default minutes (opens 60 before, Overdue after 30, Missed after 120, late entry 12 hours). The timings below depend on them.
 4. Record a screen video of one full run, and take screenshots of Today, the record sheet, Handover and History. This is the backup.
 

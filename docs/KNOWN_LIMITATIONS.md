@@ -15,9 +15,9 @@ State on 4 December 2026, from what the repository records. "Not verified" means
 
 - **Database tests.** They run only in GitHub Actions. No result for pull requests #15 to #22 is recorded here. Check that the `database` job on `main` is green before saying "tested".
 - **Race tests** (two sessions at once). Their CI job is `continue-on-error`, so a merge does not show that they passed.
-- **`admin-create-staff`.** Only its steps are tested, with a pretend gateway. The repository records no run of the real function. If it has been tried, that was on the dev project only.
+- **`admin-create-staff`.** Automated tests cover only its steps, with a pretend gateway. Run on 2026-12-04 on the dev project and the live site, where it created staff accounts (recorded by the owner).
 - **Screens.** Automated browser tests use a pretend server. No full test against the real project, and no real-phone test, is recorded.
-- **Demo seed** (`supabase/demo/demo_seed.sql`). The repository records no run of it.
+- **Demo seed** (`supabase/demo/demo_seed.sql`). No automated test runs it. Run once, successfully, on 2026-12-04 on the dev project (recorded by the owner).
 - **Accessibility.** Checked only by the axe tool, 360 px browser tests and a few screenshots. No screen reader and no user testing.
 - **Load and scale.** Not tested.
 
