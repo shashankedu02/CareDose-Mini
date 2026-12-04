@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { en } from "../../../shared/i18n/en";
 import { databaseTrim } from "../../../shared/lib/database-text";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
@@ -16,6 +16,13 @@ interface Props {
   saving: boolean;
   onSave: () => void;
   onChange: () => void;
+  /** What else must be read before saving. */
+  children?: ReactNode;
+  saveLabel?: string;
+  /** Saving is not offered while this is true. */
+  blocked?: boolean;
+  /** Said instead of the usual message when a save fails. */
+  failure?: ReactNode;
 }
 
 /**
@@ -29,6 +36,10 @@ export function PrescriptionReview({
   saving,
   onSave,
   onChange,
+  children,
+  saveLabel,
+  blocked = false,
+  failure,
 }: Props) {
   const online = useOnlineStatus();
   const words = en.prescriptions;
@@ -63,16 +74,18 @@ export function PrescriptionReview({
       </dl>
       <p className="text-sm">{words.pastTimes}</p>
 
-      <SaveFailure error={error} />
+      {children}
+
+      {failure ?? <SaveFailure error={error} />}
       {!online && <p className="font-semibold">{words.offlineSave}</p>}
 
       <button
         type="button"
         className={button}
-        disabled={saving || !online}
+        disabled={saving || !online || blocked}
         onClick={onSave}
       >
-        {saving ? words.saving : words.save}
+        {saving ? words.saving : (saveLabel ?? words.save)}
       </button>
       <button
         type="button"

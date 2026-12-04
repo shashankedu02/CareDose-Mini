@@ -66,6 +66,32 @@ export const prescriptionSchema = z
     { when: () => true },
   );
 
+/**
+ * The same rules, with those of a replacement (D-019, D-049, D-054): the first
+ * dose date is today or later, not after a stop that is already waiting on the
+ * old prescription, and not while a still earlier one in the chain runs.
+ */
+export const replacementSchema = (
+  oldStop: string | null,
+  earlierStop: string | null,
+) =>
+  prescriptionSchema.superRefine(
+    (values, context) => {
+      if (!DATE.test(values.startDate)) return;
+      const fail = (message: string) =>
+        context.addIssue({ code: "custom", path: ["startDate"], message });
+
+      if (values.startDate < todayInIndia()) {
+        fail(text.replaceStartPast);
+      } else if (oldStop && values.startDate > oldStop) {
+        fail(text.replaceAfterStop);
+      } else if (earlierStop && values.startDate < earlierStop) {
+        fail(text.replaceEarlierRuns);
+      }
+    },
+    { when: () => true },
+  );
+
 export type PrescriptionValues = z.infer<typeof prescriptionSchema>;
 
 /** `currentStop` is the date of a stop that is already waiting, if any. */

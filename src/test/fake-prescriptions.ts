@@ -26,6 +26,7 @@ export interface PrescriptionRow {
   stop_effective_on: string | null;
   stop_reason: string | null;
   awaiting_confirmation_since: string | null;
+  replaces_prescription_id: string | null;
   prescription_slots: { round_slot_id: string }[];
 }
 
@@ -55,6 +56,7 @@ export const demoPrescription = (
   stop_effective_on: null,
   stop_reason: null,
   awaiting_confirmation_since: null,
+  replaces_prescription_id: null,
   prescription_slots: [{ round_slot_id: MORNING }],
   ...change,
 });
@@ -128,6 +130,15 @@ export function createFakePrescription(
       })),
     }),
   );
+  if (args.p_replaces_id) {
+    const old = rows.find((item) => item.id === args.p_replaces_id)!;
+    Object.assign(old, {
+      status: "stopped",
+      stop_effective_on: text(args.p_start_date),
+      stop_reason: "Replaced by a new prescription",
+    });
+    rows.at(-1)!.replaces_prescription_id = old.id;
+  }
   keys.set(key, id);
   return id;
 }

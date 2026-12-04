@@ -137,6 +137,37 @@ export const en = {
     stopEarlier: "Stop earlier",
     stopFrom: "Stop takes effect from",
     stopReason: "Stop reason",
+    // Replacing one prescription with another (D-075).
+    replace: {
+      action: "Replace",
+      title: "Replace prescription",
+      oldTitle: "The old prescription",
+      newTitle: "The new prescription",
+      newHelp:
+        "Enter every detail from the new doctor's note. Nothing is copied from the old prescription.",
+      effectTitle: "What happens to the old prescription",
+      stopsOn: "<medicine> stops on <date>.",
+      cancelledTitle: "Will be cancelled",
+      cancelledHelp: "Not recorded, and the time is still ahead.",
+      cancelledNone: "No dose on the schedule will be cancelled.",
+      staysTitle: "Will stay",
+      staysHelp:
+        "Doses already overdue or missed stay and can still be recorded. A dose whose time has passed also stays, even if it is still due. Recorded doses stay recorded.",
+      staysNone: "No dose on the schedule stays from that date.",
+      noSecond:
+        "Where an old dose stays for a round on a date, the new prescription adds no dose for that round on that date.",
+      listLimit:
+        "Only doses already on the schedule are listed, about the next two days. List checked at <time>. A dose whose time passes before you save will stay.",
+      newStarts: "The new prescription starts <date>.",
+      save: "Replace prescription",
+      checking: "Checking the old prescription's doses...",
+      dosesFailed:
+        "The old prescription's doses could not be loaded, so it cannot be replaced now.",
+      inactive:
+        "This prescription is no longer active, so it cannot be replaced. Ask the supervisor.",
+      refused: "Some details were not accepted. Nothing was replaced.",
+      checkField: "Check:",
+    },
     // After a reactivation (D-065).
     awaiting: "Awaiting supervisor confirmation",
     awaitingHelp:
@@ -178,6 +209,11 @@ export const en = {
       stopDateMissing: "Enter the date to stop from.",
       stopDatePast: "This date cannot be before today.",
       stopDateLater: "Enter a date before the current stop date.",
+      replaceStartPast: "A replacement cannot start before today.",
+      replaceAfterStop:
+        "This must not be after the date the old prescription already stops.",
+      replaceEarlierRuns:
+        "An earlier prescription is still running on this date. Choose a later date.",
       reason: "Enter a reason of 3 to 500 characters.",
     },
   },

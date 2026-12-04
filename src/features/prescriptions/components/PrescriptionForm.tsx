@@ -27,6 +27,8 @@ interface Props {
   slots: RoundSlot[];
   onReview: (values: PrescriptionValues) => void;
   cancelTo: string;
+  /** The rules to check against; those of adding unless told otherwise. */
+  schema?: typeof prescriptionSchema;
 }
 
 export function PrescriptionForm({
@@ -34,6 +36,7 @@ export function PrescriptionForm({
   slots,
   onReview,
   cancelTo,
+  schema = prescriptionSchema,
 }: Props) {
   const words = en.prescriptions;
   const {
@@ -42,7 +45,7 @@ export function PrescriptionForm({
     handleSubmit,
     formState: { errors },
   } = useForm<PrescriptionValues>({
-    resolver: zodResolver(prescriptionSchema),
+    resolver: zodResolver(schema),
     defaultValues: initial,
   });
   const times = useController({ control, name: "slotIds" }).field;
