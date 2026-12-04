@@ -34,7 +34,7 @@ Update at the end of every working session. Last updated: 2026-12-04.
 
 ## What is merged into `main`
 
-`origin/main` was `8176ebf` when this was written.
+`origin/main` was `523639d` when this was written. Pull requests #23 to #28 are merged.
 
 | Part | Pull requests | How far it is verified |
 |---|---|---|
@@ -44,9 +44,8 @@ Update at the end of every working session. Last updated: 2026-12-04.
 | Prescription screens (T-015) | #6 | Screens against a pretend server |
 | Today and record sheet (T-019, T-020), handover, history, race scripts (T-018) | #9 to #13 | Screens against a pretend server; no CI database or race result recorded |
 | Replacement (T-038), corrections and their screens (T-027, T-029), `v_handover`, round times and settings (T-031), staff accounts (T-030), push subscriptions only (T-023) | #15 to #22 | Screens against a pretend server; no CI result recorded |
-| Demo seed and script, origin limit for `admin-create-staff`, visual design pass | #25 (`8176ebf`) | No CI result recorded. One seed run and the deployed function: see Hosted setup |
-
-Not merged when this was written: `docs/demo-day-pack`, `docs/readme-current` and this branch.
+| Demo seed and script, origin limit for `admin-create-staff`, visual design pass | #23 to #25 (`8176ebf`) | No CI result recorded. One seed run and the deployed function: see Hosted setup |
+| Demo day pack (slides outline, judge questions, known limitations), README, this status page | #26 to #28 (`523639d`) | Documents only |
 
 ## What is not built
 
