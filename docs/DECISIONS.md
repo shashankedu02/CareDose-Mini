@@ -604,3 +604,14 @@ Entry format: ID, date, status, context, decision, consequences.
   - An account still marked `must_change_password` sees only the "Choose your own password" screen (at least 8 characters) until it is done. A screen control only (D-023). Offline, nobody is held back.
 - Consequences: migration `20261205110000_staff_functions.sql`; Edge Function `supabase/functions/admin-create-staff` (**not deployed, never run**).
 - Open for the owner: seeded demo accounts and the first hand-made admin carry `must_change_password` true, so they meet the password screen at their first sign-in.
+
+## D-082 Push subscriptions: the first part of T-023 (Scope set by the owner; accepted by default otherwise, 2026-12-05)
+- Context: the owner asked for the subscription table and its register and unregister functions only. The notification log, the planner, the claim and complete functions, the two service-only functions (D-037), sending, keys and the Edge Function are not built. D-008 (the push library) is still open and is not needed yet.
+- Decision:
+  - The functions are the documented `save_push_subscription` and `remove_push_subscription`.
+  - Each person reads only their own rows, whatever their role.
+  - The endpoint must be an `https://` address without spaces, at most 2000 characters (the sender will call it); the two keys at most 200; the browser description is cut to 500.
+  - Registering an endpoint again renews that one row and clears `disabled_at`. If it belonged to someone else (a shared phone), it moves to the caller and its `last_success_at` is cleared.
+  - Removing is not an error when there is nothing of the caller's to remove (`removed` false). Returns: `subscription_id`; `removed`.
+  - Audit `push.subscribed` and `push.unsubscribed` with no details: never the address or a key.
+- Consequences: migration `20261205120000_push_subscriptions.sql`. T-023 stays `in_progress`. `last_success_at` exists and nothing sets it (still open from D-037).

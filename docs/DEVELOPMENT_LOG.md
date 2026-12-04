@@ -12,6 +12,13 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-05 (T-023, subscriptions only, awaiting CI)
+
+- Branch `feat/t-023-push-subscriptions`, stacked on `feat/t-030-staff-admin`.
+- Changed: migration `20261205120000_push_subscriptions.sql`; test `m08_01_push_subscriptions` (24); `m02_01` expects fourteen relations (+6), `m02_02` gains the new table's writes (+20, from the catalogue), `m02_03` lists; D-082. No app code.
+- Expected CI: `Files=24, Tests=1036`. **The SQL has never run.**
+- Not built: the notification log, planner, claim and complete, service-only functions, sending, keys, Edge Function, service worker handlers, SC-08.
+
 ## 2026-12-05 (T-030: staff accounts, awaiting CI)
 
 - Branch `feat/t-030-staff-admin`, stacked on `feat/t-031-settings-round-times`.

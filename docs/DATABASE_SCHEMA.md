@@ -190,7 +190,7 @@ Duplicate prevention is layered: the function locks the dose event row and refus
 
 ### 3.9 `push_subscriptions`
 
-`id` uuid PK; `staff_id` uuid NN FK; `endpoint` text NN unique; `p256dh` text NN; `auth` text NN; `user_agent` text; `created_at` timestamptz; `last_success_at` timestamptz; `disabled_at` timestamptz (set when the push service says the subscription is gone).
+`id` uuid PK; `staff_id` uuid NN FK; `endpoint` text NN unique; `p256dh` text NN; `auth` text NN; `user_agent` text; `created_at` timestamptz; `last_success_at` timestamptz; `disabled_at` timestamptz (set when the push service says the subscription is gone). Checks: `endpoint` starts `https://` and is at most 2000 characters; `p256dh` and `auth` 1 to 200; `user_agent` at most 500 (D-082).
 
 ### 3.10 `notification_log`
 

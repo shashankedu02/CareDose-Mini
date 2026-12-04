@@ -3,7 +3,7 @@
 // service role key comes from the platform's environment and never leaves it.
 // It is verified by the platform too (verify JWT). Nothing is logged.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { createStaff, type Gateway } from "./handler.ts";
 
 const headers = {

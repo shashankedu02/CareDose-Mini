@@ -88,7 +88,7 @@ Level: DB = pgTAP, UT = Vitest, E2E = Playwright, MAN = manual on a device, INT 
 | TC-V-08 | FR-22 | At 00:05 with an unrecorded 23:45 dose due; at 23:30 with a 00:15 dose whose recording is open | Both appear in Today (open for recording, whatever the date) | DB, E2E | written |
 | TC-V-09 | FR-22 | Open Today and the record sheet for a kept event of a stopped prescription | The "Prescription stopped on <date>. Confirm with the supervisor before giving" notice shows on the row and the sheet | E2E | written |
 | TC-V-10 | FR-22, NFR-06 | Read `v_dose_board` as each role with doses in every state, one voided, one cancelled and one of a stopped prescription | Active staff read all but cancelled; others read nothing; each row has the state by time, the notes, the stop date and the valid record only | DB | written |
-| TC-N-01 | FR-26 | Enable and disable push on a device | Subscription saved and removed | MAN, DB | todo |
+| TC-N-01 | FR-26 | Enable and disable push on a device | Subscription saved and removed | MAN, DB (the DB part is written; the device part is not) | todo |
 | TC-N-02 | FR-27 | A round with unrecorded doses reaches T minus 10 minutes | One reminder row per active caregiver; push arrives | DB, MAN | todo |
 | TC-N-03 | FR-28 | Leave the round unrecorded to +30 min and +2 h | One overdue alert and one missed alert per supervisor | DB, MAN | todo |
 | TC-N-04 | FR-29 | Inspect planned payloads and the received notification | No resident or medicine names | DB, MAN | todo |

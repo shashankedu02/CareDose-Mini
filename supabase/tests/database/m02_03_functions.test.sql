@@ -52,7 +52,8 @@ select set_eq(
             ('correct_dose_record'), ('void_dose_record'),
             ('create_round_slot'), ('update_round_slot'), ('update_settings'),
             ('m05_update_thresholds'), ('create_staff_profile'),
-            ('set_staff_active'), ('complete_password_change') $$,
+            ('set_staff_active'), ('complete_password_change'),
+            ('save_push_subscription'), ('remove_push_subscription') $$,
   'public holds exactly the expected functions');
 select is_empty(
   $$ select name from pgtap_functions
@@ -68,7 +69,8 @@ select set_eq(
             ('confirm_prescription'), ('correct_dose_record'),
             ('void_dose_record'), ('create_round_slot'),
             ('update_round_slot'), ('update_settings'), ('set_staff_active'),
-            ('complete_password_change') $$,
+            ('complete_password_change'), ('save_push_subscription'),
+            ('remove_push_subscription') $$,
   'authenticated can execute only the helpers, dose_effective_state, the client functions and get_server_time');
 -- D-037: only the functions Edge Functions call. Later migrations add theirs.
 select set_eq(
@@ -88,7 +90,8 @@ select set_eq(
             ('correct_dose_record'), ('void_dose_record'),
             ('create_round_slot'), ('update_round_slot'), ('update_settings'),
             ('m05_update_thresholds'), ('create_staff_profile'),
-            ('set_staff_active'), ('complete_password_change') $$,
+            ('set_staff_active'), ('complete_password_change'),
+            ('save_push_subscription'), ('remove_push_subscription') $$,
   'every function but the trigger function and dose_effective_state is security definer');
 select is_empty(
   $$ select name from pgtap_functions
