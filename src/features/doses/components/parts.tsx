@@ -25,15 +25,24 @@ const ICONS: Record<Status, LucideIcon> = {
   cancelled: Ban,
 };
 
-const ALARM: ReadonlySet<Status> = new Set(["overdue", "missed"]);
+// Colour only helps: the word and the icon say the state.
+const TONES: Record<Status, string> = {
+  scheduled: "border-line bg-surface text-ink",
+  due: "border-sky-800 bg-sky-50 text-sky-900",
+  overdue: "border-orange-800 bg-orange-100 text-orange-950",
+  missed: "border-danger bg-red-100 text-danger",
+  given: "border-green-800 bg-green-50 text-green-900",
+  skipped: "border-amber-800 bg-amber-50 text-amber-950",
+  refused: "border-purple-800 bg-purple-50 text-purple-900",
+  recorded: "border-ink bg-surface text-ink",
+  cancelled: "border-ink bg-surface text-ink",
+};
 
 export function StatusBadge({ status }: { status: Status }) {
   const Icon = ICONS[status];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border-2 px-2 py-1 text-sm font-bold ${
-        ALARM.has(status) ? "border-danger text-danger" : "border-ink"
-      }`}
+      className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-sm font-bold ${TONES[status]}`}
     >
       <Icon aria-hidden="true" size={18} />
       {en.doses.status[status]}

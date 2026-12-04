@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { en } from "../../../shared/i18n/en";
-import { linkButton } from "../../../shared/ui/classes";
+import { card, cardList, linkButton } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
 import { useResidents } from "../hooks/useResidents";
@@ -41,14 +41,14 @@ export function ResidentListScreen() {
       ) : residents.data.length === 0 ? (
         <p className="py-3">{en.residents.empty}</p>
       ) : (
-        <ul className="mt-3 divide-y divide-line border-y border-line">
+        <ul className={cardList}>
           {residents.data.map((resident) => (
             <li key={resident.id}>
               <Link
                 to={`/residents/${resident.id}`}
-                className="flex min-h-14 flex-col justify-center py-2 wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                className={`${card} flex min-h-14 flex-col justify-center gap-1 wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
               >
-                <span className="font-semibold text-accent underline">
+                <span className="text-lg font-semibold text-accent underline">
                   {resident.display_name}
                 </span>
                 {resident.room && (

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, todayInIndia } from "../../../shared/lib/time";
-import { linkButton, textLink } from "../../../shared/ui/classes";
+import { card, linkButton, textLink } from "../../../shared/ui/classes";
 import { usePrescriptions } from "../hooks/usePrescriptions";
 import { useRoundSlots } from "../hooks/useRoundSlots";
 import {
@@ -42,7 +42,7 @@ function Item({
   const awaiting = isAwaitingConfirmation(prescription, todayInIndia());
 
   return (
-    <li className="py-3">
+    <li className={card}>
       <h4 className="text-lg font-semibold wrap-anywhere">
         {prescription.medicine_name}
       </h4>
@@ -150,7 +150,7 @@ export function PrescriptionSection({
     return (
       <>
         <h3 className="mt-3 font-bold">{title}</h3>
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="mt-2 flex flex-col gap-3">
           {items.map((item) => (
             <Item
               key={item.id}

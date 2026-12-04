@@ -5,6 +5,25 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (design pass)
+
+- Branch `feat/design-pass`, stacked on `feat/function-origin-limit`.
+- Changed: looks only, with Tailwind: shared button, field and card styles, a centred column (480 px, 720 px from the desktop breakpoint), header with app name, role and Sign out, coloured status chips that keep their word and icon. Tap targets stay at 48 px or more (NFR-01). No new dependency, logic, route or database change.
+- Checks: lint, typecheck, 451 unit tests, build, 39 / 39 browser tests; no test changed. Seen in screenshots of mocked runs (360 px, and one desktop width); not on a real phone.
+
+## 2026-12-04 (admin-create-staff origins)
+
+- Branch `feat/function-origin-limit`, stacked on `feat/demo-seed`.
+- Changed: `corsHeaders` in `handler.ts`, used by `index.ts`; one test; D-084.
+- `index.ts` is still not type-checked here and has never run. Redeploy the function.
+
+## 2026-12-04 (demo data and demo script, not run anywhere)
+
+- Branch `feat/demo-seed`, from `origin/main` (`0b800ed`).
+- Changed: `supabase/demo/demo_seed.sql` (not a migration, not in CI), `docs/DEMO_SCRIPT.md`, D-083.
+- **The seed has never been run against any database.** It was checked only by reading it against the migrations.
+- Not done as asked: it does not remove its own earlier rows, because dose records are append-only (D-083).
+
 ## YYYY-MM-DD (task IDs)
 - Changed: ...
 - Checks: lint ✓/✗, typecheck ✓/✗, test ✓/✗, db:test ✓/✗, e2e ✓/✗/not run

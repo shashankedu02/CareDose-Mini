@@ -49,6 +49,8 @@ Every file, what it is for, and when to read it. Each fact lives in one owning d
 | [TEST_CASES.md](TEST_CASES.md) | Case IDs, expectations, demo script | Testing and demo prep |
 | [SECURITY.md](SECURITY.md) | Threats, controls, secrets, privacy | Any security-relevant change |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Hosted setup, release, pre-demo checklist, rollback | Deploying |
+| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | The 5-minute demo flow and the backup plan | Rehearsing or giving the demo |
+| [SESSION_REPORT.md](SESSION_REPORT.md) | The latest working session: branches, checks, owner's steps | After a session |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Symptoms and fixes | Something broke |
 
 ## Living records (update every session)

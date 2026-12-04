@@ -1,6 +1,6 @@
 # Project status
 
-Update at the end of every working session. Last updated: 2026-12-05.
+Update at the end of every working session. Last updated: 2026-12-04.
 
 > ## What stop, replace, deactivate and reactivate do to doses
 >
@@ -17,7 +17,7 @@ Update at the end of every working session. Last updated: 2026-12-05.
 |---|---|
 | Phase | Milestone 0 (foundation) in progress; documentation audited twice |
 | Application code | Scaffold, test setups, PWA and app shell (T-001 to T-003 and T-010 done; T-005 waiting for the Android install test). Foundation, settings row, demo seed and residents pass in CI (T-007 to T-009, T-012 done). Sign-in (T-011) is on `main` (PR #1, `2f5641c`): `get_server_time` verified by CI, screens against mocks only. Residents screens (T-013) and the offline-cache fix (D-042) are on `main` (PR #2); screens against mocks only. Prescriptions, dose events and recording (T-014, T-016, T-017) are on `main` (PR #4). The dose engine (T-021, T-022; PR #5), the prescription screens (T-015, PR #6; against mocks only) and the confirmation after reactivation (D-065, PR #7) are on `main`; the engine and the confirmation are verified in CI, as reported by the owner. The hosted Supabase projects are not created yet, so no migration is applied to one. The Today screen and the record sheet (T-019, T-020) are written against mocks, awaiting CI for their two migrations. Written on stacked branches and not yet run in CI (2026-12-05): `v_handover`, round times and settings (SC-10), staff accounts (SC-09, `admin-create-staff` not deployed) and push subscriptions |
-| Next task | Owner: push the branches in the order of [MORNING_REPORT.md](MORNING_REPORT.md) and check CI after each (the last: `Files=24, Tests=1036`); apply the new migrations to the dev project and deploy `admin-create-staff` yourself before using the Staff screen. Next by the tracker: the rest of T-023 (after T-006, which needs real phones). See [TASK_TRACKER.md](TASK_TRACKER.md) |
+| Next task | Owner, before the demo: the steps in [SESSION_REPORT.md](SESSION_REPORT.md) (merge, apply migrations, redeploy `admin-create-staff`, trial run of the demo seed). Next by the tracker: the rest of T-023 (after T-006, which needs real phones). See [TASK_TRACKER.md](TASK_TRACKER.md) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Deadlines

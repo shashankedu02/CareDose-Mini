@@ -3,7 +3,7 @@ import { useAuth } from "../../auth";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button } from "../../../shared/ui/classes";
+import { button, card, cardList } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { AwaitingToday } from "../../prescriptions";
 import { isVoided, statusOf, type BoardRow } from "../dose";
@@ -56,10 +56,10 @@ function Entry({
       {isVoided(row) && <span className="font-semibold">{words.voided}</span>}
     </>
   );
-  const style = "flex min-h-14 flex-col gap-1 rounded-md py-2";
+  const style = "flex min-h-14 flex-col gap-1 rounded-md";
 
   return (
-    <li>
+    <li className={card}>
       {link ? (
         <Link
           to={`/today/${row.dose_event_id}`}
@@ -92,13 +92,13 @@ function Part({
 }) {
   const heading = `handover-${id}`;
   return (
-    <section aria-labelledby={heading} className="mt-4">
+    <section aria-labelledby={heading} className="mt-6">
       <h2 id={heading} className="text-xl font-semibold">
         {`${title}: ${rows.length}`}
       </h2>
       <p>{help}</p>
       {rows.length > 0 && (
-        <ul className="mt-2 divide-y divide-line border-y border-line">
+        <ul className={cardList}>
           {rows.map((row) => (
             <Entry
               key={row.dose_event_id}

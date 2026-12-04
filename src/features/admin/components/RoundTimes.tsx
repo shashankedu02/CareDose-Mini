@@ -4,7 +4,12 @@ import { useForm } from "react-hook-form";
 import { en } from "../../../shared/i18n/en";
 import { formatSlotTime } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, quietButton } from "../../../shared/ui/classes";
+import {
+  button,
+  card,
+  cardList,
+  quietButton,
+} from "../../../shared/ui/classes";
 import {
   useAddRoundTime,
   useChangeRoundTime,
@@ -61,7 +66,7 @@ function RoundTimeForm({
     <form
       noValidate
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
-      className="mt-2 flex max-w-sm flex-col gap-3"
+      className="mt-3 flex flex-col gap-3"
     >
       <TextField
         id={`${idPrefix}-label`}
@@ -136,7 +141,7 @@ function Item({ slot }: { slot: RoundTimeRow }) {
     );
 
   return (
-    <li className="py-3">
+    <li className={card}>
       <h3 className="font-bold wrap-anywhere">{slot.label}</h3>
       <p>{`${formatSlotTime(slot.slot_time)}, ${slot.active ? words.inUse : words.off}`}</p>
       {!editing && (
@@ -274,7 +279,7 @@ export function RoundTimes() {
         slots.data.length === 0 ? (
           <p className="py-3">{words.empty}</p>
         ) : (
-          <ul className="mt-2 divide-y divide-line border-y border-line">
+          <ul className={cardList}>
             {slots.data.map((slot) => (
               <Item key={slot.id} slot={slot} />
             ))}

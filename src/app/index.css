@@ -3,6 +3,8 @@
 /* Design tokens. Text pairs must meet WCAG 2.2 AA contrast (NFR-05). */
 @theme {
   --color-surface: #ffffff;
+  --color-ground: #f1f5f5;
+  --color-accent-soft: #e0efee;
   --color-ink: #17212b;
   --color-line: #c9d1d9;
   --color-accent: #0f5f5c;
@@ -16,6 +18,6 @@
 }
 
 body {
-  background-color: var(--color-surface);
+  background-color: var(--color-ground);
   color: var(--color-ink);
 }

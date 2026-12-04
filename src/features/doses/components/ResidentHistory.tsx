@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useAuth } from "../../auth";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
-import { button, field, textLink } from "../../../shared/ui/classes";
+import { button, card, field, textLink } from "../../../shared/ui/classes";
 import { chainOf, hasChain, type ChainRow } from "../chain";
 import { isVoided, statusOf, type BoardRow } from "../dose";
 import { groupByDate, isCorrected, wasMissed } from "../history";
@@ -30,7 +30,7 @@ function HistoryEntry({ row, chain, manages }: EntryProps) {
     ] ?? row.dose_unit;
 
   return (
-    <li className="flex flex-col gap-1 py-2">
+    <li className={`${card} flex flex-col gap-2`}>
       <span className="font-semibold wrap-anywhere">
         {`${row.slot_label}, ${formatTime(row.scheduled_at)}`}
       </span>
@@ -98,7 +98,7 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
         {words.title}
       </h2>
       <form
-        className="mt-2 flex flex-col gap-3"
+        className={`${card} mt-3 flex flex-col gap-3`}
         onSubmit={(event) => {
           event.preventDefault();
           if (valid) setRange({ from, to });
@@ -180,7 +180,7 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
             days.map((day) => (
               <section key={day.localDate} className="mt-3">
                 <h3 className="font-bold">{formatDate(day.localDate)}</h3>
-                <ul className="divide-y divide-line border-y border-line">
+                <ul className="mt-2 flex flex-col gap-3">
                   {day.rows.map((row) => (
                     <HistoryEntry
                       key={row.dose_event_id}
