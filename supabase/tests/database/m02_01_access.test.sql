@@ -35,8 +35,8 @@ grant select on pgtap_reads to anon, authenticated;
 select plan((select 6 * count(*)::integer from pgtap_reads) + 17);
 
 -- (1) The catalogue query must not come back short.
-select ok((select count(*) from pgtap_reads) >= 13,
-  'the catalogue lists at least the thirteen known relations');
+select ok((select count(*) from pgtap_reads) >= 14,
+  'the catalogue lists at least the fourteen known relations');
 
 -- Fixtures.
 -- c1 caregiver, 51 supervisor, a1 admin, d1 deactivated admin, e1 not staff.
