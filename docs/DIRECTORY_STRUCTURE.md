@@ -47,6 +47,7 @@ caredose-mini/
 └── supabase/
     ├── config.toml
     ├── seed.sql                  # synthetic data only, marked DEMO; local and CI only (D-038)
+    ├── demo/demo_seed.sql        # synthetic demo data the owner pastes into the dev project (D-083)
     ├── migrations/               # timestamped, one concern each
     ├── tests/                    # pgTAP files
     └── functions/
@@ -74,6 +75,6 @@ features/<module>/
 3. Browser code never contains a table `insert`, `update` or `delete` call; writes use wrappers in `src/shared/supabase/rpc.ts`.
 4. Migrations are named `YYYYMMDDHHMMSS_<concern>.sql`, never edited after merging; fix forward with a new migration. Order: enums and extensions, then tables (parents before children) with RLS and grants, then functions, then views, then cron jobs.
 5. pgTAP files mirror migration concerns: `supabase/tests/database/<module>_*.test.sql` (D-034). The trivial `supabase/tests/m01_smoke.test.sql` stays where it is.
-6. Seed data lives only in `supabase/seed.sql`.
+6. Seed data lives only in `supabase/seed.sql`. The one other script is `supabase/demo/demo_seed.sql`, run by hand on the dev project, never by CI (D-083).
 7. Generated files (`database.types.ts`) are committed and regenerated with `npm run db:types`.
 8. File names: components `PascalCase.tsx`; hooks `useThing.ts`; others `kebab-case.ts`.

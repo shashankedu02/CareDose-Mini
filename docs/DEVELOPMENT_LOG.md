@@ -5,6 +5,13 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (demo data and demo script, not run anywhere)
+
+- Branch `feat/demo-seed`, from `origin/main` (`0b800ed`).
+- Changed: `supabase/demo/demo_seed.sql` (not a migration, not in CI), `docs/DEMO_SCRIPT.md`, D-083.
+- **The seed has never been run against any database.** It was checked only by reading it against the migrations.
+- Not done as asked: it does not remove its own earlier rows, because dose records are append-only (D-083).
+
 ## YYYY-MM-DD (task IDs)
 - Changed: ...
 - Checks: lint ✓/✗, typecheck ✓/✗, test ✓/✗, db:test ✓/✗, e2e ✓/✗/not run
