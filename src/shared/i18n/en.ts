@@ -1,7 +1,6 @@
 // Every UI string and error message lives here (NFR-10).
 export const en = {
   appName: "CareDose",
-  demoBanner: "DEMO DATA",
   offlineBanner: "You are offline. Recording is not available.",
   clockWarning:
     "This phone's clock looks wrong. Turn on automatic date and time in the phone settings.",

@@ -1,6 +1,6 @@
 # Demo script (5 minutes)
 
-App: https://caredose-mini.pages.dev, on the hosted dev project. All data is made up and the DEMO DATA banner stays on screen. No password is written here: keep them with the team. Signed out, the address shows the public page; press **Sign in**.
+App: https://caredose-mini.pages.dev, on the hosted dev project. All data is made up; say so aloud. No password is written here: keep them with the team. Signed out, the address shows the public page; press **Sign in**.
 
 ## Before the day
 

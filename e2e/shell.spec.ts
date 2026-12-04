@@ -122,7 +122,9 @@ test("the offline banner follows the connection", async ({ page, context }) => {
   await useRole(page, "caregiver");
   await page.goto("/today");
   const banner = page.getByText("You are offline.", { exact: false });
-  await expect(page.getByText("DEMO DATA")).toBeVisible();
+  // The page renders, with no demo banner (D-088).
+  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByText("DEMO DATA")).toHaveCount(0);
   await expect(banner).toBeHidden();
 
   await context.setOffline(true);
