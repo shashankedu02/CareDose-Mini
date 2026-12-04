@@ -18,7 +18,7 @@ Update at the end of every working session. Last updated: 2026-12-04.
 | Item | State |
 |---|---|
 | Phase | A demo environment is up (recorded by the owner). Many tasks are merged but still `in_progress`: see [TASK_TRACKER.md](TASK_TRACKER.md) |
-| Next task | Owner, before the demo: the remaining steps in [SESSION_REPORT.md](SESSION_REPORT.md) and [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (check CI on `main`, redeploy `admin-create-staff` if not done, trial run of the demo seed, rehearsal). Next by the tracker: the rest of T-023 (after T-006, which needs real phones) |
+| Next task | Owner, before the demo: check CI on `main`, run the demo seed again on the morning of the demo, and rehearse [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Next by the tracker: the rest of T-023 (after T-006, which needs real phones) |
 | Scope | One loop (see CLAUDE.md section 1); deferred items in [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
 
 ## Hosted setup
@@ -28,8 +28,9 @@ Update at the end of every working session. Last updated: 2026-12-04.
 | Supabase **dev** project | Exists, has all migrations applied (19 are in the repository) and is the demo environment. Recorded by the owner, 2026-12-04 |
 | Second Supabase project (meant for demo and production, D-032) | Exists and is unused. Recorded by the owner, 2026-12-04. Using the dev project for the demo differs from D-032 |
 | Live demo site, Cloudflare Pages: https://caredose-mini.pages.dev | Live. Recorded by the owner, 2026-12-04. The commit it serves is not recorded |
-| Edge Function `admin-create-staff` | No deployment or run is recorded |
-| Demo seed `supabase/demo/demo_seed.sql` | No run is recorded (D-083) |
+| Edge Function `admin-create-staff` | Deployed after the origin limit (D-084), and created two staff accounts (one supervisor, one caregiver) on the live site. Recorded by the owner on 2026-12-04 |
+| Demo seed `supabase/demo/demo_seed.sql` | Run once on the dev project, and succeeded. Recorded by the owner on 2026-12-04 (D-083) |
+| Scheduled jobs (pg_cron) on the dev project | Showed as running. Recorded by the owner on 2026-12-04 |
 
 ## What is merged into `main`
 
@@ -43,7 +44,7 @@ Update at the end of every working session. Last updated: 2026-12-04.
 | Prescription screens (T-015) | #6 | Screens against a pretend server |
 | Today and record sheet (T-019, T-020), handover, history, race scripts (T-018) | #9 to #13 | Screens against a pretend server; no CI database or race result recorded |
 | Replacement (T-038), corrections and their screens (T-027, T-029), `v_handover`, round times and settings (T-031), staff accounts (T-030), push subscriptions only (T-023) | #15 to #22 | Screens against a pretend server; no CI result recorded |
-| Demo seed and script, origin limit for `admin-create-staff`, visual design pass | #25 (`8176ebf`) | No CI result recorded; the seed and the function have no recorded run |
+| Demo seed and script, origin limit for `admin-create-staff`, visual design pass | #25 (`8176ebf`) | No CI result recorded. One seed run and the deployed function: see Hosted setup |
 
 Not merged when this was written: `docs/demo-day-pack`, `docs/readme-current` and this branch.
 
@@ -54,6 +55,8 @@ Not merged when this was written: `docs/demo-day-pack`, `docs/readme-current` an
 - **The audit sweep** (T-037).
 - The view `v_dose_history` (rest of T-028).
 - Accessibility pass, install help and update prompt (T-032); final seed and rehearsals for the finale (T-033, T-035).
+
+The fuller list of what is not built or not verified: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## Deadlines
 
@@ -100,7 +103,7 @@ No milestone is complete.
 |---|---|---|
 | CI results after pull request #7 | Owner | Check that `database` on `main` is green. The `race` job is `continue-on-error`, so a merge does not show that it passed |
 | Screens against the real project and real phones | Owner | No full check is recorded, also not of installing on Android (T-005) |
-| `admin-create-staff` | Owner | Deploy or redeploy, then try it once on the dev project (D-084) |
+| The rest of the staff screen on the live site | Owner | Creating accounts is recorded above. No check of deactivating, or of the forced password change, is recorded |
 | Apply new migrations before releasing the app | Every deploy | The app reads the newest tables, columns and views |
 | **A forgotten confirmation raises no alert** | Medical reviewer | A waiting prescription gets no new dose, so nothing becomes Overdue or Missed for it. Today, Handover and the resident page show it. The warning disappears if the end date passes, or a stop date arrives, without any confirmation |
 
