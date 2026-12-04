@@ -2,7 +2,6 @@ import {
   Bell,
   CalendarCheck,
   ClipboardList,
-  HeartPulse,
   Settings,
   UserCog,
   Users,
@@ -65,12 +64,14 @@ export function Layout() {
             className={`${bar} flex min-h-16 items-center justify-between gap-3 px-4 py-2`}
           >
             <div className="flex min-w-0 items-center gap-3">
-              <span
-                aria-hidden="true"
-                className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-white ${front ? "bg-white/15" : "bg-accent"}`}
-              >
-                <HeartPulse size={22} />
-              </span>
+              {/* Empty alt: the name is written next to it. */}
+              <img
+                src="/logo-mark.svg"
+                alt=""
+                width={40}
+                height={40}
+                className="size-10 shrink-0"
+              />
               <div className="min-w-0">
                 <p className="text-lg leading-tight font-bold">{en.appName}</p>
                 {auth.status === "signed-in" && (

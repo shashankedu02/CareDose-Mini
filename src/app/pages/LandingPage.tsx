@@ -184,7 +184,10 @@ export function LandingPage() {
         <div
           className={`${wrap} relative flex min-h-16 items-center justify-between gap-3 py-3`}
         >
-          <p className="text-xl font-bold">{en.appName}</p>
+          <p className="flex items-center gap-2 text-xl font-bold">
+            <img src="/logo-mark.svg" alt="" width={32} height={32} />
+            {en.appName}
+          </p>
           <Link
             to="/sign-in"
             className={`inline-flex min-h-12 items-center rounded-full border border-white/70 px-5 font-semibold ${focus}`}
@@ -357,7 +360,10 @@ export function LandingPage() {
 
       <footer className="border-t border-line bg-surface py-10">
         <div className={`${wrap} flex flex-col gap-2`}>
-          <p className="text-lg font-bold text-accent">{en.appName}</p>
+          <p className="flex items-center gap-2 text-lg font-bold text-accent">
+            <img src="/logo-mark.svg" alt="" width={24} height={24} />
+            {en.appName}
+          </p>
           <p className="mt-3 font-bold">{footer.rules}</p>
           <p className="text-sm text-muted">{footer.scope}</p>
         </div>
