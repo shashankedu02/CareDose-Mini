@@ -12,6 +12,12 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-04 (tracker sync and the T-038 answers)
+
+- Branch `docs/tracker-sync-and-t-038-answers`, from `origin/main` (`bb413a3`, pull requests #10 to #14 merged).
+- Changed: tracker notes that were out of date (T-013 merged; T-018 and T-028 partly merged), `PROJECT_STATUS`, D-075. No status was moved to `done`.
+- Not checked: CI results of those merges, in particular the `race` job. No tool here reads them.
+
 ## 2026-12-03 (overnight wrap-up)
 
 - Branch `docs/overnight-wrap-up`, last in the stack. Documents only.
