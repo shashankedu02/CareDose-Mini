@@ -520,3 +520,15 @@ Entry format: ID, date, status, context, decision, consequences.
   - They run in a separate CI job `race`, on a stack of their own, so they cannot change the `database` job's count (`Files=18, Tests=798`). The job has `continue-on-error: true` until its first green run, because it was written without being able to run it. Remove that line then.
   - Fixtures are committed and never cleaned up (the stack is thrown away). Records cannot be deleted anyway.
 - Consequences: no migration, no app code. TESTING_STRATEGY says Vitest; this replaces that for the race tests only. TC-D-06 and the two others are `written`, not run.
+
+## D-075 Replacement screen (T-038): the owner's answers (Answered by owner, 2026-12-04; PROVISIONAL, pending real clinical review)
+- Context: the questions left by the overnight run about T-038.
+- Decision:
+  1. The screen starts from a button on the prescription list. It does **not** copy the old prescription's medicine, strength, quantity, unit, note, doctor or round times into the form (FR-10: nothing is suggested). Only the resident and the start date (today) are filled in. The old prescription is shown read-only with the form.
+  2. It lists the old prescription's doses from the new start date in two groups: **Will be cancelled** and **Will stay**.
+  3. The confirmation says in plain words: the old prescription stops on the date; the doses that will be cancelled, as a list; the doses that stay and can still be recorded; and that the new prescription starts on the date.
+  4. Errors have plain English in `en.ts`: `PRESCRIPTION_INACTIVE` says the prescription is no longer active and to ask the supervisor; `VALIDATION_FAILED` shows the field errors; an unknown code shows the general message.
+- **Where the documents differ, they win.** The owner's words for group 2 were "not yet due and unrecorded" for the cancelled group. The database (D-025, D-059) cancels an unrecorded dose from the new start date whose **time is still ahead**, also when recording has already opened (Due). A dose whose time has passed is kept even while Due. The screen groups by that rule: *Will be cancelled*: unrecorded, never voided, and its time still ahead; *Will stay*: every other dose (time passed and Due, Overdue, Missed, recorded, voided).
+- The start date is filled in with today and can be changed (the tracker's wording was "typed by the supervisor"; the owner's answer is later).
+- `VALIDATION_FAILED` from the database: only the field it names is used, as a label from `en.ts`. The database's own text is never shown (CODING_STANDARDS).
+- Open for the medical reviewer: is the confirmation wording right; may a supervisor replace a prescription that is waiting for confirmation (the database allows it, and the new one does not wait, TC-P-13)?
