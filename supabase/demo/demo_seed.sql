@@ -8,9 +8,10 @@
 -- password or key. It refuses to run unless the home is marked demo, and unless
 -- an active supervisor and an active caregiver already exist.
 --
--- SAFE TO RUN AGAIN. It never deletes or changes a record: dose records are
+-- SAFE TO RUN AGAIN. It never deletes or changes a dose record: they are
 -- append-only (CLAUDE.md section 3), also demo ones. A second run keeps what is
--- there and only adds what is missing: doses for the new "today" and
+-- there, takes a leading "Room " off a demo resident's room, and otherwise only
+-- adds what is missing: doses for the new "today" and
 -- "yesterday", and records for those that have none. A dose the system has
 -- already marked Missed is left Missed, except the one that is meant to be
 -- entered late.
@@ -97,15 +98,24 @@ begin
   select md5('caredose-demo-resident-' || t.n)::uuid, t.name, t.room, t.note,
          v_supervisor
   from (values
-    (1, 'DEMO Savitramma', 'Room 1',
+    (1, 'DEMO Savitramma', '1',
      'DEMO note: penicillin allergy written on the doctor''s card.'),
-    (2, 'DEMO Basavaraju', 'Room 2', null),
-    (3, 'DEMO Parvathamma', 'Room 3', null),
-    (4, 'DEMO Ibrahim', 'Room 4', null),
-    (5, 'DEMO Philomena', 'Room 5', null),
-    (6, 'DEMO Narasimhaiah', 'Room 6', null)
+    (2, 'DEMO Basavaraju', '2', null),
+    (3, 'DEMO Parvathamma', '3', null),
+    (4, 'DEMO Ibrahim', '4', null),
+    (5, 'DEMO Philomena', '5', null),
+    (6, 'DEMO Narasimhaiah', '6', null)
   ) as t (n, name, room, note)
   on conflict (id) do nothing;
+
+  -- The app writes "Room" itself. An earlier run stored it in the value too:
+  -- only that prefix is taken off. Any other room is left as it is.
+  update public.residents as r
+     set room = substr(r.room, char_length('Room ') + 1), updated_at = now()
+   where r.id in (
+           select md5('caredose-demo-resident-' || n)::uuid
+             from generate_series(1, 6) as n)
+     and r.room like 'Room %';
 
   -- --------------------------------------------------------------------------
   -- Eight prescriptions with invented medicine names, through
