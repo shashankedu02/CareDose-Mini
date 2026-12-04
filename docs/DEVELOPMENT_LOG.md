@@ -5,6 +5,12 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (design pass)
+
+- Branch `feat/design-pass`, stacked on `feat/function-origin-limit`.
+- Changed: looks only, with Tailwind: shared button, field and card styles, a centred column (480 px, 720 px from the desktop breakpoint), header with app name, role and Sign out, coloured status chips that keep their word and icon. Tap targets stay at 48 px or more (NFR-01). No new dependency, logic, route or database change.
+- Checks: lint, typecheck, 451 unit tests, build, 39 / 39 browser tests; no test changed. Seen in screenshots of mocked runs (360 px, and one desktop width); not on a real phone.
+
 ## 2026-12-04 (admin-create-staff origins)
 
 - Branch `feat/function-origin-limit`, stacked on `feat/demo-seed`.

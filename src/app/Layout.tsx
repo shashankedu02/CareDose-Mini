@@ -7,13 +7,16 @@ import { DemoBanner } from "./DemoBanner";
 import { OfflineBanner } from "./OfflineBanner";
 import { screensFor } from "./screens";
 
+// The content column, centred: narrow on a phone, wider on a desktop.
+const column = "mx-auto w-full max-w-[480px] md:max-w-[720px]";
+
 // The current screen is marked by a top bar and heavier text, not colour alone.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
-    "flex min-h-14 items-center justify-center border-t-4 px-1 text-center text-sm",
+    "flex min-h-14 items-center justify-center border-t-4 px-1 py-2 text-center text-sm wrap-anywhere",
     "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent",
     isActive
-      ? "border-accent font-bold text-accent"
+      ? "border-accent bg-accent-soft font-bold text-accent"
       : "border-transparent text-ink",
   ].join(" ");
 
@@ -26,12 +29,21 @@ export function Layout() {
         <DemoBanner />
         <OfflineBanner />
         <ClockWarning />
-        <div className="flex items-center justify-between gap-3 px-4 pt-3">
-          <p className="text-sm font-semibold text-accent">{en.appName}</p>
-          {auth.status === "signed-in" && <SignOutButton />}
+        <div className="border-b border-line bg-surface">
+          <div
+            className={`${column} flex min-h-16 items-center justify-between gap-3 px-4 py-2`}
+          >
+            <div className="min-w-0">
+              <p className="text-lg font-bold text-accent">{en.appName}</p>
+              {auth.status === "signed-in" && (
+                <p className="text-sm">{en.admin.staff.roles[auth.role]}</p>
+              )}
+            </div>
+            {auth.status === "signed-in" && <SignOutButton />}
+          </div>
         </div>
       </header>
-      <main className="flex-1 p-4">
+      <main className={`${column} flex-1 px-4 pt-5 pb-8`}>
         <AccountGate>
           <Outlet />
         </AccountGate>
@@ -42,7 +54,7 @@ export function Layout() {
           aria-label={en.navLabel}
           className="sticky bottom-0 border-t border-line bg-surface"
         >
-          <ul className="flex">
+          <ul className={`${column} flex`}>
             {screensFor(auth.role).map((screen) => (
               <li key={screen.path} className="min-w-0 flex-1">
                 <NavLink to={screen.path} className={linkClass}>

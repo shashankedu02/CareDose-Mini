@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { en } from "../../../shared/i18n/en";
-import { linkButton, textLink } from "../../../shared/ui/classes";
+import { card, linkButton, textLink } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
 import { ResidentHistory } from "../../doses";
@@ -33,7 +33,7 @@ export function ResidentDetailScreen() {
       {resident ? (
         <>
           <AwaitingNotice residentId={resident.id} />
-          <dl className="mt-3 flex flex-col gap-3">
+          <dl className={`${card} mt-3 flex flex-col gap-3`}>
             <Detail
               label={en.residents.allergyNote}
               value={resident.allergy_note ?? en.residents.noAllergyNote}

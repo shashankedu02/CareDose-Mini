@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { en } from "../../../shared/i18n/en";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, quietButton } from "../../../shared/ui/classes";
+import { button, card, quietButton } from "../../../shared/ui/classes";
 import {
   useSaveSettings,
   useSettings,
@@ -95,7 +95,7 @@ function Form({ saved }: { saved: SettingsRow }) {
         noValidate
         hidden={asking !== null}
         onSubmit={(event) => void handleSubmit(review)(event)}
-        className="mt-2 flex max-w-sm flex-col gap-3"
+        className={`${card} mt-3 flex flex-col gap-3`}
       >
         <TextField
           id="homeName"

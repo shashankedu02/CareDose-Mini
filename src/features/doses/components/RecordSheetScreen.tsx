@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime, todayInIndia } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, textLink } from "../../../shared/ui/classes";
+import { button, card, textLink } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
 import { chainOf, hasChain } from "../chain";
@@ -52,7 +52,7 @@ function Details({ row, today }: { row: BoardRow; today: string }) {
 
   return (
     <>
-      <dl className="mt-3 flex flex-col gap-3">
+      <dl className={`${card} mt-3 flex flex-col gap-3`}>
         <Detail
           label={words.resident}
           value={

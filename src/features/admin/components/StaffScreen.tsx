@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { en } from "../../../shared/i18n/en";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, field, quietButton } from "../../../shared/ui/classes";
+import {
+  button,
+  card,
+  cardList,
+  field,
+  quietButton,
+} from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { useAuth } from "../../auth";
 import {
@@ -38,7 +44,7 @@ function Handover({
   return (
     <section
       aria-labelledby="created-heading"
-      className="mt-3 flex max-w-sm flex-col gap-3 rounded-md border-2 border-ink p-3"
+      className="mt-3 flex flex-col gap-3 rounded-xl border-2 border-ink bg-surface p-4"
     >
       <h2
         id="created-heading"
@@ -100,7 +106,7 @@ function AddForm({
     <form
       noValidate
       onSubmit={(event) => void handleSubmit(send)(event)}
-      className="mt-3 flex max-w-sm flex-col gap-3"
+      className={`${card} mt-3 flex flex-col gap-3`}
     >
       <TextField
         id="fullName"
@@ -176,7 +182,7 @@ function Item({ person, self }: { person: StaffRow; self: boolean }) {
   const action = person.active ? words.deactivate : words.reactivate;
 
   return (
-    <li className="py-3">
+    <li className={card}>
       <h3 className="font-bold wrap-anywhere">{person.full_name}</h3>
       <p>
         {`${words.roles[person.role]}, ${person.active ? words.active : words.inactive}`}
@@ -279,7 +285,7 @@ export function StaffScreen() {
       <h2 className="mt-4 text-xl font-semibold">{words.listTitle}</h2>
       <p className="text-sm">{words.help}</p>
       {staff.data ? (
-        <ul className="mt-2 divide-y divide-line border-y border-line">
+        <ul className={cardList}>
           {staff.data.map((person) => (
             <Item key={person.id} person={person} self={person.id === me} />
           ))}

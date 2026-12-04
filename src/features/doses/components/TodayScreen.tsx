@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button } from "../../../shared/ui/classes";
+import { button, card } from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { AwaitingToday } from "../../prescriptions";
 import {
@@ -28,10 +28,10 @@ function DoseRow({ row, today }: { row: BoardRow; today: string }) {
   const done = row.effective_state === "recorded";
 
   return (
-    <li>
+    <li className={card}>
       <Link
         to={`/today/${row.dose_event_id}`}
-        className="flex min-h-14 flex-col gap-1 rounded-md py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex min-h-14 flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span className="text-lg font-semibold wrap-anywhere">
           {row.medicine_name}
@@ -77,20 +77,23 @@ function RoundList({
         const id = `${headingId}-${round.key}`;
         const when = `${round.label}, ${formatTime(round.scheduledAt)}`;
         return (
-          <section key={round.key} aria-labelledby={id} className="mt-4">
-            <h3 id={id} className="font-bold wrap-anywhere">
+          <section key={round.key} aria-labelledby={id} className="mt-5">
+            <h3
+              id={id}
+              className="border-b-2 border-accent pb-1 text-lg font-bold wrap-anywhere"
+            >
               {round.localDate === today
                 ? when
                 : `${formatDate(round.localDate)}, ${when}`}
             </h3>
             {round.residents.map((resident) => (
-              <div key={resident.residentId} className="mt-2">
+              <div key={resident.residentId} className="mt-3">
                 <h4 className="font-semibold wrap-anywhere">
                   {resident.room
                     ? `${resident.name} (${en.residents.room} ${resident.room})`
                     : resident.name}
                 </h4>
-                <ul className="divide-y divide-line border-y border-line">
+                <ul className="mt-2 flex flex-col gap-3">
                   {resident.rows.map((row) => (
                     <DoseRow key={row.dose_event_id} row={row} today={today} />
                   ))}

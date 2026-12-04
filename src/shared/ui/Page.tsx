@@ -14,7 +14,7 @@ export function Page({ title, children }: Props) {
   return (
     <>
       {/* A heading can be a resident's name, which may have no spaces. */}
-      <h1 className="text-2xl font-semibold wrap-anywhere">{title}</h1>
+      <h1 className="text-2xl font-bold wrap-anywhere">{title}</h1>
       {children}
     </>
   );
