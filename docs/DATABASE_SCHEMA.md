@@ -51,6 +51,9 @@ All minute values must be at least 1 (so a demo can use short thresholds). Each 
 | `active` | boolean NN default true | |
 | `created_at` | timestamptz NN | |
 
+| `time_changed_on` | date | the day the time was last moved (D-080) |
+| `time_changed_for` | uuid[] NN default `{}` | the prescriptions that used it at that move; the generator adds them no dose on that day (D-080) |
+
 Unique `(slot_time) where active`.
 
 ### 3.3 `staff_profiles`
@@ -295,7 +298,7 @@ Overdue and missed events are never cancelled; a supervisor can record Skipped o
 
 **Waiting for confirmation (D-065, D-067).** A prescription can still create doses when its stop date is empty or after today and its end date is empty or today or later. When `update_resident` deactivates a resident it sets `awaiting_confirmation_since` on each such prescription that is not already waiting, and its audit row holds `prescriptions_awaiting`. Reactivating changes nothing. A new or replacement prescription is never waiting. While a mark is set, no caller of `m05_generate_events` creates a dose for that prescription, so nothing becomes Overdue or Missed for it. A stop or replacement leaves the mark; once the stop date arrives it has no effect. `confirm_prescription` clears one mark and calls the generator in the same transaction, which creates the doses still ahead, also where a cancelled one exists for the same round and date; passed doses stay cancelled.
 
-**Slot changes.** `update_round_slot` (time change or deactivation) applies **from the next local day**: today's events are untouched. It cancels unrecorded events with `local_date > today` (`slot_changed`) and regenerates them with the new time. A new prescription created later today for that slot uses the slot's time at creation, if still in the future. A rename changes no existing event (they keep their `slot_label`).
+**Slot changes.** `update_round_slot` (time change or deactivation) applies **from the next local day**: today's events are untouched. It cancels unrecorded events with `local_date > today` that are not yet open (`slot_changed`; one already open keeps its old times, D-066) and regenerates them with the new time. The move adds no dose on its own day for a prescription that used the round then and had no dose for it that day (D-080). A new prescription created later today for that slot uses the slot's time at creation, if still in the future. A rename changes no existing event (they keep their `slot_label`).
 
 **Settings changes.** `update_settings`, only when `early_record_minutes`, `overdue_after_minutes` or `missed_after_minutes` actually changes, rewrites `opens_at`, `overdue_at` and `missed_at` **in place** on events whose effective state is `scheduled` (not yet started), computed from each event's own `scheduled_at`. It never cancels or regenerates anything, so event ids, dates and times (including a next-day slot change) are kept. Started events keep their stored times. Other settings (home name, demo flag, reminder lead time, late-entry limit, horizon) never touch events.
 

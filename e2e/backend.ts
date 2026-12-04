@@ -1,5 +1,6 @@
 import type { BrowserContext, Route } from "@playwright/test";
 import type { BoardRow } from "../src/features/doses/dose";
+import { demoSettings, writeFakeAdmin } from "../src/test/fake-admin";
 import type { ChainRow } from "../src/features/doses/chain";
 import {
   changeFakeRecord,
@@ -47,6 +48,8 @@ export interface Backend {
   doses: BoardRow[];
   /** The rows of `v_dose_record_chain`. */
   chain: ChainRow[];
+  slots: ReturnType<typeof demoSlots>;
+  settings: ReturnType<typeof demoSettings>;
   /** Ids already made, by idempotency key. */
   keys: KeyStore;
   recordKeys: RecordStore;
@@ -122,7 +125,7 @@ async function answer(route: Route, backend: Backend) {
         selectResidents(backend.residents, new URL(request.url()).searchParams),
       );
     case "/rest/v1/round_slots":
-      return reply(200, demoSlots());
+      return reply(200, backend.slots);
     case "/rest/v1/prescriptions":
       return reply(
         200,
@@ -148,6 +151,18 @@ async function answer(route: Route, backend: Backend) {
         json: rows,
       });
     }
+    case "/rest/v1/app_settings":
+      return reply(200, [backend.settings]);
+    case "/rest/v1/rpc/create_round_slot":
+    case "/rest/v1/rpc/update_round_slot":
+    case "/rest/v1/rpc/update_settings":
+      writeFakeAdmin(
+        new URL(request.url()).pathname.split("/").pop()!,
+        backend.settings,
+        backend.slots,
+        request.postDataJSON() as Record<string, unknown>,
+      );
+      return reply(200, { ok: true });
     case "/rest/v1/v_dose_record_chain":
       return reply(200, backend.chain);
     case "/rest/v1/rpc/correct_dose_record":
@@ -234,6 +249,8 @@ export async function mockBackend(
     prescriptions: [],
     doses: [],
     chain: [],
+    slots: demoSlots(),
+    settings: demoSettings(),
     keys: new Map(),
     recordKeys: new Map(),
     ...options,

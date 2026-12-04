@@ -1,6 +1,8 @@
 import { vi } from "vitest";
 import type { Role } from "../features/auth";
 import { createSupabaseClient } from "../shared/supabase/client";
+import type { SettingsRow } from "../features/admin/hooks/useSettings";
+import { demoSettings, writeFakeAdmin } from "./fake-admin";
 import {
   changeFakeRecord,
   recordFakeDose,
@@ -55,6 +57,7 @@ export interface FakeBackendOptions {
   residents?: ResidentRow[];
   prescriptions?: PrescriptionRow[];
   roundSlots?: SlotRow[];
+  settings?: SettingsRow;
   /** The rows of `v_dose_board`. */
   doses?: BoardRow[];
   /** The rows of `v_dose_record_chain`. */
@@ -139,6 +142,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
     residents: ResidentRow[];
     prescriptions: PrescriptionRow[];
     roundSlots: SlotRow[];
+    settings: SettingsRow;
     doses: BoardRow[];
     chain: ChainRow[];
   } = {
@@ -146,6 +150,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
     residents: demoResidents(),
     prescriptions: [],
     roundSlots: demoSlots(),
+    settings: demoSettings(),
     doses: [],
     chain: [],
     ...options,
@@ -204,6 +209,27 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
           : reply(200, selectResidents(server.residents, url.searchParams));
       case "/rest/v1/round_slots":
         return reply(200, server.roundSlots);
+      case "/rest/v1/app_settings":
+        return reply(200, [server.settings]);
+      case "/rest/v1/rpc/create_round_slot":
+      case "/rest/v1/rpc/update_round_slot":
+      case "/rest/v1/rpc/update_settings": {
+        if (server.writeUnreachable) throw new TypeError("offline");
+        if (server.writeError) {
+          return reply(400, {
+            code: "P0001",
+            message: server.writeError,
+            details: server.writeErrorDetail ?? "internal detail text",
+          });
+        }
+        writeFakeAdmin(
+          url.pathname.split("/").pop()!,
+          server.settings,
+          server.roundSlots,
+          JSON.parse(sent) as Record<string, unknown>,
+        );
+        return reply(200, { ok: true });
+      }
       case "/rest/v1/prescriptions":
         return server.prescriptionsDown
           ? reply(500, { message: "internal database text" })
