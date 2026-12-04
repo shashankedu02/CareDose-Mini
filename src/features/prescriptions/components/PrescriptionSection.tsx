@@ -10,6 +10,7 @@ import {
   type Prescription,
   type RoundSlot,
 } from "../prescription";
+import { canReplace } from "../replace";
 import { slotNames } from "../slot-names";
 import { ConfirmPrescription } from "./ConfirmPrescription";
 import { Detail, LoadProblem } from "./parts";
@@ -26,11 +27,14 @@ function Item({
   slots,
   manages,
   residentActive,
+  replaceable,
 }: {
   prescription: Prescription;
   slots: RoundSlot[];
   manages: boolean;
   residentActive: boolean;
+  /** Whether a new prescription can take its place (D-049, D-054). */
+  replaceable: boolean;
 }) {
   const words = en.prescriptions;
   const stopped = prescription.status === "stopped";
@@ -116,6 +120,15 @@ function Item({
           {action}
         </Link>
       )}
+      {manages && residentActive && replaceable && (
+        <Link
+          to={`/residents/${prescription.resident_id}/prescriptions/${prescription.id}/replace`}
+          className={`${textLink} mt-1 ml-4`}
+          aria-label={`${words.replace.action}: ${prescription.medicine_name}`}
+        >
+          {words.replace.action}
+        </Link>
+      )}
     </li>
   );
 }
@@ -145,6 +158,11 @@ export function PrescriptionSection({
               slots={slots.data ?? []}
               manages={manages}
               residentActive={residentActive}
+              replaceable={canReplace(
+                item,
+                prescriptions.data ?? [],
+                todayInIndia(),
+              )}
             />
           ))}
         </ul>

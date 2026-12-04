@@ -8,6 +8,7 @@ import {
 } from "../features/doses";
 import {
   AddPrescriptionScreen,
+  ReplacePrescriptionScreen,
   StopPrescriptionScreen,
 } from "../features/prescriptions";
 import {
@@ -57,6 +58,11 @@ const residentScreens = [
     path: "/residents/:residentId/prescriptions/new",
     roles: supervisors,
     page: <AddPrescriptionScreen />,
+  },
+  {
+    path: "/residents/:residentId/prescriptions/:prescriptionId/replace",
+    roles: supervisors,
+    page: <ReplacePrescriptionScreen />,
   },
   {
     path: "/residents/:residentId/prescriptions/:prescriptionId/stop",

@@ -66,6 +66,8 @@ export interface FakeBackendOptions {
   residentsDown?: boolean;
   /** The write functions refuse with this error code. */
   writeError?: string;
+  /** The `details` sent with that code, for instance the field it names. */
+  writeErrorDetail?: string;
   /** The write functions get no answer. */
   writeUnreachable?: boolean;
   /** The write functions are not answered until this settles. */
@@ -256,7 +258,7 @@ export function fakeBackend(options: FakeBackendOptions = {}) {
           return reply(400, {
             code: "P0001",
             message: server.writeError,
-            details: "internal detail text",
+            details: server.writeErrorDetail ?? "internal detail text",
           });
         }
         const args = JSON.parse(sent) as Record<string, unknown>;

@@ -74,6 +74,8 @@ export async function createPrescription(
   residentId: string,
   fields: PrescriptionFields,
   idempotencyKey: string,
+  /** The prescription this one replaces (T-038). */
+  replacesId: string | null = null,
 ): Promise<string> {
   const { data, error } = await client.rpc("create_prescription", {
     p_resident_id: residentId,
@@ -87,8 +89,7 @@ export async function createPrescription(
     p_start_date: fields.startDate,
     p_end_date: fields.endDate || null,
     p_slot_ids: fields.slotIds,
-    // Replacing is its own screen (T-038).
-    p_replaces_id: null,
+    p_replaces_id: replacesId,
     p_idempotency_key: idempotencyKey,
   });
   if (error) throw error;

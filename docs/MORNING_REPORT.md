@@ -6,15 +6,20 @@ The overnight branches of 2026-12-02 are merged into `main` (pull requests #10 t
 
 | # | Branch | Built on | Tip | Status |
 |---|---|---|---|---|
-| 1 | `docs/tracker-sync-and-t-038-answers` | `origin/main` (`bb413a3`) | `git rev-parse` | documents only |
+| 1 | `docs/tracker-sync-and-t-038-answers` | `origin/main` (`bb413a3`) | `6fe5edc` | documents only |
+| 2 | `feat/t-038-replace-screen` | branch 1 | `git rev-parse` (code: `092f7a8`) | replacement screen, against mocks |
 
 ```
 git push -u origin docs/tracker-sync-and-t-038-answers
+git push -u origin feat/t-038-replace-screen
 ```
 
 ## Checks
 
-Branch 1 changes documents only (Prettier check passed).
+| Branch | lint | typecheck | unit tests | build | browser (360 px, axe) |
+|---|---|---|---|---|---|
+| 1 | documents only, Prettier passed | | | | |
+| 2 | pass | pass | 387 / 387 | pass | 36 / 36, including the replacement |
 
 ## Planned database test count
 
@@ -22,9 +27,13 @@ Branch 1 changes documents only (Prettier check passed).
 
 ## Skipped or unverified
 
+- The replacement screen has never run against a real project or a phone.
+
 - The CI result of pull requests #10 to #14 was not seen here, in particular the job `race`, which does not block a merge. Please open it.
 
 ## Open safety questions for the medical reviewer
+
+- D-076: the replacement confirmation can only list doses already on the schedule (about two days). Is that enough?
 
 - D-072: the Handover lists doses recorded with a different quantity. FR-23 does not.
 - D-073: the history shows the record that stands now.

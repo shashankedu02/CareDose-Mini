@@ -22,11 +22,14 @@ function usePrescriptionWrite<Input>(write: (input: Input) => Promise<string>) {
   });
 }
 
-export function useCreatePrescription(residentId: string) {
+export function useCreatePrescription(
+  residentId: string,
+  replacesId: string | null = null,
+) {
   const client = useSupabase();
   return usePrescriptionWrite(
     ({ fields, key }: { fields: PrescriptionFields; key: string }) =>
-      createPrescription(client, residentId, fields, key),
+      createPrescription(client, residentId, fields, key, replacesId),
   );
 }
 

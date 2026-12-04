@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-04 (T-038: replacement screen, written against mocks)
+
+- Branch `feat/t-038-replace-screen`, stacked on `docs/tracker-sync-and-t-038-answers`. No migration.
+- Changed: "Replace" on the prescription list; `ReplacePrescriptionScreen`; `replace.ts`, `replace-problem.ts`, `useOldDoses.ts`; `replacementSchema`; `createPrescription` takes the replaced id; `replaces_prescription_id` is read with prescriptions; D-076.
+- Checks: lint, typecheck, unit tests (387) and build passed; all browser tests (36) passed at 360 px with a mocked network, with axe on the form and on the confirmation. No SQL changed.
+- Not done: never run against a real project or phone. The dose query for the old prescription has only met a mock.
+- Open for the medical reviewer: see D-075 and D-076.
+
 ## 2026-12-04 (tracker sync and the T-038 answers)
 
 - Branch `docs/tracker-sync-and-t-038-answers`, from `origin/main` (`bb413a3`, pull requests #10 to #14 merged).

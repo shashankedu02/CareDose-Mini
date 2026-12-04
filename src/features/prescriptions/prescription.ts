@@ -15,6 +15,8 @@ export interface Prescription {
   stop_effective_on: string | null;
   stop_reason: string | null;
   awaiting_confirmation_since: string | null;
+  /** The prescription this one replaced, if it is a replacement. */
+  replaces_prescription_id: string | null;
   prescription_slots: { round_slot_id: string }[];
 }
 
@@ -34,6 +36,7 @@ export const PRESCRIPTION_COLUMNS =
   "id, resident_id, medicine_name, strength_text, dose_quantity, dose_unit, " +
   "instruction_note, doctor_name, prescribed_on, start_date, end_date, " +
   "status, stop_effective_on, stop_reason, awaiting_confirmation_since, " +
+  "replaces_prescription_id, " +
   "prescription_slots(round_slot_id)";
 
 export interface RoundSlot {

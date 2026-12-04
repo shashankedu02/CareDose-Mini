@@ -532,3 +532,14 @@ Entry format: ID, date, status, context, decision, consequences.
 - The start date is filled in with today and can be changed (the tracker's wording was "typed by the supervisor"; the owner's answer is later).
 - `VALIDATION_FAILED` from the database: only the field it names is used, as a label from `en.ts`. The database's own text is never shown (CODING_STANDARDS).
 - Open for the medical reviewer: is the confirmation wording right; may a supervisor replace a prescription that is waiting for confirmation (the database allows it, and the new one does not wait, TC-P-13)?
+
+## D-076 Replacement screen: how it behaves (Accepted by default; provisional, pending real clinical review, 2026-12-04)
+- Context: building T-038 on D-075.
+- Decision:
+  - The route is `/residents/:residentId/prescriptions/:prescriptionId/replace`, supervisors only. "Replace" is offered on the prescription list for an active resident, on a prescription that is active or whose stop is still ahead, and that has no replacement yet (D-049, D-054).
+  - The old prescription is shown above the form (one column at 360 px).
+  - The form refuses a start date before today, after a stop that is already waiting on the old prescription, or while an earlier prescription in the chain still runs. The database checks the same.
+  - The confirmation is the check-against-the-note step with "What happens to the old prescription" added. The doses are read from `v_dose_board` (`prescription_id`, `local_date` from the start date) with the server's time, again every 15 seconds. **Replace cannot be pressed while that list cannot be read or was cut short.**
+  - Only doses already on the schedule can be listed (the generator's horizon, about two days); the screen says so, and says that a dose whose time passes before saving will stay.
+  - It also says that where an old dose stays for a round on a date, the new prescription adds none for it (D-019).
+- Consequences: no migration; `create_prescription` with `p_replaces_id`.
