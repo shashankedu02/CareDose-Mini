@@ -51,6 +51,9 @@ Every file, what it is for, and when to read it. Each fact lives in one owning d
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Hosted setup, release, pre-demo checklist, rollback | Deploying |
 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | The 5-minute demo flow and the backup plan | Rehearsing or giving the demo |
 | [SESSION_REPORT.md](SESSION_REPORT.md) | The latest working session: branches, checks, owner's steps | After a session |
+| [SLIDES_OUTLINE.md](SLIDES_OUTLINE.md) | Outline of the 5-minute pitch | Making or giving the slides |
+| [JUDGE_QA.md](JUDGE_QA.md) | Likely judge questions with short answers | Preparing for questions |
+| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | What is not built or not verified | Before claiming anything |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Symptoms and fixes | Something broke |
 
 ## Living records (update every session)
