@@ -4,6 +4,9 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+- A rewritten README with screenshots, an MIT licence, and old working notes moved to `docs/archive/`.
+
 ### Removed
 - The DEMO DATA banner. The public page and the sign-in screen still say the data is invented.
 
