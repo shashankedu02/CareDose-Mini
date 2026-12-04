@@ -2,6 +2,9 @@
 
 /* Design tokens. Text pairs must meet WCAG 2.2 AA contrast (NFR-05). */
 @theme {
+  --color-muted: #4a5a63;
+  --color-deep: #072f2e;
+  --color-mint: #9fe3d3;
   --color-surface: #ffffff;
   --color-ground: #f1f5f5;
   --color-accent-soft: #e0efee;

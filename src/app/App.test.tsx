@@ -72,7 +72,7 @@ describe("role-aware navigation (FR-02)", () => {
     expect(screen.queryByText(en.notAllowed.title)).not.toBeInTheDocument();
   });
 
-  test.each(["/", "/today", "/admin/staff"])(
+  test.each(["/sign-in", "/today", "/admin/staff"])(
     "signed out, %s shows sign-in with no navigation",
     async (path) => {
       await renderApp("signed-out", path);

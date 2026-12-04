@@ -78,8 +78,9 @@ const residentScreens = [
 export function App() {
   return (
     <Routes>
+      {/* Outside the app's shell: the public page has its own header. */}
+      <Route index element={<HomeRedirect />} />
       <Route element={<Layout />}>
-        <Route index element={<HomeRedirect />} />
         <Route path="sign-in" element={<SignInPage />} />
         {screens.map((screen) => (
           <Route

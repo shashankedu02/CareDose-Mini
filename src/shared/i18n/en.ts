@@ -562,4 +562,160 @@ export const en = {
     APPEND_ONLY: "Saved records cannot be changed or deleted.",
   },
   genericError: "Something went wrong. Please try again.",
+  // The public page at "/". Every figure is shown with its source, and nothing
+  // here may claim more than the app does.
+  landing: {
+    signIn: "Sign in",
+    how: "See how it works",
+    eyebrow: "For small old-age homes and orphanages in India",
+    title: "Every scheduled dose ends recorded by a person, or flagged Missed.",
+    lead: "CareDose is a phone-first web app for the people who give the medicines. It records what staff report. It is a demo, running on invented data.",
+    mock: {
+      caption: "Illustration with made-up data.",
+      today: "Today",
+      rounds: [
+        {
+          time: "Early morning, 7:00 AM",
+          medicine: "DEMO Clearin eye drops",
+          who: "DEMO Narasimhaiah, Room 6",
+          status: "missed",
+        },
+        {
+          time: "Breakfast, 8:15 AM",
+          medicine: "DEMO Soothex syrup",
+          who: "DEMO Philomena, Room 5",
+          status: "overdue",
+        },
+        {
+          time: "Breakfast, 8:15 AM",
+          medicine: "DEMO Metora",
+          who: "DEMO Basavaraju, Room 2",
+          status: "given",
+        },
+      ],
+    },
+    problem: {
+      title: "The problem",
+      lead: "Older people often take many medicines at once. On paper or from memory, it is hard to tell later whether each dose was given, skipped, refused or forgotten.",
+      source: "Source:",
+      ageing: {
+        a: "149",
+        aUnit: "million",
+        aText: "people in India were aged 60 or older in 2022 (10.5%).",
+        b: "347",
+        bUnit: "million",
+        bText: "projected by 2050 (20.8%).",
+        source: "UNFPA, India Ageing Report 2023.",
+      },
+      cost: {
+        prefix: "US$",
+        figure: "42",
+        unit: "billion",
+        text: "a year: the estimated worldwide cost of medication errors.",
+        harm: "About half of all preventable harm in medical care is medication-related, and a quarter of that is severe or life-threatening.",
+        source: "WHO, Medication Without Harm, 2022.",
+      },
+      many: {
+        title: "Among older Indian adults, pooled prevalence:",
+        items: [
+          { figure: "49", label: "polypharmacy" },
+          { figure: "31", label: "hyperpolypharmacy" },
+          { figure: "28", label: "potentially inappropriate medication" },
+        ],
+        source:
+          "Frontiers in Pharmacology, 2021, systematic review and meta-analysis.",
+      },
+      hospitals: {
+        tag: "Hospitals, not care homes",
+        figure: "34.11%",
+        text: "median medication-error rate reported by a review of Indian hospital settings covering 40 studies and 307,106 people treated there (2014 to April 2025). The median comes from the studies that reported this rate, not all 40.",
+        source:
+          "Epidemiology of Medication Errors in Indian Hospital Settings: A Systematic Literature Review, Indian Journal of Critical Care Medicine, 2025.",
+      },
+      gap: "We found no published national figure for medication errors in care homes.",
+    },
+    built: {
+      title: "What we built",
+      steps: [
+        {
+          title: "The supervisor enters the prescription",
+          text: "As written on the doctor's note, with the round times. CareDose never suggests, calculates or changes a dose.",
+        },
+        {
+          title: "The caregiver records it once",
+          text: "Given, Skipped or Refused. A second record of the same dose is not accepted.",
+        },
+        {
+          title: "The system flags what nobody recorded",
+          text: "With the default settings it marks a dose Overdue after 30 minutes and Missed after 2 hours, on its own.",
+        },
+      ],
+      more: [
+        {
+          title: "Handover at shift change",
+          text: "One list of what is not recorded and what was entered after it was Missed.",
+        },
+        {
+          title: "History for each resident",
+          text: "Every dose by date. A correction is kept beside the original entry.",
+        },
+      ],
+      rolesTitle: "Three roles",
+      roles: [
+        {
+          title: "Caregiver",
+          text: "Sees the round list and records each dose.",
+        },
+        {
+          title: "Supervisor",
+          text: "Enters prescriptions, follows what is late, corrects records and hands over.",
+        },
+        {
+          title: "Admin",
+          text: "Creates staff accounts and sets round times.",
+        },
+      ],
+    },
+    design: {
+      title: "Safety by design",
+      points: [
+        "Every dose record carries a name and a date.",
+        "Records are append-only.",
+        "Corrections are shown beside the original.",
+        "Overdue and Missed are set by the system, not by staff.",
+        "Roles limit who can enter prescriptions.",
+        "The demo uses synthetic data only.",
+      ],
+      trail:
+        "Together this creates a clear paper trail that makes unexplained changes visible.",
+      limit:
+        "CareDose records what staff report. It cannot check that a medicine was taken.",
+    },
+    next: {
+      title: "What is next",
+      items: [
+        {
+          title: "Push alerts",
+          text: "Not built yet. Overdue and Missed doses show on screen only.",
+        },
+        {
+          title: "Production deployment",
+          text: "Not done. What you can open today is a demo.",
+        },
+        {
+          title: "Clinical review",
+          text: "The medical rules are still waiting for it.",
+        },
+      ],
+    },
+    footer: {
+      team: "Team CareBridge",
+      college:
+        "B S Shashank Aradhya and Amrut Nanda, The Oxford College of Engineering, Bengaluru",
+      reviewer: "Vishwas KR, medical workflow reviewer",
+      rules: "Medical rules are provisional, pending clinical review.",
+      scope:
+        "A record-keeping tool, not medical advice. Not ready for real health data. All data shown is synthetic.",
+    },
+  },
 } as const;

@@ -1,0 +1,18 @@
+/* The public page only. No screen of the app imports this file's classes. */
+.lp-hero {
+  background: linear-gradient(160deg, #072f2e 0%, #0b4744 55%, #0f5f5c 100%);
+}
+
+.lp-glow {
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 36rem;
+  height: 36rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    rgb(96 214 190 / 0.22),
+    transparent
+  );
+  pointer-events: none;
+}

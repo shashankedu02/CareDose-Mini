@@ -5,6 +5,7 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 ## [Unreleased]
 
 ### Added
+- A public page at the start address that explains the problem, what is built, how records are kept and what is not built yet.
 - A clearer look: a centred column, a header with the role and Sign out, boxed lists and forms, and a labelled, coloured chip for each dose state (no change in behaviour; tested against a mocked server only).
 - Documentation set and AI development instructions for the one-loop scope (no application code yet).
 - App shell: a placeholder page with a DEMO DATA banner, set up as an installable web app (installation not yet tested on a phone).
