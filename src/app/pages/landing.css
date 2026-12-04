@@ -1,4 +1,4 @@
-/* The public page only. No screen of the app imports this file's classes. */
+/* The public page and sign-in only. No medication screen uses these classes. */
 .lp-hero {
   background: linear-gradient(160deg, #072f2e 0%, #0b4744 55%, #0f5f5c 100%);
 }
@@ -46,6 +46,11 @@
     animation: lp-rise 0.7s ease-out both;
   }
 
+  /* The sign-in card, as one piece. Nothing inside it moves. */
+  .si-fade {
+    animation: si-fade 0.6s ease-out both;
+  }
+
   .lp-reveal {
     transition:
       opacity 0.6s ease-out,
@@ -78,6 +83,12 @@
   from {
     opacity: 0;
     transform: translateY(1rem);
+  }
+}
+
+@keyframes si-fade {
+  from {
+    opacity: 0;
   }
 }
 

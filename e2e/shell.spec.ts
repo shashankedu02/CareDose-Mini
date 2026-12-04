@@ -47,6 +47,8 @@ for (const [role, paths] of Object.entries(screensByRole)) {
     page,
   }) => {
     await useRole(page, role as Visitor);
+    // Axe must not measure contrast while the sign-in card is still fading in.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of paths) {
       await test.step(path, async () => {
         await page.goto(path);

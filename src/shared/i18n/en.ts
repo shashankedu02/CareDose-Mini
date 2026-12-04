@@ -28,6 +28,11 @@ export const en = {
   },
   signOut: "Sign out",
   signInLead: "For the staff of the home.",
+  signInSide: {
+    headline: "Every dose, recorded by a person.",
+    line: "One step toward fewer medication errors.",
+    note: "Demo with invented data. Not for real health records.",
+  },
   about: "About CareDose",
   notifications: {
     notBuilt:

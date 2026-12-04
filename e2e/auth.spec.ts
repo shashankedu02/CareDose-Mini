@@ -43,6 +43,8 @@ test("the sign-in screen passes axe at 360 px, also with errors", async ({
   context,
 }) => {
   await mockBackend(context, { rejectSignIn: true });
+  // Axe must not measure contrast while the card is still fading in.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/sign-in");
   await expect(heading(page, "Sign in")).toBeVisible();
   await expectAccessibleAndFitting(page);
