@@ -12,6 +12,14 @@ Entry format:
 - Open: ...
 ```
 
+## 2026-12-04 (T-027: corrections, voids and re-entry in the database, awaiting CI)
+
+- Branch `feat/t-027-corrections`, stacked on `feat/t-038-replace-screen`.
+- Changed: migration `20261204100000_dose_corrections.sql` (`correct_dose_record`, `void_dose_record`, `m05_attach_record` also for a void, view `v_dose_record_chain`); `m06_03_corrections.test.sql` (78); `m02_01` expects twelve relations; `m02_03` lists the two functions; D-077.
+- Expected CI, `database` job: **`Files=19, Tests=882`** (script count 881, plus 1 in the smoke test): 798, +78, +6 in `m02_01`.
+- Checks: **no SQL has run.** The plan-count script passed; the SQL was checked by reading. Apply the migration before releasing any screen that uses it.
+- Not covered: two supervisors in two real sessions (TC-D-13's INT part).
+
 ## 2026-12-04 (T-038: replacement screen, written against mocks)
 
 - Branch `feat/t-038-replace-screen`, stacked on `docs/tracker-sync-and-t-038-answers`. No migration.

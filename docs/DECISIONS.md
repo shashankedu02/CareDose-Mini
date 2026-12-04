@@ -543,3 +543,19 @@ Entry format: ID, date, status, context, decision, consequences.
   - Only doses already on the schedule can be listed (the generator's horizon, about two days); the screen says so, and says that a dose whose time passes before saving will stay.
   - It also says that where an old dose stays for a round on a date, the new prescription adds none for it (D-019).
 - Consequences: no migration; `create_prescription` with `p_replaces_id`.
+
+## D-077 Corrections, voids and re-entry: how the database does it (Accepted by default; provisional, pending real clinical review, 2026-12-04)
+- Context: T-027. FR-20, FR-14, DATABASE_SCHEMA 3.8, 5.1 to 5.3 and 6, API_DOCUMENTATION 1 and 3, D-017, D-057, D-059, D-070.
+- Decision:
+  - **Re-entry after a void of a dose that time has made Missed** is `recorded_after_missed` true (the column means "recorded while the dose was Missed"). The Missed mark is set if the minute job had not set it yet, with its `dose.missed` audit row, so the result does not depend on when the job last ran (FR-14).
+  - **A correction of a standing record** is `recorded_after_missed` false: the dose was recorded, not Missed. The dose's Missed mark is never cleared. So "recorded after being Missed" for a dose is read from the dose's mark as well as from the standing record; screens must use both.
+  - **No time limit** on a correction or a re-entry (DATABASE_SCHEMA 5.2). A stopped prescription or an inactive resident does not prevent either.
+  - **Clock:** `correct_dose_record` reads the server clock after it has locked the dose and judges by it (D-070). A void takes its state from `m05_recompute_event` as built (D-059); if the dose turns Missed during a wait, the minute job stamps it and the screens already compute the state by time.
+  - **Order of checks:** sign-in, supervisor, lock, key present, replay, `NOT_FOUND`, head, then the fields. `void_dose_record`: no record at all is `NOT_RECORDED`; another head than expected is `STALE_RECORD`; a head that is already a void is `NOT_RECORDED`. `correct_dose_record` on a dose with no record is `STALE_RECORD`.
+  - **Returns:** `correct_dose_record`: `ok`, `record_id`, `state` `recorded`, `replayed`. `void_dose_record`: `ok`, `record_id`, `replayed` (no state: it may have changed since).
+  - **Audit:** `dose.corrected` and `dose.voided`, entity `dose_record`, with `dose_event_id` and `supersedes_id` (and the outcome for a correction). Never the reason.
+  - `m05_attach_record` is replaced by the new migration to accept a void (one update: no current record, no recorded time, the state from `m05_recompute_event`).
+  - `v_dose_record_chain` is made in the same migration, with the columns of DATABASE_SCHEMA section 6. The tracker lists it under T-028; T-029's chain display needs it. `v_dose_history` and `v_handover` are still not built.
+- Consequences: new migration `20261204100000_dose_corrections.sql`; tests `m06_03_corrections` (78), `m02_01` (+6 for the view), `m02_03` lists. No existing migration changed.
+- **Open for the medical reviewer:** (1) should a dose that was recorded in time, removed as a mistake long afterwards and entered again, count as "recorded after it was Missed"? As built, it does. (2) Should corrections have a time limit? None is documented.
+- Open for the owner: DATABASE_SCHEMA section 6 words `v_handover` with the column `recorded_after_missed` only; DATA_FLOW says "events recorded after being missed". When the view is built it should use the dose's mark too.
