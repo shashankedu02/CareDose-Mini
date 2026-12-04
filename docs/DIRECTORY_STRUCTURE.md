@@ -7,6 +7,7 @@ caredose-mini/
 ├── CLAUDE.md                     # master AI instructions
 ├── AGENTS.md                     # short rules for any AI agent
 ├── README.md
+├── LICENSE
 ├── CHANGELOG.md
 ├── .github/workflows/ci.yml      # app checks and database tests (D-035)
 ├── .claude/
