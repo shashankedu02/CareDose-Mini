@@ -1,14 +1,27 @@
 import { useState } from "react";
+import { Link } from "react-router";
+import { useAuth } from "../../auth";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
-import { button, field } from "../../../shared/ui/classes";
+import { button, field, textLink } from "../../../shared/ui/classes";
+import { chainOf, hasChain, type ChainRow } from "../chain";
 import { isVoided, statusOf, type BoardRow } from "../dose";
 import { groupByDate, isCorrected, wasMissed } from "../history";
 import { useResidentHistory } from "../hooks/useHistory";
+import { useRecordChain } from "../hooks/useRecordChain";
 import { TooManyDoses } from "../hooks/useTodayBoard";
+import { ChainList } from "./ChainList";
 import { StatusBadge } from "./parts";
 
-function HistoryEntry({ row }: { row: BoardRow }) {
+interface EntryProps {
+  row: BoardRow;
+  /** Every entry of the dose, when it was corrected or had one removed. */
+  chain: ChainRow[] | null;
+  /** A supervisor can open the dose to correct it. */
+  manages: boolean;
+}
+
+function HistoryEntry({ row, chain, manages }: EntryProps) {
   const words = en.doses;
   const done = row.effective_state === "recorded";
   const unit =
@@ -44,6 +57,20 @@ function HistoryEntry({ row }: { row: BoardRow }) {
         <span className="text-sm">{words.history.corrected}</span>
       )}
       {isVoided(row) && <span className="font-semibold">{words.voided}</span>}
+      {hasChain(row) && chain && (
+        <div className="mt-1">
+          <ChainList entries={chain} unit={unit} />
+        </div>
+      )}
+      {manages && (done || isVoided(row)) && (
+        <Link
+          to={`/today/${row.dose_event_id}`}
+          className={`${textLink} self-start`}
+          aria-label={`${words.history.open}: ${row.medicine_name}, ${formatDate(row.local_date)}, ${formatTime(row.scheduled_at)}`}
+        >
+          {words.history.open}
+        </Link>
+      )}
     </li>
   );
 }
@@ -59,6 +86,11 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
   const to = draft.to ?? history.data?.to ?? "";
   const valid = from !== "" && to !== "" && from <= to;
   const days = history.data ? groupByDate(history.data.rows) : [];
+  const chains = useRecordChain(
+    history.data?.rows.filter(hasChain).map((row) => row.dose_event_id) ?? [],
+  );
+  const { auth } = useAuth();
+  const manages = auth.status === "signed-in" && auth.role === "supervisor";
 
   return (
     <section aria-labelledby="history-heading" className="mt-6">
@@ -130,6 +162,18 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
           <p className="mt-3 text-sm">
             {`${formatDate(history.data.from)} - ${formatDate(history.data.to)}`}
           </p>
+          {chains.isError && (
+            <div role="alert" className="flex flex-col items-start gap-2">
+              <p className="font-semibold">{en.doses.chain.loadFailed}</p>
+              <button
+                type="button"
+                className={button}
+                onClick={() => void chains.refetch()}
+              >
+                {en.doses.retry}
+              </button>
+            </div>
+          )}
           {days.length === 0 ? (
             <p className="py-3">{words.empty}</p>
           ) : (
@@ -138,7 +182,16 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
                 <h3 className="font-bold">{formatDate(day.localDate)}</h3>
                 <ul className="divide-y divide-line border-y border-line">
                   {day.rows.map((row) => (
-                    <HistoryEntry key={row.dose_event_id} row={row} />
+                    <HistoryEntry
+                      key={row.dose_event_id}
+                      row={row}
+                      manages={manages}
+                      chain={
+                        chains.data
+                          ? chainOf(chains.data, row.dose_event_id)
+                          : null
+                      }
+                    />
                   ))}
                 </ul>
               </section>

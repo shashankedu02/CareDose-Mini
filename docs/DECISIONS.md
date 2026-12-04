@@ -559,3 +559,15 @@ Entry format: ID, date, status, context, decision, consequences.
 - Consequences: new migration `20261204100000_dose_corrections.sql`; tests `m06_03_corrections` (78), `m02_01` (+6 for the view), `m02_03` lists. No existing migration changed.
 - **Open for the medical reviewer:** (1) should a dose that was recorded in time, removed as a mistake long afterwards and entered again, count as "recorded after it was Missed"? As built, it does. (2) Should corrections have a time limit? None is documented.
 - Open for the owner: DATABASE_SCHEMA section 6 words `v_handover` with the column `recorded_after_missed` only; DATA_FLOW says "events recorded after being missed". When the view is built it should use the dose's mark too.
+
+## D-078 Correction, removal and re-entry screens (Accepted by default; provisional, pending real clinical review, 2026-12-04)
+- Context: T-029, on D-077.
+- Decision:
+  - A supervisor changes a record on the record sheet (`/today/:id`), reached from Today, Handover or the resident's history ("Open this dose"). Caregivers read; they have no buttons.
+  - **Correct this record**, **Remove this record** and, after a removal, **Enter this dose again**. Nothing is filled in for a correction or a re-entry: what happened, the quantity, the real time and a reason are all typed (as for a late entry, D-071). The planned quantity is shown as text.
+  - A removal says what it will do, needs a reason, and has its own button, "Yes, remove".
+  - The form works on the record that was on screen when it opened. If another record stands by then, saving is disabled and says so; the database would refuse it too (`STALE_RECORD`).
+  - A retry of the same attempt keeps its idempotency key.
+  - Corrected or removed doses show **every entry**, the first one first, each with who, when and why, on the record sheet and in the resident's history. The one that counts is marked; earlier ones say "replaced, kept".
+  - "Recorded after it was Missed" now also goes by the dose's Missed mark (D-077), on Today, the sheet and Handover.
+- Consequences: no migration. Needs `20261204100000_dose_corrections.sql` applied before release: the history reads `v_dose_record_chain`.
