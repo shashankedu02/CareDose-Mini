@@ -3,7 +3,12 @@ import { useAuth } from "../../auth";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, card, cardList } from "../../../shared/ui/classes";
+import {
+  sectionTitle,
+  button,
+  card,
+  cardList,
+} from "../../../shared/ui/classes";
 import { Page } from "../../../shared/ui/Page";
 import { AwaitingToday } from "../../prescriptions";
 import { isVoided, statusOf, type BoardRow } from "../dose";
@@ -11,6 +16,9 @@ import { groupHandover } from "../handover";
 import { useHandover } from "../hooks/useHandover";
 import { TooManyDoses } from "../hooks/useTodayBoard";
 import { StatusBadge, StopNotice } from "./parts";
+import { Skeleton } from "../../../shared/ui/Skeleton";
+import { EmptyState } from "../../../shared/ui/EmptyState";
+import { CircleCheck } from "lucide-react";
 
 function Entry({
   row,
@@ -93,10 +101,13 @@ function Part({
   const heading = `handover-${id}`;
   return (
     <section aria-labelledby={heading} className="mt-6">
-      <h2 id={heading} className="text-xl font-semibold">
+      <h2 id={heading} className={`${sectionTitle}`}>
         {`${title}: ${rows.length}`}
       </h2>
-      <p>{help}</p>
+      <p className="text-sm text-muted">{help}</p>
+      {rows.length === 0 && (
+        <EmptyState icon={CircleCheck} text={en.nothingHere} />
+      )}
       {rows.length > 0 && (
         <ul className={cardList}>
           {rows.map((row) => (
@@ -132,11 +143,7 @@ export function HandoverScreen() {
 
   return (
     <Page title={en.screens.handover}>
-      {!board.data && board.isPending && (
-        <p role="status" className="mt-3">
-          {en.loading}
-        </p>
-      )}
+      {!board.data && board.isPending && <Skeleton />}
       {!board.data && !board.isPending && (
         <div className="mt-3 flex flex-col items-start gap-3">
           <p role="alert">{failure}</p>

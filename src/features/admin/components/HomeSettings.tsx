@@ -3,7 +3,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { en } from "../../../shared/i18n/en";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
-import { button, card, quietButton } from "../../../shared/ui/classes";
+import {
+  sectionTitle,
+  button,
+  card,
+  quietButton,
+} from "../../../shared/ui/classes";
 import {
   useSaveSettings,
   useSettings,
@@ -12,6 +17,7 @@ import {
 import { adminProblem } from "../problem";
 import { settingsSchema, type SettingsValues } from "../schemas";
 import { TextField } from "./fields";
+import { Skeleton } from "../../../shared/ui/Skeleton";
 
 const words = en.admin.settings;
 
@@ -187,13 +193,13 @@ export function HomeSettings() {
 
   return (
     <section aria-labelledby="settings-heading" className="mt-6">
-      <h2 id="settings-heading" className="text-xl font-semibold">
+      <h2 id="settings-heading" className={`${sectionTitle}`}>
         {words.title}
       </h2>
       {opened && current ? (
         <Form saved={current} />
       ) : settings.isFetching ? (
-        <p role="status">{en.loading}</p>
+        <Skeleton />
       ) : (
         <div className="flex flex-col items-start gap-3 py-2">
           <p role="alert">{words.loadFailed}</p>

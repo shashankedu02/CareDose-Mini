@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useAuth } from "../features/auth";
-import { en } from "../shared/i18n/en";
+import { Skeleton } from "../shared/ui/Skeleton";
 import {
   AccountInactivePage,
   AccountUnavailablePage,
@@ -14,7 +14,7 @@ import {
 export function AccountGate({ children }: { children: ReactNode }) {
   const { auth } = useAuth();
 
-  if (auth.status === "loading") return <p role="status">{en.loading}</p>;
+  if (auth.status === "loading") return <Skeleton />;
   if (auth.status === "inactive") return <AccountInactivePage />;
   if (auth.status === "unavailable") return <AccountUnavailablePage />;
   if (auth.status === "signed-in" && auth.mustChangePassword) {

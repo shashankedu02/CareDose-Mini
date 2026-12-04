@@ -12,9 +12,11 @@ import { LoadProblem } from "./LoadProblem";
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-semibold">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       {/* As written, line breaks included. Never read by code (FR-05). */}
-      <dd className="whitespace-pre-wrap wrap-anywhere">{value}</dd>
+      <dd className="font-semibold whitespace-pre-wrap wrap-anywhere">
+        {value}
+      </dd>
     </div>
   );
 }

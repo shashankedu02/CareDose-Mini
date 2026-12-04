@@ -27,6 +27,13 @@ export const en = {
     notConfigured: "Sign-in is not set up on this app. Ask your admin.",
   },
   signOut: "Sign out",
+  signInLead: "For the staff of the home.",
+  about: "About CareDose",
+  notifications: {
+    notBuilt:
+      "Push alerts are not built yet. Overdue and Missed doses show on the Today and Handover screens.",
+  },
+  nothingHere: "Nothing here.",
   loading: "Loading...",
   accountInactive: {
     title: "Account deactivated",

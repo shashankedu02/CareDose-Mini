@@ -1,6 +1,6 @@
 # Demo script (5 minutes)
 
-App: https://caredose-mini.pages.dev, on the hosted dev project. All data is made up and the DEMO DATA banner stays on screen. No password is written here: keep them with the team.
+App: https://caredose-mini.pages.dev, on the hosted dev project. All data is made up and the DEMO DATA banner stays on screen. No password is written here: keep them with the team. Signed out, the address shows the public page; press **Sign in**.
 
 ## Before the day
 
@@ -28,7 +28,7 @@ State at 9:00 AM:
 | 8:00 PM yesterday | Basavaraju | Corrected (Given, then Refused) |
 | 8:00 PM yesterday | Narasimhaiah | Missed |
 
-Use two devices, already signed in: the **supervisor** on a laptop, the **caregiver** on a phone (about 360 px wide). Do not open the Notifications tab: it is not built yet.
+Use two devices, already signed in: the **supervisor** on a laptop, the **caregiver** on a phone (about 360 px wide). The Notifications tab only says that push alerts are not built yet.
 
 ## The five minutes
 

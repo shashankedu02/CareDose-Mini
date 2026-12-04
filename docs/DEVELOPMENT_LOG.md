@@ -5,6 +5,13 @@ Newest entry first. Add an entry at the end of each working session or finished 
 Entry format:
 
 ```
+## 2026-12-04 (landing page and front-end polish)
+
+- Branch `feat/landing-and-polish`, from `origin/main` (`7d96376`).
+- Changed: `FRONTEND_AUDIT.md`; public page at "/" with motion (D-087); tab icons, header, skeletons, empty states, Notifications card, cards and headings. No database change, no new dependency.
+- Checks: lint, typecheck, unit tests, build and browser tests against a pretend server. Not seen on a real phone.
+- Audit points left open: 11 (record sheet layout), 17 (header height), 19 stays as intended (no motion on app screens), 20 (settings grouping).
+
 ## 2026-12-04 (demo day pack, documents only)
 
 - Branch `docs/demo-day-pack`, from `feat/design-pass` (`36f41da`).

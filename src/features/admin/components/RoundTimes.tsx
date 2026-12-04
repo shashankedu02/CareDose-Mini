@@ -5,6 +5,7 @@ import { en } from "../../../shared/i18n/en";
 import { formatSlotTime } from "../../../shared/lib/time";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
 import {
+  sectionTitle,
   button,
   card,
   cardList,
@@ -19,6 +20,9 @@ import {
 import { adminProblem } from "../problem";
 import { roundTimeSchema, type RoundTimeValues } from "../schemas";
 import { TextField } from "./fields";
+import { Skeleton } from "../../../shared/ui/Skeleton";
+import { EmptyState } from "../../../shared/ui/EmptyState";
+import { Clock } from "lucide-react";
 
 const words = en.admin.slots;
 
@@ -270,14 +274,14 @@ export function RoundTimes() {
 
   return (
     <section aria-labelledby="slots-heading" className="mt-4">
-      <h2 id="slots-heading" className="text-xl font-semibold">
+      <h2 id="slots-heading" className={`${sectionTitle}`}>
         {words.title}
       </h2>
       <p>{words.help}</p>
       <Add />
       {slots.data ? (
         slots.data.length === 0 ? (
-          <p className="py-3">{words.empty}</p>
+          <EmptyState icon={Clock} text={words.empty} />
         ) : (
           <ul className={cardList}>
             {slots.data.map((slot) => (
@@ -286,7 +290,7 @@ export function RoundTimes() {
           </ul>
         )
       ) : slots.isPending ? (
-        <p role="status">{en.loading}</p>
+        <Skeleton />
       ) : (
         <div className="flex flex-col items-start gap-3 py-2">
           <p role="alert">{words.loadFailed}</p>

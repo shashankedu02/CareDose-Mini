@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { en } from "../../../shared/i18n/en";
 import { useOnlineStatus } from "../../../shared/lib/useOnlineStatus";
 import {
+  sectionTitle,
   button,
   card,
   cardList,
@@ -21,6 +22,7 @@ import {
 import { staffProblem } from "../problem";
 import { staffSchema, type StaffValues } from "../schemas";
 import { TextField } from "./fields";
+import { Skeleton } from "../../../shared/ui/Skeleton";
 
 const words = en.admin.staff;
 
@@ -282,7 +284,7 @@ export function StaffScreen() {
           {words.add}
         </button>
       )}
-      <h2 className="mt-4 text-xl font-semibold">{words.listTitle}</h2>
+      <h2 className={`mt-4 ${sectionTitle}`}>{words.listTitle}</h2>
       <p className="text-sm">{words.help}</p>
       {staff.data ? (
         <ul className={cardList}>
@@ -291,7 +293,7 @@ export function StaffScreen() {
           ))}
         </ul>
       ) : staff.isPending ? (
-        <p role="status">{en.loading}</p>
+        <Skeleton />
       ) : (
         <div className="flex flex-col items-start gap-3 py-2">
           <p role="alert">{words.loadFailed}</p>

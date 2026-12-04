@@ -1,3 +1,13 @@
+import {
+  Bell,
+  CalendarCheck,
+  ClipboardList,
+  HeartPulse,
+  Settings,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { SignOutButton, useAuth } from "../features/auth";
 import { en } from "../shared/i18n/en";
@@ -10,15 +20,30 @@ import { screensFor } from "./screens";
 // The content column, centred: narrow on a phone, wider on a desktop.
 const column = "mx-auto w-full max-w-[480px] md:max-w-[720px]";
 
+// Beside each word, never instead of it.
+const icons: Record<string, LucideIcon> = {
+  "/today": CalendarCheck,
+  "/handover": ClipboardList,
+  "/residents": Users,
+  "/notifications": Bell,
+  "/admin/staff": UserCog,
+  "/admin/settings": Settings,
+};
+
 // The current screen is marked by a top bar and heavier text, not colour alone.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
-    "flex min-h-14 items-center justify-center border-t-4 px-1 py-2 text-center text-sm wrap-anywhere",
+    "flex min-h-16 flex-col items-center justify-center gap-1 border-t-4 py-1.5 text-center text-xs",
     "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent",
     isActive
       ? "border-accent bg-accent-soft font-bold text-accent"
-      : "border-transparent text-ink",
+      : "border-transparent text-muted",
   ].join(" ");
+
+function TabIcon({ path }: { path: string }) {
+  const Icon = icons[path];
+  return Icon ? <Icon aria-hidden="true" size={22} /> : null;
+}
 
 export function Layout() {
   const { auth } = useAuth();
@@ -33,11 +58,21 @@ export function Layout() {
           <div
             className={`${column} flex min-h-16 items-center justify-between gap-3 px-4 py-2`}
           >
-            <div className="min-w-0">
-              <p className="text-lg font-bold text-accent">{en.appName}</p>
-              {auth.status === "signed-in" && (
-                <p className="text-sm">{en.admin.staff.roles[auth.role]}</p>
-              )}
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white"
+              >
+                <HeartPulse size={22} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg leading-tight font-bold">{en.appName}</p>
+                {auth.status === "signed-in" && (
+                  <p className="text-sm leading-tight text-muted">
+                    {en.admin.staff.roles[auth.role]}
+                  </p>
+                )}
+              </div>
             </div>
             {auth.status === "signed-in" && <SignOutButton />}
           </div>
@@ -58,6 +93,7 @@ export function Layout() {
             {screensFor(auth.role).map((screen) => (
               <li key={screen.path} className="min-w-0 flex-1">
                 <NavLink to={screen.path} className={linkClass}>
+                  <TabIcon path={screen.path} />
                   {screen.label}
                 </NavLink>
               </li>

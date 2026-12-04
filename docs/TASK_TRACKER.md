@@ -46,6 +46,7 @@ Status values: `todo`, `in_progress`, `blocked`, `done`. A task is `done` only w
 
 ## Notes
 
+- **2026-12-04, `feat/landing-and-polish`:** public page (D-087) and front-end polish; not merged. T-032 (accessibility pass, install help, update prompt) stays `todo`.
 - **State on 2026-12-04, from the git log.** `origin/main` is `0b800ed`. Merged that day: pull requests #15 (tracker sync, `4543a76`), #16 (T-038, `05b58b6`), #17 (T-027 and `v_dose_record_chain`, `6b56f54`), #18 (T-029, `2b76f9c`), #19 (`v_handover`, `8f88103`), #20 (T-031, `891d873`), #21 (T-030, `d117999`) and #22 (T-023, subscriptions only, `0b800ed`). Pushed but not merged: `feat/demo-seed`, `feat/function-origin-limit`, `feat/design-pass`. **No status was changed:** the repository holds no CI result for #15 to #22, no run on a real project or phone, and a task is `done` only when its checks pass. Older notes below that say "written" or "awaiting CI" for these tasks describe the time before the merge.
 - **T-039 done:** the confirmation after reactivation is merged (pull request #7, `0142f4c`), and CI is green on `main`, as reported by the owner. It changes what T-022 built. The screens were tested against mocks only. Provisional, pending real clinical review.
 - **T-028 shows prescriptions awaiting confirmation on the handover list** (D-067), and lists doses recorded with a different quantity (D-072, an addition to FR-23).

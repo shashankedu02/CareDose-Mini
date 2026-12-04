@@ -3,7 +3,13 @@ import { Link } from "react-router";
 import { useAuth } from "../../auth";
 import { en } from "../../../shared/i18n/en";
 import { formatDate, formatTime } from "../../../shared/lib/time";
-import { button, card, field, textLink } from "../../../shared/ui/classes";
+import {
+  sectionTitle,
+  button,
+  card,
+  field,
+  textLink,
+} from "../../../shared/ui/classes";
 import { chainOf, hasChain, type ChainRow } from "../chain";
 import { isVoided, statusOf, type BoardRow } from "../dose";
 import { groupByDate, isCorrected, wasMissed } from "../history";
@@ -12,6 +18,9 @@ import { useRecordChain } from "../hooks/useRecordChain";
 import { TooManyDoses } from "../hooks/useTodayBoard";
 import { ChainList } from "./ChainList";
 import { StatusBadge } from "./parts";
+import { Skeleton } from "../../../shared/ui/Skeleton";
+import { EmptyState } from "../../../shared/ui/EmptyState";
+import { History } from "lucide-react";
 
 interface EntryProps {
   row: BoardRow;
@@ -94,7 +103,7 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
 
   return (
     <section aria-labelledby="history-heading" className="mt-6">
-      <h2 id="history-heading" className="text-xl font-semibold">
+      <h2 id="history-heading" className={`${sectionTitle}`}>
         {words.title}
       </h2>
       <form
@@ -136,11 +145,7 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
         </button>
       </form>
 
-      {history.isPending && (
-        <p role="status" className="mt-3">
-          {en.loading}
-        </p>
-      )}
+      {history.isPending && <Skeleton />}
       {history.isError && (
         <div role="alert" className="mt-3 flex flex-col items-start gap-3">
           <p>
@@ -175,7 +180,7 @@ export function ResidentHistory({ residentId }: { residentId: string }) {
             </div>
           )}
           {days.length === 0 ? (
-            <p className="py-3">{words.empty}</p>
+            <EmptyState icon={History} text={words.empty} />
           ) : (
             days.map((day) => (
               <section key={day.localDate} className="mt-3">
