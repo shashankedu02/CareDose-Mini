@@ -601,7 +601,7 @@ Entry format: ID, date, status, context, decision, consequences.
   - `complete_password_change`: any active staff, for their own row.
   - `admin-create-staff` answers `{ ok: true, user_id, temporary_password }`, or `{ ok: false, code }` with `NOT_AUTHENTICATED` (401), `FORBIDDEN` (403), `VALIDATION_FAILED` (400), `EMAIL_EXISTS` (409) or `STAFF_CREATE_FAILED` (500). The temporary password is 16 random characters. Its steps are in `handler.ts`, tested without the runtime; `index.ts` connects them to Auth and the database. It allows any web origin: it acts only on the caller's own token.
   - The screen shows the temporary password once and does not keep it. The role list has no preselection.
-  - An account still marked `must_change_password` sees only the "Choose your own password" screen (at least 8 characters) until it is done. A screen control only (D-023). Offline, nobody is held back.
+  - An account still marked `must_change_password` sees only the "Choose your own password" screen (at least 10 characters since 6 Dec 2026) until it is done. A screen control only (D-023). Offline, nobody is held back.
 - Consequences: migration `20261205110000_staff_functions.sql`; Edge Function `supabase/functions/admin-create-staff` (**not deployed, never run**).
 - Open for the owner: seeded demo accounts and the first hand-made admin carry `must_change_password` true, so they meet the password screen at their first sign-in.
 
@@ -650,3 +650,9 @@ Entry format: ID, date, status, context, decision, consequences.
 - Context: replaces the open D-014.
 - Decision: the repository is under the MIT licence, "Copyright (c) 2026 CareDose contributors" (`LICENSE`). `package.json` names the licence and has no author field.
 - Consequences: anyone may use, change and share the code, keeping the notice. It comes with no warranty, and nothing here makes the app fit for real health data.
+
+## D-090 Security audit follow-ups: headers file and a 10-character password policy (Owner asked for "fix all", 2026-12-06)
+- Context: the security audit of 6 Dec 2026 found no `_headers` file (the CSP in SECURITY section 6 was only described) and a 6-character, no-rules Auth password policy.
+- Decision: `public/_headers` sets CSP (`connect-src` limited to the app and `https://*.supabase.co`), nosniff, referrer, permissions and HSTS headers, and keeps `sw.js` uncached. `supabase/config.toml` now requires 10 characters with letters and digits; the change-password form and its message match (10). Generated temporary passwords (16 characters with capital, small letter and digit) already meet it.
+- Not changed: D-023 stays. Making the server enforce `must_change_password` would lock out every row that defaults to true, including every pgTAP fixture and the seeded demo accounts, and cannot be run without Docker here. It needs its own owner decision and a CI-checked migration (see KNOWN_LIMITATIONS).
+- Open for the owner: the hosted Supabase project has its own Auth password settings (set the same rule in the dashboard); once the project exists, replace the wildcard Supabase origin in `_headers` with the project origin.

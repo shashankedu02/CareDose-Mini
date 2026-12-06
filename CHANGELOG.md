@@ -4,6 +4,10 @@ All notable user-visible changes to CareDose (Mini). Format follows Keep a Chang
 
 ## [Unreleased]
 
+### Security
+- Cloudflare Pages security headers (`public/_headers`): strict CSP, nosniff, referrer, permissions and HSTS.
+- New passwords need 10 characters with letters and digits (local Auth config and the change-password form).
+
 ### Changed
 - A rewritten README with screenshots, an MIT licence, and old working notes moved to `docs/archive/`.
 

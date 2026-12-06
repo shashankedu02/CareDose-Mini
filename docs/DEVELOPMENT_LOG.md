@@ -593,3 +593,10 @@ Tags: [S] medicine safety or dose behaviour, [R] roles, [X] documents conflict, 
 - Checks: none (documentation only; no application code exists yet).
 - Decisions: D-001 to D-016 recorded in DECISIONS.md. D-008 (Web Push library) remains open pending the Milestone 0 spike.
 - Open: choose a licence (D-014; chosen later, D-089); confirm the wording of the medical reviewer's college name; confirm MedCypher's progress-update dates with the organisers; confirm the Viksit Bharat state round date; confirm round slot times with the medical reviewer.
+
+## 2026-12-06 (security audit follow-ups)
+
+- Changed: added `public/_headers` (CSP, nosniff, referrer, permissions, HSTS); local Auth password policy 10 characters with letters and digits; form and message match; tests `security-headers.test.ts` and `schemas.test.ts`; D-090.
+- Checks: not run locally (no node_modules and no registry access here); lint, typecheck and Vitest are left to CI. `db:test` needs Docker and was not run.
+- Decisions: D-090. Server-side enforcement of `must_change_password` was NOT done (reverses D-023, touches every fixture).
+- Open: the hosted project's Auth password settings and the Supabase origin in `_headers`.

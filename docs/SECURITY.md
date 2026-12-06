@@ -28,7 +28,7 @@
 - Roles: caregiver, supervisor, admin; exactly one per person; inactive staff are denied by RLS and by every function.
 - The browser stores the Supabase session and, for an offline start, the signed-in person's id and role (D-042). The stored role only chooses which screens show. Sign-out removes both.
 - Role matrix and RLS summary: DATABASE_SCHEMA section 7. Function permissions: API_DOCUMENTATION section 3.
-- Deactivating staff (`set_staff_active`) denies every read and write through RLS and the functions and stops notifications; v1 does not ban the Auth user, so sign-in itself may still succeed but shows nothing. The forced password change is a screen control only in v1 (the server does not enforce it); real accounts must be given strong temporary passwords and told to change them.
+- Deactivating staff (`set_staff_active`) denies every read and write through RLS and the functions and stops notifications; v1 does not ban the Auth user, so sign-in itself may still succeed but shows nothing. The forced password change is a screen control only in v1 (the server does not enforce it); real accounts must be given strong temporary passwords and told to change them. New passwords need 10 characters with letters and digits (D-090); set the same rule in the hosted project's Auth settings.
 - Helper functions used by RLS are `security definer` and executable by `authenticated`; all other internal functions are not (TC-A-07). Names of other staff are exposed only through `v_staff_names`.
 
 ## 4. Database controls
@@ -54,7 +54,7 @@ If a secret is committed by mistake: rotate it immediately, then remove it from 
 
 ## 6. Transport and browser
 
-HTTPS everywhere (required by service workers and push). Cloudflare Pages headers: `Content-Security-Policy` allowing only the app origin and the Supabase project origin for `connect-src`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy` disabling unused features. The service worker caches the app shell only, never API responses.
+HTTPS everywhere (required by service workers and push). Cloudflare Pages headers (file `public/_headers`, tested): `Content-Security-Policy` allowing only the app origin and the Supabase project origin for `connect-src`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy` disabling unused features. The service worker caches the app shell only, never API responses.
 
 ## 7. Privacy and data
 

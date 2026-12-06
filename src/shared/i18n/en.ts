@@ -335,7 +335,7 @@ export const en = {
     save: "Save password",
     saving: "Saving...",
     offline: "You are offline. The password cannot be changed.",
-    short: "Use at least 8 characters.",
+    short: "Use at least 10 characters.",
     different: "The two passwords are not the same.",
     same: "Choose a password that is not the temporary one.",
     weak: "This password is too easy to guess. Choose a longer one.",
